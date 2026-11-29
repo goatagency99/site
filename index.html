@@ -518,16 +518,33 @@
 .music__back svg { display: block; width: 14px; height: 14px; }
 @media (max-width: 640px) { .music__back { width: 24px; height: 24px; } .music__back svg { width: 11px; height: 11px; } }
 
+.music__tools {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px;
+  margin-top: 10px;
+}
+.music__shuffle {
+  display: grid; place-items: center;
+  width: 36px; height: 36px; padding: 0;
+  border: 1px solid rgba(255,255,255,.14); border-radius: 10px;
+  background: rgba(255,255,255,.04); color: #fff; cursor: pointer;
+}
+.music__shuffle svg { width: 18px; height: 18px; }
+.music__shuffle:hover { border-color: rgba(255,255,255,.45); }
+.music__shuffle:focus-visible { outline: 2px solid var(--play-blue); outline-offset: 2px; }
+.music__shuffle[aria-pressed="true"] { background: #fff; color: #111; }
 .music__search {
   display: flex; align-items: center; gap: 6px;
-  margin-top: 10px;
   height: 36px;
   border: 1px solid rgba(255,255,255,.14);
   border-radius: 10px;
   padding: 0 4px 0 12px;
   background: rgba(255,255,255,.04);
 }
-@media (max-width: 640px) { .music__search { margin-top: 6px; height: 32px; } }
+@media (max-width: 640px) {
+  .music__tools { margin-top: 6px; }
+  .music__search, .music__shuffle { height: 32px; }
+  .music__shuffle { width: 32px; }
+}
 .music__search:focus-within { border-color: rgba(255,255,255,.35); }
 .music__input {
   flex: 1 1 auto; min-width: 0;
@@ -987,14 +1004,19 @@
               </button>
             </div>
 
-            <form class="music__search" id="musicSearch" role="search" novalidate>
-              <label for="musicQuery" class="visually-hidden">Search playlist</label>
-              <input class="music__input" id="musicQuery" type="search" placeholder="SEARCH PLAYLIST" autocomplete="off" enterkeyhint="search" inputmode="search">
-              <button class="music__go" type="submit" aria-label="Search / clear">
-                <svg class="music__ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                <svg class="music__ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            <div class="music__tools">
+              <form class="music__search" id="musicSearch" role="search" novalidate>
+                <label for="musicQuery" class="visually-hidden">Search playlist</label>
+                <input class="music__input" id="musicQuery" type="search" placeholder="SEARCH PLAYLIST" autocomplete="off" enterkeyhint="search" inputmode="search">
+                <button class="music__go" type="submit" aria-label="Search / clear">
+                  <svg class="music__ico-s" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                  <svg class="music__ico-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+              </form>
+              <button class="music__shuffle" id="musicShuffle" type="button" aria-label="Shuffle playlist" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c2 0 3.5 1.4 4.5 3M3 18h2c5 0 5-12 12-12h4m-4-4 4 4-4 4m-3 5c1 1.8 2.3 3 4 3h3m-4-4 4 4-4 4"/></svg>
               </button>
-            </form>
+            </div>
 
             <div class="music__tabs" role="tablist" aria-label="Result type">
               <button class="music__tab" id="tabVideo" type="button" role="tab" aria-selected="false" aria-controls="musicList" data-tab="video">MUSIC VIDEO</button>
@@ -2316,6 +2338,10 @@
   const CLD = 'https://res.cloudinary.com/lpj7yftl/video/upload/';
   const M = '/assets/media/';   // self-hosted on Cloudflare (moved off Cloudinary 2026-10-01)
   const SEED = [
+    { id: 'sabrina-house-tour', title: 'Sabrina Carpenter - House Tour', channel: '', duration: '1:14',
+      src: M + 'sabrina-house-tour.a.mp4',
+      video: M + 'sabrina-house-tour.mp4', poster: M + 'sabrina-house-tour.jpg',
+      thumb: 'assets/img/thumb-sabrina-house-tour.jpg' },
     { id: 'geekin', title: "Nemzzz - GEEKIN (feat. Lil Yachty)", channel: '', duration: '2:09',
       src: M + 'geekin.a.mp4',
       video: M + 'geekin.mp4', poster: M + 'geekin.jpg',
@@ -3410,7 +3436,7 @@
       }
       miniFails++;
       if (miniFails > Math.min(3, miniQueue.length - 1)) return;
-      if (stopAtEnd && mi >= miniQueue.length - 1) return;
+      if (!shuffle && stopAtEnd && mi >= miniQueue.length - 1) return;
       miniStep(1);
     }, round ? 6000 : 8000);
   }
@@ -3419,8 +3445,9 @@
      Queuing the shared "GOOD VIBES ONLY" playlist array arms stopAtEnd so playback
      halts (and the disc resets) after the last track instead of looping back to #1. */
   function miniPlayList(items, index) {
-    const q = items.filter(t => t.src);
-    miniQueue = q; mi = q.indexOf(items[index]);
+    const selected = items[index];
+    const q = (shuffle && playlist.includes(selected) ? playlist : items).filter(t => t.src);
+    miniQueue = q; mi = q.indexOf(selected);
     if (mi < 0) return;
     // true for the "GOOD VIBES ONLY" deck (or any filtered view of it) — false for single-track objects like the CD
     stopAtEnd = q.length > 0 && q.every(t => playlist.includes(t));
@@ -3471,7 +3498,7 @@
   audio.addEventListener('playing', () => { if (miniNote.textContent === 'Loading…') miniNote.textContent = ''; });
   audio.addEventListener('ended', () => {
     if (repeat) { audio.currentTime = 0; audio.play().catch(() => {}); return; }
-    if (stopAtEnd && mi >= miniQueue.length - 1) { miniFullStop(); return; }   // playlist finished -> back to the initial state
+    if (!shuffle && stopAtEnd && mi >= miniQueue.length - 1) { miniFullStop(); return; }   // playlist finished -> back to the initial state
     miniStep(1);
   });
   audio.addEventListener('loadedmetadata', () => { miniDur.textContent = fmt(audio.duration); });
@@ -3640,7 +3667,7 @@
     const why = () => {   // the same conditions mixPrepare / mixGo / the timeupdate trigger check, written out as text (read-only)
       const d = audio.duration, left = d - audio.currentTime, r = [];
       if (repeat) r.push('repeat is ON'); if (audio.paused) r.push('real player paused'); if (miniQueue.length < 2) r.push('queue < 2 songs');
-      if (stopAtEnd && mi >= miniQueue.length - 1) r.push('last song + stopAtEnd');
+      if (!shuffle && stopAtEnd && mi >= miniQueue.length - 1) r.push('last song + stopAtEnd');
       if (!(d > 45)) r.push('duration ' + f1(d) + ' <= 45 s (never mixed)');
       if (left > PREP_S) r.push('waiting: left ' + f1(left) + ' > PREP_S ' + PREP_S);
       if (left <= 2) r.push('left <= 2 s (too late)');
@@ -3683,7 +3710,7 @@
   });
   audio.addEventListener('timeupdate', () => {
     if (mixing || repeat || audio.paused || miniQueue.length < 2) return;   // every song that plays to its end mixes into the next, also with the phone locked (a tap on another song still starts it clean)
-    if (stopAtEnd && mi >= miniQueue.length - 1) return;
+    if (!shuffle && stopAtEnd && mi >= miniQueue.length - 1) return;
     const d = audio.duration, left = d - audio.currentTime;
     if (d > 45 && left <= PREP_S && left > 2 && (audio.currentSrc || audio.src) !== mixFailSrc) { mixPrepare(); if (left <= MIX_S) mixGo(); }
   });
@@ -3692,12 +3719,29 @@
     if (!miniItem) return;
     miniNote.textContent = 'This track couldn’t be loaded.';
     miniUI();
-    if (miniQueue.length > 1 && ++miniFails <= Math.min(3, miniQueue.length - 1) && !(stopAtEnd && mi >= miniQueue.length - 1)) { const bad = miniItem; setTimeout(() => { if (miniItem === bad) miniStep(1); }, 600); }   // skip the broken song, keep going
+    if (miniQueue.length > 1 && ++miniFails <= Math.min(3, miniQueue.length - 1) && !(!shuffle && stopAtEnd && mi >= miniQueue.length - 1)) { const bad = miniItem; setTimeout(() => { if (miniItem === bad) miniStep(1); }, 600); }   // skip the broken song, keep going
   });
   miniPlay.addEventListener('click', () => { if (!miniItem) return; if (audio.paused) { audio.play().catch(() => {}); setTimeout(mixEnsure, 0); } else audio.pause(); });
   $('miniPrev').addEventListener('click', () => { if (audio.currentTime > 3) audio.currentTime = 0; else miniStep(-1); });
   $('miniNext').addEventListener('click', () => miniStep(1));
-  $('miniShuffle').addEventListener('click', e => { shuffle = !shuffle; e.currentTarget.setAttribute('aria-pressed', String(shuffle)); });
+  const shuffleButtons = [$('miniShuffle'), $('musicShuffle')];
+  function toggleShuffle(event) {
+    shuffle = !shuffle;
+    shuffleButtons.forEach(button => button.setAttribute('aria-pressed', String(shuffle)));
+    if (!mixing) mixAbortPrep();
+    if (!shuffle) return;
+    if (playlist.includes(miniItem)) {
+      // Expand a queue that was started from search results without restarting the song.
+      miniQueue = playlist.filter(track => track.src);
+      mi = miniQueue.indexOf(miniItem);
+    } else if (event.currentTarget === $('musicShuffle') && (!miniItem || audio.paused)) {
+      const tracks = playlist.filter(track => track.src);
+      $('tabMusic').click();
+      window.BYMARCCC_VP?.stop?.();
+      miniPlayList(tracks, Math.floor(Math.random() * tracks.length));
+    }
+  }
+  shuffleButtons.forEach(button => button.addEventListener('click', toggleShuffle));
   $('miniRepeat').addEventListener('click', e => { repeat = !repeat; e.currentTarget.setAttribute('aria-pressed', String(repeat)); });
   $('miniClose').addEventListener('click', () => {
     audio.pause(); audio.removeAttribute('src'); audio.load();
