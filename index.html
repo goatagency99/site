@@ -3731,9 +3731,8 @@
     if (!mixing) mixAbortPrep();
     if (!shuffle) return;
     if (playlist.includes(miniItem)) {
-      // Expand a queue that was started from search results without restarting the song.
-      miniQueue = playlist.filter(track => track.src);
-      mi = miniQueue.indexOf(miniItem);
+      // Keep existing indices valid if a track is already queued for the crossfade.
+      miniQueue = miniQueue.concat(playlist.filter(track => track.src && !miniQueue.includes(track)));
     } else if (event.currentTarget === $('musicShuffle') && (!miniItem || audio.paused)) {
       const tracks = playlist.filter(track => track.src);
       $('tabMusic').click();
