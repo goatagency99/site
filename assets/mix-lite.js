@@ -15,11 +15,16 @@
   const cur = () => { const src = audio.currentSrc || audio.src; if (!src) return null; return list().find(t => src.endsWith(String(t.src).replace(/^\.?\//, ''))) || null; };
   const nextOf = c => { const L = list(); if (!L.length) return null; const i = c ? L.indexOf(c) : -1; return L[(i + 1) % L.length]; };
   const split = t => { const s = String(t || ''); const i = s.indexOf(' - '); return i > 0 ? [s.slice(i + 3), s.slice(0, i)] : [s, '']; };
-  function play(t) {   // same as the dock's playTrack
+  function play(t, fromMix = false) {   // same as the dock's playTrack
+    if (!fromMix && mixing) mixStop();
     const [title, artist] = split(t.title);
     ['miniTitle', 'miniArtist'].forEach(id => { if (!$(id)) { const s = document.createElement('span'); s.id = id; s.hidden = true; document.body.appendChild(s); } });
     $('miniTitle').textContent = title; $('miniArtist').textContent = artist;
-    audio.src = abs(t.src); audio.play().catch(() => {});
+    audio.src = abs(t.src);
+    if (t.start > 0) audio.addEventListener('loadedmetadata', () => {
+      if (cur() === t && audio.currentTime < t.start) { try { audio.currentTime = t.start; } catch {} }
+    }, { once: true });
+    audio.play().catch(() => {});
   }
   audio.addEventListener('ended', () => { if (idle() || audio.loop) return; const n = nextOf(cur()); if (n) play(n); });
 
@@ -36,18 +41,27 @@
     const title = H ? H.title : ($('miniTitle')?.textContent || '').trim() || st, artist = H ? H.artist : ($('miniArtist')?.textContent || '').trim() || sa;
     try { navigator.mediaSession.metadata = new MediaMetadata({ title: title && title !== '—' ? title : 'bymarccc', artist: artist || 'bymarccc', album: 'bymarccc', artwork: ART }); } catch (e) {}
   };
-  const assert = () => { if (!hasMS || audio.paused || idle()) return; update(); navigator.mediaSession.playbackState = 'playing'; };
+  const assert = () => { if (!hasMS || audio.paused || idle()) return; bindActions(); update(); navigator.mediaSession.playbackState = 'playing'; };
+  let bindActions = () => {};
   if (hasMS) {
     audio.addEventListener('playing', assert);
     audio.addEventListener('loadedmetadata', () => { if (!idle()) update(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) assert(); });
     setInterval(assert, 15000);
     const set = (a, fn) => { try { navigator.mediaSession.setActionHandler(a, fn); } catch (e) {} };
-    audio.addEventListener('play', () => { if (idle()) return; set('nexttrack', () => { const n = nextOf(cur()); if (n) play(n); }); });
+
     /* lock-screen scrubber: real length + position, and dragging the bar seeks the song */
     const pos = () => { try { const d = audio.duration; if (!idle() && d > 0 && isFinite(d) && navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState({ duration: d, playbackRate: audio.playbackRate || 1, position: Math.min(d, Math.max(0, audio.currentTime || 0)) }); } catch (e) {} };
     ['loadedmetadata', 'durationchange', 'play', 'playing', 'pause', 'seeked', 'ratechange'].forEach(ev => audio.addEventListener(ev, pos));
-    audio.addEventListener('play', () => { if (idle()) return; set('seekto', d => { if (d && typeof d.seekTime === 'number' && isFinite(d.seekTime)) { audio.currentTime = Math.max(0, d.seekTime); pos(); } }); });
+    bindActions = () => {
+      if (idle()) return;
+      set('play', () => audio.play().catch(() => {}));
+      set('pause', mixPause);
+      set('nexttrack', () => { const n = nextOf(cur()); if (n) play(n); });
+      set('seekto', d => { if (d && typeof d.seekTime === 'number' && isFinite(d.seekTime)) { audio.currentTime = Math.max(0, d.seekTime); pos(); } });
+    };
+    audio.addEventListener('play', bindActions);
+    audio.addEventListener('pause', () => { if (!idle()) navigator.mediaSession.playbackState = 'paused'; });
   }
 
   /* ---------- DJ mix (same engine as the homepage) ---------- */
@@ -78,12 +92,39 @@
   function mixQuiet(d) { if (!d) return; d.gn.gain.cancelScheduledValues?.(0); d.gn.gain.value = 0; try { d.g.pause(); } catch (e) {} }
   function mixAbortPrep() { if (mixPrep) { mixQuiet(mixPrep.out); mixQuiet(mixPrep.inn); } mixPrep = null; if (!mixing) setTimeout(mixSleep, 0); }
   function mixStop() {
-    const P = mixPrep; mixGhost = null;
-    if (P && mixing) { try { const gi = P.inn.g; if (!gi.paused && audio.duration && gi.currentTime - audio.currentTime > 0.3 && gi.currentTime < audio.duration - 1) audio.currentTime = gi.currentTime; } catch (e) {} }
-    audio.muted = false;
+    mixGhost = null;
     mixing = false; mixAbortPrep();
+    audio.muted = false;
     window.__bymLockHold = null;
     assert();
+  }
+  function mixPause() {
+    const incoming = mixPrep?.switched ? mixPrep.inn.g : null;
+    audio.pause();
+    if (incoming && Number.isFinite(audio.duration) && audio.currentTime < incoming.currentTime && incoming.currentTime < audio.duration) {
+      try { audio.currentTime = incoming.currentTime; } catch {}
+    }
+    mixStop();
+  }
+  function mixHandoff(P, log) {
+    const incoming = P.inn.g;
+    const delta = audio.currentTime - incoming.currentTime;
+    const ready = !audio.paused && !audio.seeking && audio.readyState >= 3;
+    // Never make the native player audible from behind the already-audible deck.
+    if (ready && delta >= 0 && (delta <= 0.18 || P.innFailed)) {
+      log('handoff to native, lead=' + delta.toFixed(3) + ' s');
+      mixStop();
+      return;
+    }
+    if (incoming.ended && audio.ended) { mixStop(); return; }
+    if (audio.seeking || audio.readyState < 1 || performance.now() - (P.lastAlign || 0) < 250) return;
+    // Learn from the previous seek if this browser applies it late.
+    const padding = P.alignLead == null ? 0.055 : Math.max(0, Math.min(1.5, P.alignLead + 0.04 - delta));
+    const target = Math.min(incoming.currentTime + padding, audio.duration - 0.04);
+    if (!(target >= 0) || audio.ended) return;
+    P.alignLead = padding;
+    P.lastAlign = performance.now();
+    try { audio.currentTime = target; } catch {}
   }
   function mixPrepare() {   // ≤25 s before the end: buffer this song (near its end) on deck A and the next one on deck B, silently
     if (mixPrep || !mixReady()) return;
@@ -122,15 +163,32 @@
         const el = performance.now() - w0;
         if (!out.g.seeking && out.g.readyState >= 3 && out.g.currentTime > startT + 0.15) {
           const lag = audio.currentTime - out.g.currentTime;
-          if ((lag > 0.02 || lag < -0.2) && fixes < 4 && el < 2500 && inBuf(audio.currentTime + 0.3)) { fixes++; L('deck off by ' + lag.toFixed(2) + ' s → sync to real'); try { out.g.currentTime = audio.currentTime + 0.08; startT = out.g.currentTime; } catch (e) {} setTimeout(step, 80); return; }
+          if ((lag > 0 || lag < -0.18) && fixes < 4 && el < 2500 && inBuf(audio.currentTime + 0.08)) {
+            fixes++;
+            try { startT = audio.currentTime + 0.08; out.g.currentTime = startT; } catch {}
+            setTimeout(step, 60);
+            return;
+          }
           L('deck moving after ' + Math.round(el) + ' ms, lag=' + lag.toFixed(2));
           /* on iPhone the position moves BEFORE the sound reaches Web Audio: wait for the first non-zero samples; only a deck that stays digitally silent after 1.5 s of really playing is judged dead (by cb) */
           const tm = performance.now(), tm0 = out.g.currentTime;
           const settle = () => {
             if (mixPrep !== P || !mixing) return;
             const w = performance.now() - tm;
-            if (!mixDead(out)) { L('deck A audible after +' + Math.round(w) + ' ms'); cb(); return; }
-            if ((w > 1500 && out.g.currentTime - tm0 > 1) || w > 3500 || !(audio.duration - audio.currentTime > 1.5)) { cb(); return; }
+            if (!mixDead(out)) {
+              const lead = out.g.currentTime - audio.currentTime;
+              if (lead >= 0 && lead <= 0.18) { L('handoff to deck A, lead=' + lead.toFixed(3) + ' s'); cb(); return; }
+              if (fixes < 4 && performance.now() - w0 < 2500 && inBuf(audio.currentTime + 0.08)) {
+                fixes++;
+                try { startT = audio.currentTime + 0.08; out.g.currentTime = startT; } catch {}
+                setTimeout(step, 60);
+                return;
+              }
+              mixFailSrc = audio.currentSrc || audio.src;
+              mixStop();
+              return;
+            }
+            if ((w > 1500 && out.g.currentTime - tm0 > 1) || w > 3500 || !(audio.duration - audio.currentTime > 1.5)) { mixFailSrc = audio.currentSrc || audio.src; mixStop(); return; }
             setTimeout(settle, 50);
           };
           setTimeout(settle, 60); return;
@@ -148,11 +206,11 @@
         if (mixPrep !== P) return;
         if (mixDead(out)) { L('deck A DEAD (digital zero)'); mixFailSrc = audio.currentSrc || audio.src; mixStop(); return; }
         const rest = Math.max(2, Math.min(MIX_S, (out.g.duration || audio.duration) - out.g.currentTime));
-        out.gn.gain.value = 1; audio.muted = true;
+        audio.muted = true; out.gn.gain.value = 1;
         inn.gn.gain.value = 0; const inn0 = inn.g.currentTime; inn.g.play().catch(() => {});
         { const t0 = cur(), [s0, a0] = t0 ? split(t0.title) : ['', '']; window.__bymLockHold = { title: ($('miniTitle')?.textContent || '').trim() || s0, artist: ($('miniArtist')?.textContent || '').trim() || a0 }; }   // lock screen keeps the old song's text ...
         setTimeout(() => { if (mixPrep === P && window.__bymLockHold) { window.__bymLockHold = null; assert(); } }, Math.max(0, (rest - 6) * 1000));   // ... until the last 6 s, then shows the next song
-        play(P.nxt); audio.muted = true;
+        P.switched = true; play(P.nxt, true); audio.muted = true;
         /* fades on the audio clock, so they also happen with the phone locked */
         const N = 64, fOut = new Float32Array(N), fIn = new Float32Array(N);
         for (let i = 0; i < N; i++) { const k = i / (N - 1); fOut[i] = Math.cos(k * Math.PI / 2); fIn[i] = k * k; }
@@ -165,20 +223,31 @@
           /* deck B only counts as dead if it REALLY played (position moved) and stayed digitally silent for 2 s in a row: on iPhone it needs a moment to start, and a stalled/slow start is not a blocked file */
           const innMoved = inn.g.currentTime - inn0, zero = k > 0.12 && innMoved > 0.3 && !inn.g.paused && mixDead(inn);
           if (zero) { if (!zeroSince) zeroSince = performance.now(); } else zeroSince = 0;
-          if (!innDead && (zero && performance.now() - zeroSince > 2000 || k > 0.35 && (inn.g.paused || inn.g.readyState < 2) || k > 0.5 && innMoved < 0.3)) { L('deck B DEAD moved=' + innMoved.toFixed(2) + ' zero=' + zero + ' paused=' + inn.g.paused + ' rs=' + inn.g.readyState + ' → real player unmuted'); innDead = true; mixQuiet(inn); audio.muted = false; }
+          if (!innDead && (zero && performance.now() - zeroSince > 2000 || k > 0.35 && (inn.g.paused || inn.g.readyState < 2) || k > 0.5 && innMoved < 0.3)) {
+            L('deck B unavailable, aligning native playback');
+            innDead = P.innFailed = true;
+            mixQuiet(inn);
+          }
           /* end of the blend: the muted real player (next song) takes over from deck B → before that, line it up with deck B (slightly ahead),
              otherwise the hand-over around second 10 of the new song replays a bit (the double sound) */
           if (!innDead && k > 0.6 && k < 0.97 && syncN < 4 && audio.muted && !audio.paused && !audio.seeking && audio.readyState >= 3 && !inn.g.paused && performance.now() - syncAt > 500) {
             const dd = audio.currentTime - inn.g.currentTime;
             if (dd < 0.02 || dd > 0.2) { syncN++; syncAt = performance.now(); L('real off deck B by ' + dd.toFixed(2) + ' s → sync'); try { audio.currentTime = inn.g.currentTime + 0.08; } catch (e) {} }
           }
-          if (k >= 1 || out.g.ended || mixCtx.state !== 'running' || performance.now() - w0 > rest * 1000 + 4000) { clearInterval(iv); mixStop(); }
+          if (mixCtx.state !== 'running' && !P.innFailed) { P.innFailed = true; mixQuiet(inn); }
+          if (k >= 1 || out.g.ended || mixCtx.state !== 'running' || performance.now() - w0 > rest * 1000 + 4000) {
+            mixHandoff(P, L);
+            if (mixPrep !== P) clearInterval(iv);
+          }
         }, 100);
       });
     }, { once: true });
     out.g.play().catch(() => { clearTimeout(abort); if (mixPrep === P) { mixFailSrc = audio.currentSrc || audio.src; mixStop(); } });
   }
-  audio.addEventListener('loadstart', () => { if (!mixing) mixAbortPrep(); });   // another song picked → drop the prepared blend
+  audio.addEventListener('loadstart', () => {
+    if (!mixing) mixAbortPrep();
+    else if (!mixPrep || audio.src !== new URL(abs(mixPrep.nxt.src), location.href).href) mixStop();
+  });   // another song picked → drop the prepared blend
   audio.addEventListener('timeupdate', () => {
     if (idle() || mixing || audio.loop || audio.paused || list().length < 2) return;
     const d = audio.duration, left = d - audio.currentTime;
