@@ -66,6 +66,14 @@
     }).sort(function (a, b) { return (C[a].lookNo || 99) - (C[b].lookNo || 99); }).map(function (k) { return { key: k, p: C[k] }; });
   }
 
+  /* section 3 follows the switch: WOMEN → the women's shop right under section 2; MEN → the men's shop is moved up there (the other one goes below it / back to its place) */
+  function placeShops(host, gender) {
+    var women = document.getElementById('shopWomen'), men = document.getElementById('shop'), cust = document.getElementById('shopCustomize');
+    if (!women || !men || !host.parentNode) return;
+    if (gender === 'men') { if (host.nextElementSibling !== men) host.after(men); }
+    else { if (host.nextElementSibling !== women) host.after(women); if (cust && cust.previousElementSibling !== men) cust.before(men); }
+  }
+
   function fill(host) {
     if (!host || host.dataset.lbrReady === '1') return;
     if (!matchMedia(PHONE).matches) return;
@@ -86,7 +94,7 @@
     var stage = host.querySelector('.lbr__stage'), fillEl = host.querySelector('.lbr__fill'), nameEl = host.querySelector('.lbr__name'),
       countEl = host.querySelector('.lbr__count'), itemsEl = host.querySelector('.lbr__items');
     fillEl.style.width = (100 / N) + '%';
-    host.querySelectorAll('.lbr__g button').forEach(function (bt) { bt.addEventListener('click', function () { if (bt.dataset.g === gender) return; if (raf) cancelAnimationFrame(raf); host.dataset.gender = bt.dataset.g; host.dataset.lbrReady = ''; fill(host); }); });
+    host.querySelectorAll('.lbr__g button').forEach(function (bt) { bt.addEventListener('click', function () { if (bt.dataset.g === gender) return; if (raf) cancelAnimationFrame(raf); host.dataset.gender = bt.dataset.g; host.dataset.lbrReady = ''; fill(host); if (host.dataset.switch) placeShops(host, bt.dataset.g); }); });
 
     var els = L.map(function (x, i) {
       var b = document.createElement('div'); b.className = 'lbr__m'; b.setAttribute('role', 'button'); b.tabIndex = 0;

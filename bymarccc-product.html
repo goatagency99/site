@@ -243,6 +243,10 @@ body.is-custom-bag-page #gallery { display: none; }
 }
 .pdp-bar.is-hidden { transform: translateY(110%); }
 .pdp-bar__row { display: flex; gap: 10px; }
+.pdp-bar__back { flex: 0 0 auto; width: 40px; height: 60px; margin: 0 -4px 0 -6px; padding: 0; border: 0; background: none; color: #111; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pdp-bar__back svg { width: 26px; height: 26px; }
+@media (min-width: 900px) { .pdp-bar__back { display: none; } }
+html.is-qv .pdp-bar__back { display: none; }
 .pdp-bar__row .pdp-btn { flex: 1 1 auto; height: 60px; font-size: 15px; }
 .pdp-bar__price { flex: 0 0 auto; padding: 0 12px 0 8px; display: flex; align-items: center; justify-content: center; font-size: 16.5px; font-weight: 600; letter-spacing: .02em; color: #111; }
 .pdp-bar__price[hidden] { display: none; }
@@ -976,6 +980,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
       <div class="pdp-summary__reviews" id="reviewRow"></div>
       <div class="pdp-bar" id="bar">
         <div class="pdp-bar__row">
+          <button type="button" class="pdp-bar__back" id="barBack" aria-label="Back to the previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <p class="pdp-bar__price" id="barPrice" hidden></p>
           <!-- Apple Pay slot: rendered ONLY when the real Stripe Express Checkout / Apple Pay
                integration reports availability (see APPLE_PAY in product.js). Never a drawn logo. -->
@@ -1623,6 +1628,11 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     if (want && DESIGNS.length) { const b = [...designsEl.querySelectorAll('.pdp-size[data-d]')].find(x => x.dataset.d.toLowerCase() === want); if (b) setTimeout(() => b.click(), 0); }
   })();
   const addBtn = $('addBtn'), barMsg = $('barMsg');
+  { const bb = $('barBack'); if (bb) bb.addEventListener('click', () => {
+      const st = history.state;   // bymId > 0: this page was opened from another page of the site → Back returns to it, at the same scroll spot
+      if (st && typeof st.bymId === 'number' && st.bymId > 0) history.back();
+      else if (window.BYM_NAV && BYM_NAV.navigate) BYM_NAV.navigate('index.html'); else location.href = 'index.html';
+    }); }
   function renderSelection() {
     const c = colourOf(state.colour);
     $('colourName').textContent = c.name;
