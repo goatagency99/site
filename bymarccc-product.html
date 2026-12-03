@@ -247,6 +247,12 @@ body.is-custom-bag-page #gallery { display: none; }
 .pdp-bar__back svg { width: 26px; height: 26px; }
 @media (min-width: 900px) { .pdp-bar__back { display: none; } }
 html.is-qv .pdp-bar__back { display: none; }
+.pdp-sizenote { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px 16px 0; font-size: 13px; letter-spacing: .02em; color: #111; }
+.pdp-sizenote span { padding: 6px 12px; border: 1px solid #111; border-radius: 999px; }
+.pdp-sizenote span.is-out { color: #8a8a8a; border-color: #cfcfcf; text-decoration: line-through; }
+.pdp-sizenote span.is-out small { text-decoration: none; display: inline-block; margin-left: 6px; font-size: 11px; letter-spacing: .04em; }
+html.is-safari .pdp-bar__back { display: none; }   /* Safari already has its own back arrow */
+
 .pdp-bar__row .pdp-btn { flex: 1 1 auto; height: 60px; font-size: 15px; }
 .pdp-bar__price { flex: 0 0 auto; padding: 0 12px 0 8px; display: flex; align-items: center; justify-content: center; font-size: 16.5px; font-weight: 600; letter-spacing: .02em; color: #111; }
 .pdp-bar__price[hidden] { display: none; }
@@ -1645,6 +1651,10 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     if (state.size) { barMsg.textContent = ''; }
   }
   state.listeners.add(renderSelection); renderSelection();
+  if (PRODUCT.sizeNote) { const g = document.querySelector('.pdp-gallery'); if (g) { const n = document.createElement('div'); n.className = 'pdp-sizenote'; n.setAttribute('aria-label', 'Sizes');
+    n.innerHTML = PRODUCT.sizeNote.available.map(s => `<span>${s}</span>`).join('') + PRODUCT.sizeNote.soldOut.map(s => `<span class="is-out">${s}<small>sold out</small></span>`).join('');
+    g.insertAdjacentElement('afterend', n); } }
+  { const ua = navigator.userAgent || ''; if (/iPhone|iPad|iPod/.test(ua) && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\//.test(ua)) document.documentElement.classList.add('is-safari'); }
   if (PRODUCT.noSize) { sizesEl.hidden = true; sizesEl.previousElementSibling.hidden = true; $('openGuide').hidden = true; }
   if (SIZE_CHART === ONE_SIZE || SIZE_CHART.category === 'one-size') { sizesEl.hidden = true; sizesEl.previousElementSibling.hidden = true; $('openGuide').hidden = true; }   // colour is the real choice here — no redundant "One size" pill
   if (COLOURS.length > 1) { swatches.hidden = false; swatches.previousElementSibling.hidden = false; }   // real colour choice — show the swatches (was never unhidden before)
