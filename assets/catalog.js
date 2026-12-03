@@ -1197,7 +1197,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "model": {"height":184,"weight":74,"size":"M","modelMedia":[1,7,8],"text":"Model measurements: 184 cm & 74 kg. Model is wearing size M"},
       "id": "bymarccc:zebra-patch-jacket",
       "title": "Zebra Patch Jacket",
-      "price": 550,
+      "price": 600,
       "currency": "RON",
       "cut": "Oversized denim jacket",
       "collections": ["jackets"],
