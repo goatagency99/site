@@ -2117,7 +2117,7 @@ async function geoInjectHtml(request, res, L) {
     });
   }
   let seo = "";
-  try { seo = await seoHeadFor(L.lang, page, L.prefixed, market, catalogKey, product); } catch {}
+  try { seo = await seoHeadFor(L.lang, page, L.prefixed, market, catalogKey, product, catalog); } catch {}
   const titleM = /<script>window\.BYM_SEO_TITLE=(".*?");<\/script>/.exec(seo);
   let seoTitle = titleM ? JSON.parse(titleM[1]) : "";
   const isHome = page === "/" || page === "/index";
@@ -2290,7 +2290,7 @@ __name(seoSitemap, "seoSitemap");
 function seoTitleCase(t) { return String(t || "").toLowerCase().replace(/(^|\s|-)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }
 __name(seoTitleCase, "seoTitleCase");
 // extra <head> HTML for one page (empty string = nothing to add)
-async function seoHeadFor(lang, path, prefixed, cc, key, p) {
+async function seoHeadFor(lang, path, prefixed, cc, key, p, D) {
   if (SEO_NOINDEX.includes(path)) return `<meta name="robots" content="noindex, follow">`;
   const L = prefixed ? lang : "en";
   if (path === "/" || path === "/index") return '<meta name="msvalidate.01" content="FDACD9FFEDBB400AC8B8609B4B366A82">' + i18nAlternates("/") + `<meta property="og:locale" content="${I18N_LOCALE[L] || "en_GB"}">`;
