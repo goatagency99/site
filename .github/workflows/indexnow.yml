@@ -1,0 +1,74 @@
+name: Submit changed catalog URLs to IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '_worker.js'
+      - 'assets/catalog.js'
+      - 'assets/content/**'
+      - 'index.html'
+      - 'bymarccc-product.html'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the deployed IndexNow key
+        id: key
+        shell: bash
+        run: |
+          key='a43195440a9349438d71cca50319ded7'
+          for attempt in $(seq 1 36); do
+            body="$(curl -fsS "https://bymarccc.com/${key}.txt" || true)"
+            if [ "$body" = "$key" ]; then
+              echo "key=$key" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'IndexNow key was not available at the site root after 3 minutes.' >&2
+          exit 1
+
+      - name: Read sitemap URLs and submit them
+        env:
+          INDEXNOW_KEY: ${{ steps.key.outputs.key }}
+        run: |
+          node <<'NODE'
+          async function getXml(url) {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`${url} returned HTTP ${response.status}`);
+            return response.text();
+          }
+          const index = await getXml('https://bymarccc.com/sitemap.xml');
+          const sitemapUrls = [...index.matchAll(/<loc>(.*?)<\/loc>/gs)].map((m) => m[1].trim());
+          if (!sitemapUrls.length) throw new Error('No sitemap URLs found.');
+          const urls = [];
+          for (const sitemapUrl of sitemapUrls) {
+            const xml = await getXml(sitemapUrl);
+            urls.push(...[...xml.matchAll(/<loc>(.*?)<\/loc>/gs)].map((m) => m[1].trim()));
+          }
+          const uniqueUrls = [...new Set(urls)];
+          if (!uniqueUrls.length) throw new Error('No page URLs found in child sitemaps.');
+          if (uniqueUrls.length > 10000) throw new Error(`IndexNow limit exceeded: ${uniqueUrls.length} URLs.`);
+          const payload = {
+            host: 'bymarccc.com',
+            key: process.env.INDEXNOW_KEY,
+            keyLocation: `https://bymarccc.com/${process.env.INDEXNOW_KEY}.txt`,
+            urlList: uniqueUrls,
+          };
+          const result = await fetch('https://api.indexnow.org/indexnow', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json; charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+          const text = await result.text();
+          if (![200, 202].includes(result.status)) {
+            throw new Error(`IndexNow returned HTTP ${result.status}: ${text.slice(0, 500)}`);
+          }
+          console.log(`IndexNow accepted ${uniqueUrls.length} sitemap URLs (HTTP ${result.status}).`);
+          NODE
