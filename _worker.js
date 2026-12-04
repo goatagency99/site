@@ -2175,6 +2175,33 @@ __name(geoApi, "geoApi");
 var SEO_BASE = "https://bymarccc.com";
 var SEO_ORGANIZATION = { "@context": "https://schema.org", "@type": "Organization", "@id": SEO_BASE + "/#organization", name: "bymarccc", legalName: "BYMARCCC GROUP S.R.L.", url: SEO_BASE + "/", logo: SEO_BASE + "/assets/icons/favicon-192.png", email: "contact@bymarccc.com", telephone: "+40750257490", taxID: "51763759", vatID: "RO52329767", address: { "@type": "PostalAddress", streetAddress: "Strada Nicolae G. Caramfil nr. 49, camera 3, etaj 3", addressLocality: "Bucharest", addressRegion: "Sector 1", addressCountry: "RO" }, sameAs: ["https://www.instagram.com/bymarccc", "https://www.tiktok.com/@bymarccc", "https://x.com/bymarccc_"] };
 var SEO_NOINDEX = ["/checkout", "/members", "/order", "/pay-in-2-terms"];
+var SEO_LLMS = `# BYMARCCC
+
+> BYMARCCC is an independent fashion brand based in Bucharest, Romania, focused on custom-made clothing, statement denim and designer streetwear.
+
+## Official pages
+- [Home](https://bymarccc.com/): Current collections and product discovery.
+- [About BYMARCCC](https://bymarccc.com/about-us): Brand and product information.
+- [Custom jeans](https://bymarccc.com/shop/custom-jeans): Explore made-to-measure denim.
+- [Delivery and returns](https://bymarccc.com/delivery-returns): Shipping destinations, delivery information and returns.
+- [FAQ](https://bymarccc.com/faq): Customer questions.
+- [Contact](https://bymarccc.com/contact-us): Official customer contact.
+- [Journal](https://bymarccc.com/journal): Styling and product-care articles.
+- [Product sitemap](https://bymarccc.com/sitemap.xml): Current public pages and products.
+
+## Catalog
+The catalog includes denim and jeans, tops, hoodies, sweatshirts, T-shirts, jackets, blazers, bottoms, accessories and lookbook pieces. Product pages are the source of truth for current names, descriptions, images, prices, sizes, colors and availability. Check the live product page before quoting an offer or stock status.
+
+## Business identity
+- Legal entity: BYMARCCC GROUP S.R.L.
+- Registered office: Strada Nicolae G. Caramfil nr. 49, camera 3, etaj 3, Sector 1, Bucharest, Romania.
+- CUI: 51763759
+- EU VAT ID: RO52329767
+- Official email: contact@bymarccc.com
+
+## Store policies
+Use the live delivery and returns page for the current destinations, delivery terms, shipping charges and return conditions. Do not infer missing product attributes, inventory, customer reviews or manufacturing details.
+`;
 function seoImages(product) {
   return (product.gallery || [])
     .filter((item) => /\.(?:avif|gif|jpe?g|png|webp)(?:$|\?)/i.test(item.src || ""))
@@ -3145,6 +3172,7 @@ async function onRequest(context) {
     const rm = /^\/r\/([A-Za-z0-9]{4,12})\/?$/.exec(path);
     if (rm) return accountRefRedirect(url, rm[1]);
     if (path === "/robots.txt") return seoRobots();
+    if (path === "/llms.txt") return new Response(SEO_LLMS, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
     if (path === "/sitemap.xml") return seoSitemap();
     const sml = /^\/sitemap-([a-z]{2})\.xml$/.exec(path);
     if (sml && (sml[1] === "en" || I18N_LANGS.includes(sml[1]))) return seoSitemapLang(sml[1], request);
