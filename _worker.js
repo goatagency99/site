@@ -2400,9 +2400,9 @@ async function merchantFeed(cc) {
 }
 __name(merchantFeed, "merchantFeed");
 
-// OpenAI Agentic Commerce discovery feed. One endpoint per market keeps each row's
-// price/currency and target country aligned with the live storefront. Upload/hosted-feed
-// registration still has to be completed in the merchant portal after identity verification.
+// OpenAI Agentic Commerce discovery feed for the standard US upload market.
+// Additional markets require confirmation from OpenAI during merchant onboarding.
+// Registration and hosted-feed setup still require identity verification in Business Hub.
 async function openaiProductFeed(cc) {
   const lang = I18N_COUNTRY_LANG[cc] || "en";
   const D = await loadCatalogData();
@@ -2434,7 +2434,7 @@ async function openaiProductFeed(cc) {
       condition: "new",
       ...(p.gender === "women" || p.gender === "men" ? { gender: p.gender === "women" ? "female" : "male" } : { gender: "unisex" }),
       age_group: "adult",
-      target_countries: [cc],
+      target_countries: ["US"],
       store_country: "RO",
       is_eligible_search: true,
       is_eligible_checkout: false
@@ -3230,7 +3230,7 @@ async function onRequest(context) {
     const fm = /^\/merchant\/([a-z]{2})\.xml$/.exec(path);
     if (fm && GEO_COUNTRIES[fm[1].toUpperCase()]) return merchantFeed(fm[1].toUpperCase());
     const ofm = /^\/openai-products\/([a-z]{2})\.jsonl$/.exec(path);
-    if (ofm && GEO_COUNTRIES[ofm[1].toUpperCase()]) return openaiProductFeed(ofm[1].toUpperCase());
+    if (ofm && ofm[1].toUpperCase() === "US") return openaiProductFeed("US");
     const qcc = String(url.searchParams.get("cc") || "").toUpperCase();
     let L = { lang: "en", prefixed: false, path, cc: GEO_COUNTRIES[qcc] ? qcc : null };
     if (lm) { L.lang = lm[1]; L.prefixed = true; L.cc = L.cc || I18N_PRICE_CC[lm[1]]; }
