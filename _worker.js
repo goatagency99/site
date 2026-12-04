@@ -2373,13 +2373,14 @@ async function merchantFeed(cc) {
   const items = [];
   for (const k of seoProductKeys(D)) {
     const p = D.products[k];
-    if (p.membersOnly) continue;
+    if (p.membersOnly || p.railArchive) continue;
     if (typeof p.price !== "number") continue;
     const imgs = seoImages(p);
     if (!imgs.length) continue;
     const desc = String(p.description ? tr(p.description) : [p.cut, ...(p.details || [])].filter(Boolean).map(tr).join(". ")).replace(/\s+/g, " ").slice(0, 4900);
     const gender = p.gender === "women" ? "female" : p.gender === "men" ? "male" : "unisex";
-    const colour = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name ? tr(p.colours[0].name) : "";
+    const colourName = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name ? tr(p.colours[0].name) : "";
+    const colour = /^(?:as shown|default)$/i.test(colourName.trim()) ? "" : colourName;
     const sizes = Array.isArray(p.chart) ? p.chart.join("/") : p.chart === "one-size" ? "One Size" : "";
     const sale = typeof p.salePrice === "number" && p.salePrice < p.price;
     const f = [
@@ -2412,7 +2413,7 @@ async function openaiProductFeed(cc) {
   const rows = [];
   for (const k of seoProductKeys(D)) {
     const p = D.products[k];
-    if (!p || p.membersOnly || typeof p.price !== "number") continue;
+    if (!p || p.membersOnly || p.railArchive || typeof p.price !== "number") continue;
     const imgs = seoImages(p);
     if (!imgs.length) continue;
     const desc = String(p.description ? tr(p.description) : [p.cut, ...(p.details || [])].filter(Boolean).map(tr).join(". ")).replace(/\s+/g, " ").trim().slice(0, 5000);
@@ -2438,8 +2439,8 @@ async function openaiProductFeed(cc) {
       is_eligible_search: true,
       is_eligible_checkout: false
     };
-    const colour = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name && p.colours[0].name.toLowerCase() !== "as shown" ? tr(p.colours[0].name) : "";
-    if (colour) row.color = colour;
+    const colourName = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name ? tr(p.colours[0].name) : "";
+    if (colourName && !/^(?:as shown|default)$/i.test(colourName.trim())) row.color = colourName;
     rows.push(JSON.stringify(row));
   }
   return new Response(rows.length ? `${rows.join("\n")}\n` : "", { headers: { "Content-Type": "application/jsonl; charset=utf-8", "Cache-Control": "public, max-age=900" } });
