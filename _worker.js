@@ -2590,9 +2590,35 @@ function acctTierFor(spend, override) {
 }
 __name(acctTierFor, "acctTierFor");
 // discount context for a checkout: best single percentage (tier / first-order referral / referral reward) + free shipping + credit
+// bymarccc app welcome: 20% off for anyone who gave their e-mail in the app. The app gets a signed cookie from "app-signup"
+// (HMAC of the e-mail) and sets it inside its web view; it only unlocks this discount, never the account's data.
+var APP_DISC_PCT = 20;
+async function appDiscSig(email) {
+  const secret = env("ORDER_LINK_SECRET") || env("RESEND_API_KEY");
+  if (!secret || !email) return "";
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("appdisc:" + email));
+  return [...new Uint8Array(sig)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+__name(appDiscSig, "appDiscSig");
+async function appDiscEmail(request) {
+  const raw = readCookie(request, "bym_appd");
+  if (!raw) return null;
+  const i = raw.indexOf(".");
+  if (i < 16) return null;
+  const sig = raw.slice(0, i);
+  let email = "";
+  try { email = decodeURIComponent(raw.slice(i + 1)); } catch { return null; }
+  if (!email || email.length > 254 || sig !== await appDiscSig(email)) return null;
+  return email;
+}
+__name(appDiscEmail, "appDiscEmail");
 async function acctCheckoutContext(request) {
   const email = await acctSessionEmail(request);
-  if (!email) return null;
+  if (!email) {
+    const ae = await appDiscEmail(request);
+    return ae ? { email: ae, tier: "app", tierName: "bymarccc app", pct: APP_DISC_PCT, why: "bymarccc app welcome", voucher: null, freeShip: false, creditRon: 0 } : null;
+  }
   const db = acctDb();
   const sp = await acctSpend(db, email), tf = acctTierFor(sp.spend, sp.override);
   let pct = tf.tier.pct, why = tf.tier.pct ? tf.tier.name : "", voucher = null;
@@ -2603,6 +2629,7 @@ async function acctCheckoutContext(request) {
   const v = await db.prepare("SELECT id, pct FROM acct_credits WHERE email = ?1 AND kind = 'pct' AND used_order IS NULL AND (expires_at IS NULL OR expires_at > ?2) ORDER BY pct DESC LIMIT 1").bind(email, now).first();
   if (v && v.pct > pct) { pct = v.pct; why = "Referral reward"; voucher = v.id; }
   const cr = await db.prepare("SELECT COALESCE(SUM(amount_ron),0) AS s FROM acct_credits WHERE email = ?1 AND kind IN ('credit','refund') AND used_order IS NULL AND (expires_at IS NULL OR expires_at > ?2)").bind(email, now).first();
+  if (pct < APP_DISC_PCT && await appDiscEmail(request)) { pct = APP_DISC_PCT; why = "bymarccc app welcome"; voucher = null; }
   return { email, tier: tf.tier.id, tierName: tf.tier.name, pct, why, voucher, freeShip: tf.tier.freeShip, creditRon: Math.max(0, Math.round(((cr && cr.s) || 0) * 100) / 100) };
 }
 __name(acctCheckoutContext, "acctCheckoutContext");
@@ -2762,7 +2789,7 @@ async function accountApi(request) {
     if (!email || email.length > 254 || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(email)) return json(400, { error: "INVALID_EMAIL" });
     const c = await db.prepare("SELECT prefs FROM acct_customers WHERE email = ?1").bind(email).first();
     if (!c) await db.prepare("INSERT INTO acct_customers (email, name, created_at, ref_code, prefs) VALUES (?1,?2,?3,?4,?5)").bind(email, "", acctNow(), acctRand(7), JSON.stringify({ news: true, drops: true, source: "app", app_signup_at: acctNow() })).run();
-    return json(200, { ok: true, existing: !!c });
+    return json(200, { ok: true, existing: !!c, email, token: await appDiscSig(email) });
   }
 
   // ---- sign in: e-mail → 6-digit code → session ----
@@ -2817,6 +2844,7 @@ async function accountApi(request) {
   // ---- everything below needs a session ----
   const email = await acctSessionEmail(request);
   if (action === "me" && !email) return json(200, { profile: null });
+  if (action === "checkout" && !email) { const actx0 = await acctCheckoutContext(request).catch(() => null); if (actx0) return json(200, { ctx: actx0, profile: null, address: null }); }
   if (!email) return json(401, { error: "Please sign in." });
   if (action === "me") return json(200, { profile: await acctProfile(db, email) });
   if (action === "checkout") {
@@ -2997,7 +3025,7 @@ async function accountAdmin(request) {
   const db = await acctInit();
   const email = normEmail(b.email);
   if (b.action === "customers") {
-    const cs = (await db.prepare("SELECT email, name, phone, created_at, ref_code, referred_by, spend_import, tier_override FROM acct_customers ORDER BY created_at DESC LIMIT 5000").all()).results || [];
+    const cs = (await db.prepare("SELECT email, name, phone, created_at, ref_code, referred_by, spend_import, tier_override, prefs FROM acct_customers ORDER BY created_at DESC LIMIT 5000").all()).results || [];
     const out = [];
     const ytmRows = (await db.prepare("SELECT email, url, status, updated_at FROM acct_ytm").all().catch(() => ({ results: [] }))).results || [];
     const ytmBy = Object.fromEntries(ytmRows.map((y) => [y.email, { url: y.url, status: y.status, updated: y.updated_at }]));
@@ -3005,7 +3033,8 @@ async function accountAdmin(request) {
     for (const c of cs) {
       const sp = await acctSpend(db, c.email), tf = acctTierFor(sp.spend, sp.override);
       const last = await db.prepare("SELECT MAX(created_at) AS t, COUNT(*) AS n FROM acct_orders WHERE email = ?1").bind(c.email).first();
-      out.push({ email: c.email, name: c.name, phone: c.phone, since: c.created_at, tier: tf.tier.id, tierName: tf.tier.name, discountPct: tf.tier.pct, spend12mRon: sp.spend, ordersTotal: (last && last.n) || 0, lastOrderAt: last && last.t, toNextTier: tf.toNext, nextTier: tf.next && tf.next.name, referredBy: c.referred_by, refCode: c.ref_code, tierOverride: c.tier_override, freeShip: tf.tier.freeShip, drops: tf.tier.drops, isNew: String(c.created_at || "") >= newSince, ytm: ytmBy[c.email] || null });
+      let pf = {}; try { pf = JSON.parse(c.prefs || "{}") || {}; } catch {}
+      out.push({ email: c.email, name: c.name, source: pf.source || "", phone: c.phone, since: c.created_at, tier: tf.tier.id, tierName: tf.tier.name, discountPct: tf.tier.pct, spend12mRon: sp.spend, ordersTotal: (last && last.n) || 0, lastOrderAt: last && last.t, toNextTier: tf.toNext, nextTier: tf.next && tf.next.name, referredBy: c.referred_by, refCode: c.ref_code, tierOverride: c.tier_override, freeShip: tf.tier.freeShip, drops: tf.tier.drops, isNew: String(c.created_at || "") >= newSince, ytm: ytmBy[c.email] || null });
     }
     return json(200, { customers: out, tiers: ACCT_TIERS });
   }

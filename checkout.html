@@ -680,6 +680,8 @@
   /* ---------- remembered delivery details (only if the visitor ticks "save") ---------- */
   var FIELDS = ['coName','coAddress','coApt','coPostal','coCity','coPhone','coEmail'];
   try { var saved = JSON.parse(localStorage.getItem('bym.checkout') || 'null'); if (saved) { FIELDS.forEach(function(id){ if (saved[id]) $(id).value = saved[id]; }); $('coSave').checked = true; } } catch(e){}
+  /* in the bymarccc app the delivery details are always remembered (customers never retype them) */
+  try { if (localStorage.getItem('bym.app') === '1' && $('coSave')) $('coSave').checked = true; } catch(e){}
 
   /* ---------- thank you ---------- */
   function showThankYou(d, items){
