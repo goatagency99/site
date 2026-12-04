@@ -1,3 +1,7 @@
+music guard OK — DJ mix (10 s), dock → engine, lite engine, lock-screen artwork in place; 86 songs identical on all 4 pages
+ _worker.js | 49 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 49 insertions(+)
+ M _worker.js
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
 
@@ -2399,6 +2403,53 @@ async function merchantFeed(cc) {
 }
 __name(merchantFeed, "merchantFeed");
 
+// OpenAI Agentic Commerce discovery feed. One endpoint per market keeps each row's
+// price/currency and target country aligned with the live storefront. Upload/hosted-feed
+// registration still has to be completed in the merchant portal after identity verification.
+async function openaiProductFeed(cc) {
+  const lang = I18N_COUNTRY_LANG[cc] || "en";
+  const D = await loadCatalogData();
+  const T = lang !== "en" ? await i18nData(lang) : null;
+  const tr = (x) => i18nTr(T, x) || x;
+  const rule = geoRule(cc, await geoRates());
+  const money = (n) => `${Number(n).toFixed(2)} ${rule.cur}`;
+  const rows = [];
+  for (const k of seoProductKeys(D)) {
+    const p = D.products[k];
+    if (!p || p.membersOnly || typeof p.price !== "number") continue;
+    const imgs = seoImages(p);
+    if (!imgs.length) continue;
+    const desc = String(p.description ? tr(p.description) : [p.cut, ...(p.details || [])].filter(Boolean).map(tr).join(". ")).replace(/\s+/g, " ").trim().slice(0, 5000);
+    if (!desc) continue;
+    const row = {
+      item_id: k,
+      title: seoTitleCase(p.title).slice(0, 150),
+      description: desc,
+      url: i18nUrl(lang, `/bymarccc-product?p=${encodeURIComponent(k)}&cc=${cc}`),
+      brand: "bymarccc",
+      seller_name: "BYMARCCC GROUP S.R.L.",
+      seller_url: `${SEO_BASE}/`,
+      image_url: imgs[0],
+      ...(imgs.length > 1 ? { additional_image_urls: imgs.slice(1, 11) } : {}),
+      availability: p.soldOut ? "out_of_stock" : "in_stock",
+      price: money(geoPrice(p.price, rule)),
+      ...(typeof p.salePrice === "number" && p.salePrice > 0 && p.salePrice < p.price ? { sale_price: money(geoPrice(p.salePrice, rule)) } : {}),
+      condition: "new",
+      ...(p.gender === "women" || p.gender === "men" ? { gender: p.gender === "women" ? "female" : "male" } : { gender: "unisex" }),
+      age_group: "adult",
+      target_countries: [cc],
+      store_country: "RO",
+      is_eligible_search: true,
+      is_eligible_checkout: false
+    };
+    const colour = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name && p.colours[0].name.toLowerCase() !== "as shown" ? tr(p.colours[0].name) : "";
+    if (colour) row.color = colour;
+    rows.push(JSON.stringify(row));
+  }
+  return new Response(rows.length ? `${rows.join("\n")}\n` : "", { headers: { "Content-Type": "application/jsonl; charset=utf-8", "Cache-Control": "public, max-age=900" } });
+}
+__name(openaiProductFeed, "openaiProductFeed");
+
 
 // ---------------------------------------------------------------------------------------------
 // Content pages, rendered on the server in every language (assets/content/<lang>.json):
@@ -3181,6 +3232,8 @@ async function onRequest(context) {
     if (sml && (sml[1] === "en" || I18N_LANGS.includes(sml[1]))) return seoSitemapLang(sml[1], request);
     const fm = /^\/merchant\/([a-z]{2})\.xml$/.exec(path);
     if (fm && GEO_COUNTRIES[fm[1].toUpperCase()]) return merchantFeed(fm[1].toUpperCase());
+    const ofm = /^\/openai-products\/([a-z]{2})\.jsonl$/.exec(path);
+    if (ofm && GEO_COUNTRIES[ofm[1].toUpperCase()]) return openaiProductFeed(ofm[1].toUpperCase());
     const qcc = String(url.searchParams.get("cc") || "").toUpperCase();
     let L = { lang: "en", prefixed: false, path, cc: GEO_COUNTRIES[qcc] ? qcc : null };
     if (lm) { L.lang = lm[1]; L.prefixed = true; L.cc = L.cc || I18N_PRICE_CC[lm[1]]; }
