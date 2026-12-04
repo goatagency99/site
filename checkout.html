@@ -282,6 +282,7 @@
         </div>
         <input class="co-field co-cod" type="tel" id="coPhone" placeholder="Phone" data-i18n-ph="phPhone" inputmode="numeric" autocomplete="tel" required>
         <input class="co-field co-cod" type="email" id="coEmail" placeholder="Email address" data-i18n-ph="phEmail" autocomplete="email" required>
+        <label class="co-check co-verify"><input type="checkbox" id="coVerify" class="co-cod" required><span>Verify: <b id="coVerifyMail">my email</b> is correct and I agree to get order &amp; delivery notifications.</span></label>
         <label class="co-check"><input type="checkbox" id="coSave"><span data-i18n="saveInfo">Save this information for next time</span></label>
       </div>
 
@@ -791,6 +792,10 @@
 
   /* ---------- submit ---------- */
   if (window.emailjs && !/^PUNE_AICI/.test(EMAILJS_PUBLIC_KEY)) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+  /* one-tap email verify: confirms the address + consent to notifications; resets when the email changes */
+  (function(){ var em=$('coEmail'), v=$('coVerify'), m=$('coVerifyMail'); if(!em||!v||!m) return;
+    function sync(){ var x=em.value.trim(); m.textContent=x||'my email'; v.checked=false; }
+    em.addEventListener('input', sync); em.addEventListener('change', sync); })();
   function collectCustomer(){
     return {
       email: $('coEmail').value.trim(), full_name: $('coName').value.trim(), phone: $('coPhone').value.trim(),
