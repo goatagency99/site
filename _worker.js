@@ -2101,13 +2101,25 @@ async function geoInjectHtml(request, res, L) {
   if (res.status !== 200 || !/text\/html/i.test(ct) || typeof HTMLRewriter === "undefined") return res;
   L = L || { lang: "en", prefixed: false, path: new URL(request.url).pathname };
   const url = new URL(request.url);
+  const market = String(L.cc || request.cf?.country || request.headers.get("cf-ipcountry") || "RO").toUpperCase();
   let js;
-  try { js = await geoClientScript(request, L.cc || null); } catch { return res; }
+  try { js = await geoClientScript(request, market); } catch { return res; }
+  const page = L.path.replace(/\.html$/, "");
+  const productPage = page === "/bymarccc-product";
+  const productKey = (url.searchParams.get("p") || "skinny").toLowerCase();
+  const catalogKey = productKey === "w-sporty-top-ecru" ? "w-sporty-top-ivory" : productKey;
+  const catalog = productPage ? await loadCatalogData() : null;
+  const product = catalog && Object.hasOwn(catalog.products, catalogKey) ? catalog.products[catalogKey] : null;
+  if (productPage && catalog && !product?.title) {
+    return new Response(request.method === "HEAD" ? null : '<!doctype html><html lang="en"><meta charset="utf-8"><title>Product not found | bymarccc</title><main><h1>Product not found</h1><a href="/">Browse BYMARCCC</a></main></html>', {
+      status: 404,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
   let seo = "";
-  try { seo = await seoHeadFor(url, L.lang, L.path, L.prefixed, L.cc); } catch {}
+  try { seo = await seoHeadFor(L.lang, page, L.prefixed, market, catalogKey, product); } catch {}
   const titleM = /<script>window\.BYM_SEO_TITLE=(".*?");<\/script>/.exec(seo);
   let seoTitle = titleM ? JSON.parse(titleM[1]) : "";
-  const page = L.path.replace(/\.html$/, "");
   const isHome = page === "/" || page === "/index";
   const D = L.lang !== "en" ? await i18nData(L.lang) : null;
   const v = I18N_VERSION;
@@ -2130,8 +2142,16 @@ async function geoInjectHtml(request, res, L) {
     rw = rw.on('link[rel="canonical"]', { element(el) { el.setAttribute("href", canon); } });
   }
   if (seoTitle) rw = rw.on("title", { element(el) { el.setInnerContent(seoTitle); } });
-  // product page: the real product name in the <h1> server-side (it was a fixed placeholder until JS ran)
-  if (seoTitle && /^\/bymarccc-product$/.test(page)) { const h1 = seoTitle.split(" | ")[0].split(" — ")[0]; rw = rw.on("h1#pTitle", { element(el) { el.setInnerContent(h1); } }); }
+  if (product) {
+    const tr = (value) => i18nTr(D, value) || value;
+    const name = tr(product.title);
+    const [photo] = seoImages(product);
+    rw = rw.on("#pTitle", { element(el) { el.setInnerContent(name); } })
+      .on("#descBody", { element(el) { el.setInnerContent(tr(product.description || "")); } });
+    if (photo) rw = rw.on("#galleryTrack", { element(el) {
+      el.append(`<noscript><img src="${seoEsc(new URL(photo).pathname)}" alt="${seoEsc(name)}"></noscript>`, { html: true });
+    } });
+  }
   const out = rw.transform(res);
   const h = new Headers(out.headers);
   h.delete("etag"); h.set("Cache-Control", "private, no-cache");
@@ -2154,6 +2174,11 @@ __name(geoApi, "geoApi");
 // ---------------------------------------------------------------------------------------------
 var SEO_BASE = "https://bymarccc.com";
 var SEO_NOINDEX = ["/checkout", "/members", "/order", "/pay-in-2-terms"];
+function seoImages(product) {
+  return (product.gallery || [])
+    .filter((item) => /\.(?:avif|gif|jpe?g|png|webp)(?:$|\?)/i.test(item.src || ""))
+    .map((item) => SEO_BASE + "/" + String(item.src).replace(/^\//, ""));
+}
 var seoEsc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function seoProductKeys(D) {
   return Object.keys((D && D.products) || {}).filter((k) => { const p = D.products[k]; return p && p.title && Array.isArray(p.gallery) && p.gallery.length && !p.hidden; });
@@ -2184,7 +2209,7 @@ async function seoSitemapLang(l, request) {
   for (const k of seoProductKeys(D)) {
     const p = D.products[k];
     const pq = `/bymarccc-product?p=${encodeURIComponent(k)}`;
-    const imgs = l === "en" ? p.gallery.slice(0, 5).map((g) => `<image:image><image:loc>${seoEsc(SEO_BASE + "/" + String(g.src).replace(/^\//, ""))}</image:loc></image:image>`).join("") : "";
+    const imgs = l === "en" ? seoImages(p).slice(0, 5).map((src) => `<image:image><image:loc>${seoEsc(src)}</image:loc></image:image>`).join("") : "";
     urls.push(`<url><loc>${seoEsc(i18nUrl(l, pq))}</loc>${alt(pq)}<lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${imgs}</url>`);
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
@@ -2197,16 +2222,12 @@ __name(seoSitemap, "seoSitemap");
 function seoTitleCase(t) { return String(t || "").toLowerCase().replace(/(^|\s|-)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }
 __name(seoTitleCase, "seoTitleCase");
 // extra <head> HTML for one page (empty string = nothing to add)
-async function seoHeadFor(url, lang = "en", rawPath = null, prefixed = false, cc = null) {
-  const path = String(rawPath || url.pathname).replace(/\.html$/, "");   // Pages serves /x.html as /x
+async function seoHeadFor(lang, path, prefixed, cc, key, p) {
   if (SEO_NOINDEX.includes(path)) return `<meta name="robots" content="noindex, follow">`;
   const L = prefixed ? lang : "en";
-  if (path === "/" || path === "/index") return i18nAlternates("/") + `<meta property="og:locale" content="${I18N_LOCALE[L] || "en_GB"}">`;
+  if (path === "/" || path === "/index") return '<meta name="msvalidate.01" content="FDACD9FFEDBB400AC8B8609B4B366A82">' + i18nAlternates("/") + `<meta property="og:locale" content="${I18N_LOCALE[L] || "en_GB"}">`;
   if (path !== "/bymarccc-product") return "";
-  const key = (url.searchParams.get("p") || "").toLowerCase();
-  const D = await loadCatalogData();
-  const p = D && D.products && D.products[key];
-  if (!p || !p.title) return `<meta name="robots" content="noindex, follow">`;
+  if (!p || p.hidden) return `<meta name="robots" content="noindex, follow">`;
   const T = L !== "en" ? await i18nData(L) : null;
   const tr = (x) => i18nTr(T, x) || x;
   const name = seoTitleCase(tr(p.title));
@@ -2217,16 +2238,15 @@ async function seoHeadFor(url, lang = "en", rawPath = null, prefixed = false, cc
   const desc = String(rawDesc).replace(/\s+/g, " ").slice(0, 155);
   const pq = `/bymarccc-product?p=${encodeURIComponent(key)}`;
   const canon = i18nUrl(L, pq);
-  const imgs = (p.gallery || []).slice(0, 6).map((g) => SEO_BASE + "/" + String(g.src).replace(/^\//, ""));
-  const ron = typeof p.salePrice === "number" ? p.salePrice : p.price;
-  let price = ron, cur = p.currency || "RON";
-  const srule = geoRule(cc || "RO", cc ? await geoRates() : undefined);
-  if (cc && typeof ron === "number") { price = geoPrice(ron, srule); cur = srule.cur; }
+  const imgs = seoImages(p).slice(0, 6);
+  const ron = typeof p.salePrice === "number" && p.salePrice < p.price ? p.salePrice : p.price;
+  const srule = geoRule(cc, await geoRates());
+  const price = typeof ron === "number" ? geoPrice(ron, srule) : null;
+  const cur = srule.cur;
   // Merchant-listing extras (Google free listings / rich results): shipping + returns for the page's country
   const shipCC = srule.cc, roShip = shipCC === "RO";
   const transit = roShip ? [3, 5] : ["GB", "US", "CA", "AU"].includes(shipCC) ? [7, 12] : [5, 7];
   const offerExtras = {
-    priceValidUntil: `${new Date().getUTCFullYear() + 1}-12-31`,
     shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: String(srule.ship), currency: srule.cur }, shippingDestination: { "@type": "DefinedRegion", addressCountry: shipCC },
       deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: transit[0], maxValue: transit[1], unitCode: "DAY" } } },
     hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: shipCC, returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: roShip ? "https://schema.org/FreeReturn" : "https://schema.org/ReturnShippingFees" }
@@ -2234,7 +2254,7 @@ async function seoHeadFor(url, lang = "en", rawPath = null, prefixed = false, cc
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs, sku: p.id || key,
     brand: { "@type": "Brand", name: "bymarccc" },
-    ...(typeof price === "number" ? { offers: { "@type": "Offer", url: canon, priceCurrency: cur, price: String(price), availability: p.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@type": "Organization", name: "bymarccc" }, ...offerExtras } } : {})
+    ...(typeof price === "number" && !p.membersOnly ? { offers: { "@type": "Offer", url: canon, priceCurrency: cur, price: String(price), availability: p.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": SEO_BASE + "/#organization" }, ...offerExtras } } : {})
   };
   return [
     `<meta name="description" content="${seoEsc(desc)}">`,
@@ -2323,7 +2343,8 @@ async function merchantFeed(cc) {
   for (const k of seoProductKeys(D)) {
     const p = D.products[k];
     if (typeof p.price !== "number") continue;
-    const imgs = p.gallery.map((g) => SEO_BASE + "/" + String(g.src).replace(/^\//, ""));
+    const imgs = seoImages(p);
+    if (!imgs.length) continue;
     const desc = String(p.description ? tr(p.description) : [p.cut, ...(p.details || [])].filter(Boolean).map(tr).join(". ")).replace(/\s+/g, " ").slice(0, 4900);
     const gender = p.gender === "women" ? "female" : p.gender === "men" ? "male" : "unisex";
     const colour = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name ? tr(p.colours[0].name) : "";
@@ -2453,7 +2474,7 @@ async function contentRender(request, url, L, route) {
       faq = pg.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
       ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: pg.faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
     }
-    if (route.id === "about-us") ld.push({ "@context": "https://schema.org", "@type": "Organization", name: "bymarccc", url: SEO_BASE + "/", logo: SEO_BASE + "/assets/icons/favicon-192.png", email: "contact@bymarccc.com", telephone: "+40750257490", address: { "@type": "PostalAddress", addressLocality: "Bucharest", addressCountry: "RO" }, sameAs: ["https://www.instagram.com/bymarccc", "https://www.tiktok.com/@bymarccc", "https://x.com/bymarccc_"] });
+    if (route.id === "about-us") ld.push({ "@context": "https://schema.org", "@type": "Organization", "@id": SEO_BASE + "/#organization", name: "bymarccc", legalName: "BYMARCCC GROUP S.R.L.", url: SEO_BASE + "/", logo: SEO_BASE + "/assets/icons/favicon-192.png", email: "contact@bymarccc.com", telephone: "+40750257490", address: { "@type": "PostalAddress", addressLocality: "Bucharest", addressCountry: "RO" }, sameAs: ["https://www.instagram.com/bymarccc", "https://www.tiktok.com/@bymarccc", "https://x.com/bymarccc_"] });
     ld.push(crumbLd(items.map(([n, h]) => [n, h])));
     body = `${crumb(items)}<h1>${esc(pg.h1)}</h1>${fix(pg.html)}${faq}`;
   } else if (route.kind === "journal") {
