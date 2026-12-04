@@ -2173,6 +2173,7 @@ __name(geoApi, "geoApi");
 // so Google sees real content for bymarccc-product.html?p=… without running the page's JS.
 // ---------------------------------------------------------------------------------------------
 var SEO_BASE = "https://bymarccc.com";
+var SEO_ORGANIZATION = { "@context": "https://schema.org", "@type": "Organization", "@id": SEO_BASE + "/#organization", name: "bymarccc", legalName: "BYMARCCC GROUP S.R.L.", url: SEO_BASE + "/", logo: SEO_BASE + "/assets/icons/favicon-192.png", email: "contact@bymarccc.com", telephone: "+40750257490", taxID: "51763759", vatID: "RO52329767", address: { "@type": "PostalAddress", streetAddress: "Strada Nicolae G. Caramfil nr. 49, camera 3, etaj 3", addressLocality: "Bucharest", addressRegion: "Sector 1", addressCountry: "RO" }, sameAs: ["https://www.instagram.com/bymarccc", "https://www.tiktok.com/@bymarccc", "https://x.com/bymarccc_"] };
 var SEO_NOINDEX = ["/checkout", "/members", "/order", "/pay-in-2-terms"];
 function seoImages(product) {
   return (product.gallery || [])
@@ -2185,7 +2186,9 @@ function seoProductKeys(D) {
 }
 __name(seoProductKeys, "seoProductKeys");
 async function seoRobots() {
-  const body = ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /checkout", "Disallow: /members", "Disallow: /order", "Disallow: /*/api/", "Disallow: /*/checkout", "Disallow: /*/members", "Disallow: /*/order", "", `Sitemap: ${SEO_BASE}/sitemap.xml`, ""].join("\n");
+  const restricted = ["Disallow: /api/", "Disallow: /checkout", "Disallow: /members", "Disallow: /order", "Disallow: /*/api/", "Disallow: /*/checkout", "Disallow: /*/members", "Disallow: /*/order"];
+  const group = (agent, allow) => [`User-agent: ${agent}`, ...(allow ? ["Allow: /", ...restricted] : ["Disallow: /"])].join("\n");
+  const body = [group("*", true), "", group("OAI-SearchBot", true), "", group("ChatGPT-User", true), "", group("GPTBot", false), "", `Sitemap: ${SEO_BASE}/sitemap.xml`, ""].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 __name(seoRobots, "seoRobots");
@@ -2474,7 +2477,7 @@ async function contentRender(request, url, L, route) {
       faq = pg.faqs.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
       ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: pg.faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
     }
-    if (route.id === "about-us") ld.push({ "@context": "https://schema.org", "@type": "Organization", "@id": SEO_BASE + "/#organization", name: "bymarccc", legalName: "BYMARCCC GROUP S.R.L.", url: SEO_BASE + "/", logo: SEO_BASE + "/assets/icons/favicon-192.png", email: "contact@bymarccc.com", telephone: "+40750257490", address: { "@type": "PostalAddress", addressLocality: "Bucharest", addressCountry: "RO" }, sameAs: ["https://www.instagram.com/bymarccc", "https://www.tiktok.com/@bymarccc", "https://x.com/bymarccc_"] });
+    if (route.id === "about-us") ld.push(SEO_ORGANIZATION);
     ld.push(crumbLd(items.map(([n, h]) => [n, h])));
     body = `${crumb(items)}<h1>${esc(pg.h1)}</h1>${fix(pg.html)}${faq}`;
   } else if (route.kind === "journal") {
