@@ -2175,6 +2175,7 @@ __name(geoApi, "geoApi");
 var SEO_BASE = "https://bymarccc.com";
 var SEO_ORGANIZATION = { "@context": "https://schema.org", "@type": "Organization", "@id": SEO_BASE + "/#organization", name: "bymarccc", legalName: "BYMARCCC GROUP S.R.L.", url: SEO_BASE + "/", logo: SEO_BASE + "/assets/icons/favicon-192.png", email: "contact@bymarccc.com", telephone: "+40750257490", taxID: "51763759", vatID: "RO52329767", address: { "@type": "PostalAddress", streetAddress: "Strada Nicolae G. Caramfil nr. 49, camera 3, etaj 3", addressLocality: "Bucharest", addressRegion: "Sector 1", addressCountry: "RO" }, sameAs: ["https://www.instagram.com/bymarccc", "https://www.tiktok.com/@bymarccc", "https://x.com/bymarccc_"] };
 var SEO_NOINDEX = ["/checkout", "/members", "/order", "/pay-in-2-terms"];
+var SEO_INDEXNOW_KEY = "a43195440a9349438d71cca50319ded7";
 var SEO_LLMS = `# BYMARCCC
 
 > BYMARCCC is an independent fashion brand based in Bucharest, Romania, focused on custom-made clothing, statement denim and designer streetwear.
@@ -2282,7 +2283,7 @@ async function seoHeadFor(lang, path, prefixed, cc, key, p) {
     hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: shipCC, returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: roShip ? "https://schema.org/FreeReturn" : "https://schema.org/ReturnShippingFees" }
   };
   const ld = {
-    "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs, sku: p.id || key,
+    "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs, sku: key,
     brand: { "@type": "Brand", name: "bymarccc" },
     ...(typeof price === "number" && !p.membersOnly ? { offers: { "@type": "Offer", url: canon, priceCurrency: cur, price: String(price), availability: p.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": SEO_BASE + "/#organization" }, ...offerExtras } } : {})
   };
@@ -2372,13 +2373,14 @@ async function merchantFeed(cc) {
   const items = [];
   for (const k of seoProductKeys(D)) {
     const p = D.products[k];
+    if (p.membersOnly) continue;
     if (typeof p.price !== "number") continue;
     const imgs = seoImages(p);
     if (!imgs.length) continue;
     const desc = String(p.description ? tr(p.description) : [p.cut, ...(p.details || [])].filter(Boolean).map(tr).join(". ")).replace(/\s+/g, " ").slice(0, 4900);
     const gender = p.gender === "women" ? "female" : p.gender === "men" ? "male" : "unisex";
     const colour = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name ? tr(p.colours[0].name) : "";
-    const sizes = Array.isArray(p.chart) && !p.noSize ? p.chart.join("/") : "One Size";
+    const sizes = Array.isArray(p.chart) ? p.chart.join("/") : p.chart === "one-size" ? "One Size" : "";
     const sale = typeof p.salePrice === "number" && p.salePrice < p.price;
     const f = [
       ["g:id", k], ["g:title", seoTitleCase(p.title).slice(0, 150)], ["g:description", desc],
@@ -2388,7 +2390,7 @@ async function merchantFeed(cc) {
       ["g:price", money(geoPrice(p.price, rule))], ...(sale ? [["g:sale_price", money(geoPrice(p.salePrice, rule))]] : []),
       ["g:brand", "bymarccc"], ["g:condition", "new"], ["g:identifier_exists", "no"],
       ["g:google_product_category", "166"], ["g:gender", gender], ["g:age_group", "adult"],
-      ...(colour ? [["g:color", colour]] : []), ["g:size", sizes]
+      ...(colour ? [["g:color", colour]] : []), ...(sizes ? [["g:size", sizes]] : [])
     ];
     items.push(`<item>${f.map(([t, v]) => `<${t}>${seoEsc(v)}</${t}>`).join("")}<g:shipping><g:country>${cc}</g:country><g:price>${money(rule.ship)}</g:price></g:shipping></item>`);
   }
@@ -3173,6 +3175,7 @@ async function onRequest(context) {
     if (rm) return accountRefRedirect(url, rm[1]);
     if (path === "/robots.txt") return seoRobots();
     if (path === "/llms.txt") return new Response(SEO_LLMS, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+    if (path === `/${SEO_INDEXNOW_KEY}.txt`) return new Response(SEO_INDEXNOW_KEY, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
     if (path === "/sitemap.xml") return seoSitemap();
     const sml = /^\/sitemap-([a-z]{2})\.xml$/.exec(path);
     if (sml && (sml[1] === "en" || I18N_LANGS.includes(sml[1]))) return seoSitemapLang(sml[1], request);
