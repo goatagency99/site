@@ -2210,9 +2210,46 @@ function seoImages(product) {
 }
 var seoEsc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function seoProductKeys(D) {
-  return Object.keys((D && D.products) || {}).filter((k) => { const p = D.products[k]; return p && p.title && Array.isArray(p.gallery) && p.gallery.length && !p.hidden; });
+  return Object.keys((D && D.products) || {}).filter((k) => { const p = D.products[k]; return p && p.title && Array.isArray(p.gallery) && p.gallery.length && !p.hidden && !p.membersOnly && !p.railArchive; });
 }
 __name(seoProductKeys, "seoProductKeys");
+function seoVariantLabel(D, key, product, baseName, tr) {
+  const gender = product.gender || (Array.isArray(product.genders) ? product.genders.slice().sort().join("+") : "");
+  const siblings = seoProductKeys(D).filter((otherKey) => {
+    if (otherKey === key) return false;
+    const other = D.products[otherKey];
+    const otherGender = other.gender || (Array.isArray(other.genders) ? other.genders.slice().sort().join("+") : "");
+    return seoTitleCase(tr(other.title)) === baseName && otherGender === gender;
+  });
+  if (!siblings.length) return "";
+  const colourValue = Array.isArray(product.colours) && product.colours[0] && product.colours[0].name ? tr(product.colours[0].name).trim() : "";
+  const colour = /^(?:as shown|default)$/i.test(colourValue) ? "" : colourValue;
+  const baseHasColour = colour && baseName.toLowerCase().includes(colour.toLowerCase());
+  const sameColour = (otherKey) => {
+    const other = D.products[otherKey];
+    const value = Array.isArray(other.colours) && other.colours[0] && other.colours[0].name ? tr(other.colours[0].name).trim() : "";
+    return value.toLowerCase() === colour.toLowerCase();
+  };
+  const sameColourSiblings = siblings.filter(sameColour);
+  const parts = [];
+  if (colour && !baseHasColour) parts.push(colour);
+  if (sameColourSiblings.length) {
+    let detail = "";
+    if (Array.isArray(product.designs) && product.designs.length > 1) detail = "Multiple Designs";
+    if (!detail && Array.isArray(product.chart) && product.chart.length === 1) detail = `Size ${product.chart[0]}`;
+    if (!detail && product.cut && !/^(?:women|womenswear|men|menswear|unisex)$/i.test(String(tr(product.cut)).trim())) detail = `${tr(product.cut).trim()} Fit`;
+    if (!detail) {
+      const titleWords = new Set(baseName.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+      const colourWords = new Set(colour.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean));
+      const ignored = new Set(["w", "m", "sale", "archive", "women", "womens", "womenswear", "men", "mens", "menswear", "size", "one"]);
+      const tokens = String(key).toLowerCase().split(/[^a-z0-9]+/).filter((word) => word && !titleWords.has(word) && !colourWords.has(word) && !ignored.has(word));
+      if (tokens.length) detail = seoTitleCase(tokens.join(" "));
+    }
+    if (detail) parts.push(detail);
+  }
+  return parts.join(" — ");
+}
+__name(seoVariantLabel, "seoVariantLabel");
 async function seoRobots() {
   const restricted = ["Disallow: /api/", "Disallow: /checkout", "Disallow: /members", "Disallow: /order", "Disallow: /*/api/", "Disallow: /*/checkout", "Disallow: /*/members", "Disallow: /*/order"];
   const group = (agent, allow) => [`User-agent: ${agent}`, ...(allow ? ["Allow: /", ...restricted] : ["Disallow: /"])].join("\n");
@@ -2229,7 +2266,7 @@ async function seoSitemap() {
 }
 async function seoSitemapLang(l, request) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
-  const ckey = new Request(`${SEO_BASE}/__sitemap-cache/${l}-${I18N_VERSION}`);
+  const ckey = new Request(`${SEO_BASE}/__sitemap-cache/${l}-${I18N_VERSION}-public-products-v2`);
   if (cache) { try { const hit = await cache.match(ckey); if (hit) return hit; } catch {} }
   const D = await loadCatalogData();
   const today = new Date().toISOString().slice(0, 10);
@@ -2258,15 +2295,19 @@ async function seoHeadFor(lang, path, prefixed, cc, key, p) {
   const L = prefixed ? lang : "en";
   if (path === "/" || path === "/index") return '<meta name="msvalidate.01" content="FDACD9FFEDBB400AC8B8609B4B366A82">' + i18nAlternates("/") + `<meta property="og:locale" content="${I18N_LOCALE[L] || "en_GB"}">`;
   if (path !== "/bymarccc-product") return "";
-  if (!p || p.hidden) return `<meta name="robots" content="noindex, follow">`;
+  if (!p || p.hidden || p.membersOnly || p.railArchive) return `<meta name="robots" content="noindex, follow">`;
   const T = L !== "en" ? await i18nData(L) : null;
   const tr = (x) => i18nTr(T, x) || x;
   const name = seoTitleCase(tr(p.title));
   const gW = (T && T.seo && T.seo.womens) || "Women's", gM = (T && T.seo && T.seo.mens) || "Men's";
   const gender = p.gender === "women" ? gW : p.gender === "men" ? gM : "";
-  const title = `${name}${gender ? " — " + gender : ""} | bymarccc`;
+  const variantLabel = seoVariantLabel(D, key, p, name, tr);
+  const seoName = variantLabel ? `${name} — ${variantLabel}` : name;
+  const title = `${seoName}${gender ? " — " + gender : ""} | bymarccc`;
   const rawDesc = p.description ? tr(p.description) : [p.cut, ...(p.details || []).slice(0, 2)].filter(Boolean).map(tr).join(". ");
-  const desc = String(rawDesc).replace(/\s+/g, " ").slice(0, 155);
+  const cleanDesc = String(rawDesc).replace(/\s+/g, " ").trim();
+  const variantSentence = variantLabel && !cleanDesc.toLowerCase().includes(variantLabel.toLowerCase()) ? ` Variant: ${variantLabel}.` : "";
+  const desc = `${cleanDesc}${variantSentence}`.slice(0, 155);
   const pq = `/bymarccc-product?p=${encodeURIComponent(key)}`;
   const canon = i18nUrl(L, pq);
   const imgs = seoImages(p).slice(0, 6);
@@ -2283,7 +2324,7 @@ async function seoHeadFor(lang, path, prefixed, cc, key, p) {
     hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: shipCC, returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: roShip ? "https://schema.org/FreeReturn" : "https://schema.org/ReturnShippingFees" }
   };
   const ld = {
-    "@context": "https://schema.org", "@type": "Product", name, description: desc, image: imgs, sku: key,
+    "@context": "https://schema.org", "@type": "Product", name: seoName, description: desc, image: imgs, sku: key,
     brand: { "@type": "Brand", name: "bymarccc" },
     ...(typeof price === "number" && !p.membersOnly ? { offers: { "@type": "Offer", url: canon, priceCurrency: cur, price: String(price), availability: p.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", seller: { "@id": SEO_BASE + "/#organization" }, ...offerExtras } } : {})
   };
