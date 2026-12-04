@@ -2454,7 +2454,7 @@ async function openaiProductFeed(cc) {
   const money = (n) => `${Number(n).toFixed(2)} ${rule.cur}`;
   const jeans = (D.palettes && D.palettes.jeans) || [];
   const palette = (v) => typeof v === "string" ? ((D.palettes || {})[v] || []).map((c) => typeof c === "string" ? jeans.find((j) => j.id === c) : c).filter(Boolean) : Array.isArray(v) ? v : [];
-  const sizesOf = (chart) => chart === "one-size" ? ["One size"] : typeof chart === "string" && chart.startsWith("jeans-") ? ["32", "34", "36", "38", "40", "42", "44"] : Array.isArray(chart) ? chart.map(String) : [];
+  const sizesOf = (chart) => chart === "one-size" ? ["One size"] : typeof chart === "string" && chart.startsWith("jeans-") ? ["32", "34", "36", "38", "40", "42", "44"] : Array.isArray(chart) ? chart.map(String) : chart && Array.isArray(chart.sizes) ? chart.sizes.map((entry) => typeof entry === "string" ? entry : entry && entry.size != null ? String(entry.size) : "").filter(Boolean) : [];
   const idPart = (value) => slugify(value).slice(0, 60) || "default";
   const rows = [];
   for (const k of seoProductKeys(D)) {
