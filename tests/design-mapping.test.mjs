@@ -62,7 +62,8 @@ function testProduct(key, designsToCheck) {
   const $ = () => ({ appendChild: () => {} });
   const designsEl = { appendChild: (b) => buttons.push(b) };
   const sandbox = {
-    PRODUCT, DESIGNS, GALLERY, state, emit,
+    KEY: key, PRODUCT, DESIGNS, GALLERY, state, emit,
+    showDesignPhotos: () => false,
     designsEl,
     document: { createElement: () => ({ addEventListener(_, fn) { this._fn = fn; }, setAttribute(){}, dataset: {}, click() { this._fn(); } }) },
   };
