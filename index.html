@@ -5299,6 +5299,12 @@ html.is-vp-drag, html.is-vp-drag * { -webkit-user-select: none !important; user-
   html.sb-compact .bagpill{ height:31px; min-width:121px; padding:0 14px; gap:7px; font-size:10px; }
   html.sb-compact .bagpill svg{ width:13px; height:13px; }
   html.sb-compact .bagpill__n{ min-width:17px; height:17px; font-size:10px; padding:0 5px; }
+  /* bag = round button in the top-right corner (just under the nav pill), easier to see than the bottom pill */
+  .bagpill, html.sb-compact .bagpill{ left:auto; right:14px; top:calc(env(safe-area-inset-top,0px) + 74px); bottom:auto; transform:none; width:50px; height:50px; min-width:50px; padding:0; gap:0; justify-content:center; background:#111; color:#fff; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 8px 24px rgba(0,0,0,.28); transition:opacity .3s; }
+  .bagpill:hover{ transform:none; }
+  .bagpill > span:not(.bagpill__n){ display:none; }
+  .bagpill svg, html.sb-compact .bagpill svg{ width:21px; height:21px; }
+  .bagpill__n, html.sb-compact .bagpill__n{ position:absolute; top:-4px; right:-4px; min-width:20px; height:20px; padding:0 5px; font-size:11px; background:#fff; color:#111; box-shadow:0 0 0 1.5px #111; }
 }
 </style>
 <a class="bagpill" id="bagPill" href="checkout.html" hidden aria-label="Open bag and checkout">
