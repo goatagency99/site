@@ -2656,7 +2656,7 @@ async function contentRender(request, url, L, route) {
     const keys = contentProducts(D, (E && E.categories[route.id] && E.categories[route.id].filter) || c.filter || {});
     title = `${c.title} | bymarccc`; desc = c.description; narrow = false;
     if (keys[0]) ogImage = SEO_BASE + img(D.products[keys[0]]);
-    const items = [home, [U.shop || "Shop", null], [c.h1, null]];
+    const items = [home, [c.h1, `${base}${route.path}`]];
     ld.push(crumbLd(items), { "@context": "https://schema.org", "@type": "CollectionPage", name: c.title, description: c.description, url: i18nUrl(canonLang, route.path), mainEntity: { "@type": "ItemList", numberOfItems: keys.length, itemListElement: keys.map((k, i) => ({ "@type": "ListItem", position: i + 1, url: i18nUrl(canonLang, `/bymarccc-product?p=${encodeURIComponent(k)}`), name: D.products[k].title })) } });
     const others = Object.keys(C.categories).filter((k) => k !== route.id);
     const cfaqs = Array.isArray(c.faqs) ? c.faqs : [];
