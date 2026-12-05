@@ -2407,6 +2407,10 @@ async function merchantFeed(cc) {
   const tr = (x) => i18nTr(T, x) || x;
   const rule = geoRule(cc, await geoRates());
   const money = (n) => `${Number(n).toFixed(2)} ${rule.cur}`;
+  const jeans = (D.palettes && D.palettes.jeans) || [];
+  const palette = (v) => typeof v === "string" ? ((D.palettes || {})[v] || []).map((c) => typeof c === "string" ? jeans.find((j) => j.id === c) : c).filter(Boolean) : Array.isArray(v) ? v : [];
+  const sizesOf = (chart) => chart === "one-size" ? ["One size"] : typeof chart === "string" && chart.startsWith("jeans-") ? ["32", "34", "36", "38", "40", "42", "44"] : Array.isArray(chart) ? chart.map(String) : chart && Array.isArray(chart.sizes) ? chart.sizes.map((entry) => typeof entry === "string" ? entry : entry && entry.size != null ? String(entry.size) : "").filter(Boolean) : [];
+  const idPart = (value) => slugify(value).slice(0, 60) || "default";
   const items = [];
   for (const k of seoProductKeys(D)) {
     const p = D.products[k];
@@ -2416,21 +2420,39 @@ async function merchantFeed(cc) {
     if (!imgs.length) continue;
     const desc = String(p.description ? tr(p.description) : [p.cut, ...(p.details || [])].filter(Boolean).map(tr).join(". ")).replace(/\s+/g, " ").slice(0, 4900);
     const gender = p.gender === "women" ? "female" : p.gender === "men" ? "male" : "unisex";
-    const colourName = Array.isArray(p.colours) && p.colours[0] && p.colours[0].name ? tr(p.colours[0].name) : "";
-    const colour = /^(?:as shown|default)$/i.test(colourName.trim()) ? "" : colourName;
-    const sizes = Array.isArray(p.chart) ? p.chart.join("/") : p.chart === "one-size" ? "One Size" : "";
     const sale = typeof p.salePrice === "number" && p.salePrice < p.price;
-    const f = [
-      ["g:id", k], ["g:title", seoTitleCase(p.title).slice(0, 150)], ["g:description", desc],
-      ["g:link", i18nUrl(lang, `/bymarccc-product?p=${encodeURIComponent(k)}&cc=${cc}`)],
-      ["g:image_link", imgs[0]], ...imgs.slice(1, 11).map((u) => ["g:additional_image_link", u]),
-      ["g:availability", p.soldOut ? "out_of_stock" : "in_stock"],
-      ["g:price", money(geoPrice(p.price, rule))], ...(sale ? [["g:sale_price", money(geoPrice(p.salePrice, rule))]] : []),
-      ["g:brand", "bymarccc"], ["g:condition", "new"], ["g:identifier_exists", "no"],
-      ["g:google_product_category", "166"], ["g:gender", gender], ["g:age_group", "adult"],
-      ...(colour ? [["g:color", colour]] : []), ...(sizes ? [["g:size", sizes]] : [])
-    ];
-    items.push(`<item>${f.map(([t, v]) => `<${t}>${seoEsc(v)}</${t}>`).join("")}<g:shipping><g:country>${cc}</g:country><g:price>${money(rule.ship)}</g:price></g:shipping></item>`);
+    const colours = palette(p.colours);
+    const variants = [];
+    for (const colour of colours.length ? colours : [{ id: "as-shown", name: "As shown" }]) {
+      const sizes = p.noSize ? ["Made to measure"] : sizesOf(p.chart);
+      for (const size of sizes.length ? sizes : [""]) {
+        variants.push({ colour, size, available: !p.soldOut && !(p.unavailable || []).includes(`${colour.id}:${size}`) });
+      }
+    }
+    const hasVariants = variants.length > 1;
+    for (const variant of variants) {
+      const rawColour = String(variant.colour.name || "").trim();
+      const colour = /^(?:as shown|default)$/i.test(rawColour) ? "" : tr(rawColour);
+      const titleParts = [seoTitleCase(tr(p.title))];
+      if (colour) titleParts.push(colour);
+      if (variant.size) titleParts.push(variant.size);
+      const linkParams = new URLSearchParams({ p: k, cc });
+      if (variant.colour.id && variant.colour.id !== "as-shown" && variant.colour.id !== "default") linkParams.set("c", variant.colour.id);
+      if (variant.size && variant.size !== "Made to measure" && variant.size !== "One size") linkParams.set("s", variant.size);
+      const f = [
+        ["g:id", hasVariants ? `${k}-${idPart(variant.colour.id)}${variant.size ? `-${idPart(variant.size)}` : ""}` : k],
+        ...(hasVariants ? [["g:item_group_id", k]] : []),
+        ["g:title", titleParts.join(" — ").slice(0, 150)], ["g:description", desc],
+        ["g:link", i18nUrl(lang, `/bymarccc-product?${linkParams.toString()}`)],
+        ["g:image_link", imgs[0]], ...imgs.slice(1, 11).map((u) => ["g:additional_image_link", u]),
+        ["g:availability", variant.available ? "in_stock" : "out_of_stock"],
+        ["g:price", money(geoPrice(p.price, rule))], ...(sale ? [["g:sale_price", money(geoPrice(p.salePrice, rule))]] : []),
+        ["g:brand", "bymarccc"], ["g:condition", "new"], ["g:identifier_exists", "no"],
+        ["g:google_product_category", "166"], ["g:gender", gender], ["g:age_group", "adult"],
+        ...(colour ? [["g:color", colour]] : []), ...(variant.size ? [["g:size", variant.size]] : [])
+      ];
+      items.push(`<item>${f.map(([t, v]) => `<${t}>${seoEsc(v)}</${t}>`).join("")}<g:shipping><g:country>${cc}</g:country><g:price>${money(rule.ship)}</g:price></g:shipping></item>`);
+    }
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>bymarccc ${cc}</title><link>${i18nUrl(lang, "/")}</link><description>bymarccc products for ${cc}</description>\n${items.join("\n")}\n</channel></rss>\n`;
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
@@ -2945,6 +2967,18 @@ async function accountApi(request) {
     const c = await db.prepare("SELECT prefs FROM acct_customers WHERE email = ?1").bind(email).first();
     if (!c) await db.prepare("INSERT INTO acct_customers (email, name, created_at, ref_code, prefs) VALUES (?1,?2,?3,?4,?5)").bind(email, "", acctNow(), acctRand(7), JSON.stringify({ news: true, drops: true, source: "app", app_signup_at: acctNow() })).run();
     return json(200, { ok: true, existing: !!c, email, token: await appDiscSig(email) });
+  }
+
+  // ---- bymarccc app: Expo push token (from "Allow notifications?") — stored so drops / restocks / offers can be sent later ----
+  if (action === "push-register") {
+    if (!rateLimit(request, 10)) return json(429, { error: "Too many attempts. Please wait a minute." });
+    const token = String(b.token || "");
+    if (!/^Expo(nent)?PushToken\[[A-Za-z0-9_-]{10,80}\]$/.test(token)) return json(400, { error: "INVALID_TOKEN" });
+    const email = normEmail(b.email || "");
+    const store = instStore();
+    if (!store) return json(503, { error: "PUSH_NOT_CONFIGURED" });
+    await store.put(`push:${token}`, JSON.stringify({ token, email: email && email.length <= 254 ? email : "", platform: String(b.platform || "ios").slice(0, 12), at: new Date().toISOString() }));
+    return json(200, { ok: true });
   }
 
   // ---- sign in: e-mail → 6-digit code → session ----
