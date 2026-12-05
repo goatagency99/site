@@ -1201,6 +1201,7 @@
   .shop__soldout::before, .shop__soldout::after { content: ""; position: absolute; width: 12px; height: 12px; background: radial-gradient(circle at 0 0, transparent 11.5px, #fff 12px); pointer-events: none; }
   .shop__soldout::before { right: 0; bottom: 100%; }
   .shop__soldout::after { right: 100%; bottom: 0; }
+  .shop__applink { font-size: 9px; letter-spacing: .08em; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap; }
   .shop__card.is-soldout .shop__img img, .shop__card.is-soldout .shop__img video { opacity: .55; }
   .shop__card.is-soldout .shop__meta { opacity: .5; }
   .reel__thumb .shop__soldout::before, .reel__thumb .shop__soldout::after { width: 6px; height: 6px; background: radial-gradient(circle at 0 0, transparent 5.5px, #f2f2f0 6px); }
@@ -1445,7 +1446,7 @@
     })[key] : null;
     const imgs = look ? [p.lookCover || (p.gallery || [])[0]].filter(Boolean) : topsCover ? [topsCover] : (p.cardGallery || p.gallery || []).slice(0, 9);   // up to 9 dots — the product page's model photos; a product with 2 photos shows 2
     const a = document.createElement('a'); a.className = 'shop__card' + (p.soldOut ? ' is-soldout' : '') + (p.membersOnly ? ' is-members' : ''); a.href = 'bymarccc-product.html?p=' + key;
-    a.innerHTML = `<span class="shop__img">${look ? `<span class="shop__newtag shop__looktag">${look}</span>` : newTag(key)}${scanFx(key)}${p.soldOut ? '<span class="shop__soldout">SOLD OUT</span>' : p.membersOnly ? '<span class="shop__soldout">MEMBERS ONLY</span>' : ''}${imgs.map((g, i) => `<img src="${g.src}" width="${g.w}" height="${g.h}" alt="${p.title}${i ? ' — view ' + (i + 1) : ''}" loading="lazy" decoding="async" class="${i === 0 ? 'is-on' : ''}">`).join('')}${imgs.length > 1 ? `<span class="shop__bars" aria-hidden="true">${imgs.map((_, i) => `<i class="${i === 0 ? 'is-on' : ''}"></i>`).join('')}</span>` : ''}</span>
+    a.innerHTML = `<span class="shop__img">${look ? `<span class="shop__newtag shop__looktag">${look}</span>` : newTag(key)}${scanFx(key)}${p.soldOut ? '<span class="shop__soldout">SOLD OUT</span>' : p.membersOnly ? '<span class="shop__soldout shop__applink" role="link" tabindex="0">EXCLUSIVELY ON APP</span>' : ''}${imgs.map((g, i) => `<img src="${g.src}" width="${g.w}" height="${g.h}" alt="${p.title}${i ? ' — view ' + (i + 1) : ''}" loading="lazy" decoding="async" class="${i === 0 ? 'is-on' : ''}">`).join('')}${imgs.length > 1 ? `<span class="shop__bars" aria-hidden="true">${imgs.map((_, i) => `<i class="${i === 0 ? 'is-on' : ''}"></i>`).join('')}</span>` : ''}</span>
       ${look ? '' : `<span class="shop__meta"><span class="shop__name"${p.title === 'Love & Authenticity Hoodie' ? ' style="white-space:nowrap;font-size:min(2.55vw,13px);letter-spacing:0"' : ''}>${p.title}</span>${typeof p.price === 'number' ? (typeof p.salePrice === 'number' ? `<span class="shop__price"><span class="shop__price--old">${fmt(p.price, p.currency)}</span><span class="shop__price--sale">${fmt(p.salePrice, p.currency)}</span></span>` : `<span class="shop__price">${fmt(p.price, p.currency)}</span>`) : ''}</span>`}`;
     if (imgs.length > 1) {
       const pics = [...a.querySelectorAll('img')], bars = [...a.querySelectorAll('.shop__bars i')]; let i = 0;
@@ -6123,5 +6124,10 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 </script>
 
 <script src="/assets/app-popup.js?v=1" defer></script>
+<script>
+/* "EXCLUSIVELY ON APP" badge → App Store; the rest of the card still opens the product */
+(function(){var go=function(e){var t=e.target.closest&&e.target.closest('.shop__applink');if(!t)return;e.preventDefault();e.stopPropagation();window.open('https://apps.apple.com/app/id6840714025','_blank','noopener');};
+document.addEventListener('click',go,true);document.addEventListener('keydown',function(e){if(e.key==='Enter')go(e);},true);})();
+</script>
 </body>
 </html>
