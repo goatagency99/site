@@ -235,6 +235,11 @@
       catch (err) { $('acMsg2').textContent = err.message; } finally { b.disabled = false; }
     });
     $('acCode').addEventListener('input', () => { if ($('acCode').value.replace(/\D/g, '').length === 6) $('acVerify').requestSubmit(); });
+    // inside the bymarccc app the e-mail is already known: fill it in and send the code straight away (one code, then the session is kept)
+    try {
+      const ap = (document.cookie.match(/(?:^|; )bym_appd=([^;]+)/) || [])[1] || '', ae = ap.indexOf('.') > 0 ? decodeURIComponent(ap.slice(ap.indexOf('.') + 1)) : '';
+      if (ae && /^[^\s@]+@[^\s@]+$/.test(ae) && !qs.get('noauto')) { $('acEmail').value = ae; $('acStart').requestSubmit(); }
+    } catch (e) {}
     $('acAgain').addEventListener('click', () => { $('acVerify').hidden = true; $('acStart').hidden = false; });
   }
 
