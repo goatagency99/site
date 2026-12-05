@@ -1154,8 +1154,8 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
         {"src":"assets/img/gallery/relaxed-zebra/relaxed-zebra-maro-C6.jpg","w":1024,"h":1536}
       ]
     },
-    "m-love-authenticity-hoodie-black": {"gender": "men", "model": "apparel", "id": "bymarccc:m-love-authenticity-hoodie-black", "title": "Black Love & Authenticity Hoodie", "price": 450, "currency": "RON", "cut": "Oversized", "collections": ["tops"], "details": ["Oversized fit, dropped shoulder", "Love & Authenticity print on the chest", "Black", "All clothing is custom made."], "description": "Oversized black hoodie from the bymarccc menswear collection with the Love & Authenticity print.", "unavailable": [], "colours": [{"id": "black", "name": "Black", "hex": "#111111"}], "chart": ["S", "M", "L"], "gallery": [{"src": "assets/img/gallery/m-love-authenticity-hoodie-black-1-90c94774.webp", "w": 1024, "h": 1534}]},
-    "m-love-authenticity-hoodie-white": {"gender": "men", "model": "apparel", "id": "bymarccc:m-love-authenticity-hoodie-white", "title": "White Love & Authenticity Hoodie", "price": 450, "currency": "RON", "cut": "Oversized", "collections": ["tops"], "details": ["Oversized fit, dropped shoulder", "Love & Authenticity print on the chest", "White", "All clothing is custom made."], "description": "Oversized white hoodie from the bymarccc menswear collection with the Love & Authenticity print.", "unavailable": [], "colours": [{"id": "white", "name": "White", "hex": "#f2f2f2"}], "chart": ["S", "M", "L"], "gallery": [{"src": "assets/img/gallery/m-love-authenticity-hoodie-white-1-b00f3c78.webp", "w": 1024, "h": 1534}]},
+    "m-love-authenticity-hoodie-black": {"gender": "men", "model": "apparel", "id": "bymarccc:m-love-authenticity-hoodie-black", "title": "Love & Authenticity Hoodie", "price": 450, "currency": "RON", "cut": "Oversized", "collections": ["tops"], "details": ["Oversized fit, dropped shoulder", "Love & Authenticity print on the chest", "Black", "All clothing is custom made."], "description": "Oversized black hoodie from the bymarccc menswear collection with the Love & Authenticity print.", "unavailable": [], "colours": [{"id": "black", "name": "Black", "hex": "#111111"}], "chart": ["S", "M", "L"], "gallery": [{"src": "assets/img/gallery/m-love-authenticity-hoodie-black-1-90c94774.webp", "w": 1024, "h": 1534}]},
+    "m-love-authenticity-hoodie-white": {"gender": "men", "model": "apparel", "id": "bymarccc:m-love-authenticity-hoodie-white", "title": "Love & Authenticity Hoodie", "price": 450, "currency": "RON", "cut": "Oversized", "collections": ["tops"], "details": ["Oversized fit, dropped shoulder", "Love & Authenticity print on the chest", "White", "All clothing is custom made."], "description": "Oversized white hoodie from the bymarccc menswear collection with the Love & Authenticity print.", "unavailable": [], "colours": [{"id": "white", "name": "White", "hex": "#f2f2f2"}], "chart": ["S", "M", "L"], "gallery": [{"src": "assets/img/gallery/m-love-authenticity-hoodie-white-1-b00f3c78.webp", "w": 1024, "h": 1534}]},
     "m-black-tee": {
       "designs": ["Logo","Cross","Alien"],
       "designImages": {"logo":0,"alien":1,"cross":2},
@@ -2584,25 +2584,6 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "colours": [{"id":"red","name":"Red","hex":"#b3202b"}],
       "chart": ["XS-S"],
       "gallery": [{"src":"assets/img/gallery/w-red-sweatpants-1-3dbeaf83.webp","w":1212,"h":1816},{"src":"assets/img/gallery/w-red-sweatpants-2-7a34efcc.webp","w":1024,"h":1536}]
-    },
-    "van-gogh-jacket": {
-      "genders": ["men","women"],
-      "saleStandalone": true,
-      "saleOrder": 3,
-      "soldOut": true,
-      "id": "bymarccc:van-gogh-jacket",
-      "title": "Van Gogh Jacket",
-      "price": 500,
-      "salePrice": 200,
-      "currency": "RON",
-      "cut": "Printed jacket",
-      "collections": ["jackets","sales"],
-      "details": ["All-over Van Gogh painting print","Size L only","All clothing is custom made.","100% Organic Cotton"],
-      "description": "A statement jacket printed with a Van Gogh painting, front to back.",
-      "unavailable": [],
-      "colours": [{"id":"default","name":"As shown","hex":"#dcdcd8"}],
-      "chart": ["L"],
-      "gallery": [{"src":"assets/img/gallery/van-gogh-jacket-1-018eccb3.webp","w":1024,"h":1536},{"src":"assets/img/gallery/van-gogh-jacket-1-33014866.webp","w":1212,"h":1816}]
     },
     "bandana-jeans": {
       "needsBody": true,

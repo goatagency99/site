@@ -1446,7 +1446,7 @@
     const imgs = look ? [p.lookCover || (p.gallery || [])[0]].filter(Boolean) : topsCover ? [topsCover] : (p.cardGallery || p.gallery || []).slice(0, 9);   // up to 9 dots — the product page's model photos; a product with 2 photos shows 2
     const a = document.createElement('a'); a.className = 'shop__card' + (p.soldOut ? ' is-soldout' : '') + (p.membersOnly ? ' is-members' : ''); a.href = 'bymarccc-product.html?p=' + key;
     a.innerHTML = `<span class="shop__img">${look ? `<span class="shop__newtag shop__looktag">${look}</span>` : newTag(key)}${scanFx(key)}${p.soldOut ? '<span class="shop__soldout">SOLD OUT</span>' : p.membersOnly ? '<span class="shop__soldout">MEMBERS ONLY</span>' : ''}${imgs.map((g, i) => `<img src="${g.src}" width="${g.w}" height="${g.h}" alt="${p.title}${i ? ' — view ' + (i + 1) : ''}" loading="lazy" decoding="async" class="${i === 0 ? 'is-on' : ''}">`).join('')}${imgs.length > 1 ? `<span class="shop__bars" aria-hidden="true">${imgs.map((_, i) => `<i class="${i === 0 ? 'is-on' : ''}"></i>`).join('')}</span>` : ''}</span>
-      ${look ? '' : `<span class="shop__meta"><span class="shop__name">${p.title}</span>${typeof p.price === 'number' ? (typeof p.salePrice === 'number' ? `<span class="shop__price"><span class="shop__price--old">${fmt(p.price, p.currency)}</span><span class="shop__price--sale">${fmt(p.salePrice, p.currency)}</span></span>` : `<span class="shop__price">${fmt(p.price, p.currency)}</span>`) : ''}</span>`}`;
+      ${look ? '' : `<span class="shop__meta"><span class="shop__name"${p.title === 'Love & Authenticity Hoodie' ? ' style="white-space:nowrap;font-size:min(2.55vw,13px);letter-spacing:0"' : ''}>${p.title}</span>${typeof p.price === 'number' ? (typeof p.salePrice === 'number' ? `<span class="shop__price"><span class="shop__price--old">${fmt(p.price, p.currency)}</span><span class="shop__price--sale">${fmt(p.salePrice, p.currency)}</span></span>` : `<span class="shop__price">${fmt(p.price, p.currency)}</span>`) : ''}</span>`}`;
     if (imgs.length > 1) {
       const pics = [...a.querySelectorAll('img')], bars = [...a.querySelectorAll('.shop__bars i')]; let i = 0;
       const show = n => { i = ((n % pics.length) + pics.length) % pics.length; pics.forEach((im, k) => im.classList.toggle('is-on', k === i)); bars.forEach((b, k) => b.classList.toggle('is-on', k === i)); };
@@ -1761,8 +1761,8 @@
           b.addEventListener('click', () => {
             b.remove();
             restPlain.forEach(([k, p]) => grid.appendChild(card(k, p)));
-            addDenimCarousel('SKINNY JEANS', skinnyGroup);
             addDenimCarousel('RELAXED JEANS', relaxedGroup);
+            addDenimCarousel('SKINNY JEANS', skinnyGroup);
           }, { once: true });
           grid.appendChild(b);
         }
