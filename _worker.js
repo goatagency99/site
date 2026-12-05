@@ -2174,6 +2174,7 @@ __name(geoApi, "geoApi");
 // ---------------------------------------------------------------------------------------------
 var SEO_BASE = "https://bymarccc.com";
 var SEO_ORGANIZATION = { "@context": "https://schema.org", "@type": "Organization", "@id": SEO_BASE + "/#organization", name: "bymarccc", legalName: "BYMARCCC GROUP S.R.L.", url: SEO_BASE + "/", logo: SEO_BASE + "/assets/icons/favicon-192.png", email: "contact@bymarccc.com", telephone: "+40750257490", taxID: "51763759", vatID: "RO52329767", address: { "@type": "PostalAddress", streetAddress: "Strada Nicolae G. Caramfil nr. 49, camera 3, etaj 3", addressLocality: "Bucharest", addressRegion: "Sector 1", addressCountry: "RO" }, sameAs: ["https://www.instagram.com/bymarccc", "https://www.tiktok.com/@bymarccc", "https://x.com/bymarccc_"] };
+SEO_ORGANIZATION.sameAs.push("https://www.reddit.com/user/bymarccc_brand/");
 var SEO_NOINDEX = ["/checkout", "/members", "/order", "/pay-in-2-terms"];
 var SEO_INDEXNOW_KEY = "a43195440a9349438d71cca50319ded7";
 var SEO_LLMS = `# BYMARCCC
