@@ -2265,9 +2265,6 @@ async function seoSitemap() {
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 async function seoSitemapLang(l, request) {
-  const cache = typeof caches !== "undefined" ? caches.default : null;
-  const ckey = new Request(`${SEO_BASE}/__sitemap-cache/${l}-${I18N_VERSION}-public-products-v2`);
-  if (cache) { try { const hit = await cache.match(ckey); if (hit) return hit; } catch {} }
   const D = await loadCatalogData();
   const today = new Date().toISOString().slice(0, 10);
   const langs = ["en", ...I18N_LANGS];
@@ -2281,9 +2278,7 @@ async function seoSitemapLang(l, request) {
     urls.push(`<url><loc>${seoEsc(i18nUrl(l, pq))}</loc>${alt(pq)}<lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority>${imgs}</url>`);
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
-  const res = new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
-  if (cache) { try { await cache.put(ckey, res.clone()); } catch {} }
-  return res;
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=60, s-maxage=60, must-revalidate" } });
 }
 __name(seoSitemapLang, "seoSitemapLang");
 __name(seoSitemap, "seoSitemap");
