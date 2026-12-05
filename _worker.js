@@ -2253,7 +2253,7 @@ __name(seoVariantLabel, "seoVariantLabel");
 async function seoRobots() {
   const restricted = ["Disallow: /api/", "Disallow: /checkout", "Disallow: /members", "Disallow: /order", "Disallow: /*/api/", "Disallow: /*/checkout", "Disallow: /*/members", "Disallow: /*/order"];
   const group = (agent, allow) => [`User-agent: ${agent}`, ...(allow ? ["Allow: /", ...restricted] : ["Disallow: /"])].join("\n");
-  const body = [group("*", true), "", group("OAI-SearchBot", true), "", group("ChatGPT-User", true), "", group("GPTBot", false), "", `Sitemap: ${SEO_BASE}/sitemap.xml`, ""].join("\n");
+  const body = [group("*", true), "", group("OAI-SearchBot", true), "", group("ChatGPT-User", true), "", group("GPTBot", false), "", group("Google-Extended", false), "", `Sitemap: ${SEO_BASE}/sitemap.xml`, ""].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 __name(seoRobots, "seoRobots");
