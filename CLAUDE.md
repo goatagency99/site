@@ -24,6 +24,7 @@ It is the most fragile part of the site. It was rebuilt several times and every 
 
 ## Working rules for any change
 - Change ONLY what was asked. No "improvements", renames, reformatting or clean-ups of other code, products, prices, texts or colors.
+- Men's/women's SALES rail (`assets/women-sale-rail.js`): the SIDE photo shows first on the hanger and the front/back photo appears when the piece is tapped. For a piece whose `images` are `[side, front]`, add `railImages: [front, side]` (the hanger rest view is `railImages[1]`, the tapped view `railImages[0]`); the product popup keeps `images` order (side first). Pants are listed by size between the jeans: S after the 40s, M after the 42s, L after the 44, XL after the 46.
 - Adding photos to a product: copy exactly how the existing products do it (same fields, file type, name pattern, folder), touch only that product, keep the images optimized (webp, similar size to the existing ones).
 - Music files: `assets/media/name.a.mp4` (AAC, audio only, moov at the start = ffmpeg `-movflags +faststart`), optional `name.mp4` video + `name.jpg` poster, thumb in `assets/img/`.
 
