@@ -754,8 +754,12 @@ html.is-safari .pdp-bar__back { display: none; }   /* Safari already has its own
     align-items: start;
     padding: calc(var(--header-h) + 28px) 40px 56px;
   }
-  body:not(.is-custom-bag-page) .pdp-left { display: block; grid-column: 1; grid-row: 1; align-self: end; justify-self: end; width: min(calc(100% - 48px), 340px); margin-right: 48px; }
+  body:not(.is-custom-bag-page) .pdp-left { display: block; grid-column: 1; grid-row: 1; align-self: center; justify-self: end; width: min(calc(100% - 48px), 340px); margin-right: 48px; }
   body:not(.is-custom-bag-page) .pdp-left .pdp-acc { margin: 0; }
+  body:not(.is-custom-bag-page) .pdp-hwbelow { margin: 0 auto 14px; text-align: center; max-width: 360px; }
+  body:not(.is-custom-bag-page) .pdp-hwbelow #hwToggle { display: block; width: 100%; min-height: 40px; padding: 0 14px; border: 1px solid #111; border-radius: 9px; background: #fff; color: #111; font-size: 13px; cursor: pointer; pointer-events: auto; }
+  body:not(.is-custom-bag-page) .pdp-hwbelow #hwToggle[hidden] { display: none; }
+  body:not(.is-custom-bag-page) .pdp-hwbelow .pdp-hw { margin: 0 auto; padding-block: 3px; border: 1px solid #111; border-radius: 9px; background: #fff; pointer-events: auto; }
   body:not(.is-custom-bag-page) .pdp-thumbs { display: flex; grid-column: 2; grid-row: 1; flex-direction: column; gap: 8px; margin-right: 10px; max-height: var(--gh); overflow-y: auto; scrollbar-width: none; position: sticky; top: calc(var(--header-h) + 28px); }
   body:not(.is-custom-bag-page) .pdp-thumbs::-webkit-scrollbar { display: none; }
   body:not(.is-custom-bag-page) .pdp-thumbs button { flex: 0 0 auto; width: 58px; aspect-ratio: 2 / 3; padding: 0; border: 1px solid transparent; background: #f2f2f2; cursor: pointer; }
@@ -789,6 +793,12 @@ html.is-safari .pdp-bar__back { display: none; }   /* Safari already has its own
 .pdp .cb-ai__panel .cb-ai__thumbs, .pdp .cb-ai__panel .cb-ai__controls, .pdp .cb-ai__panel .cb-ai__bgstatus, .pdp .cb-ai__panel .cb-ai__bgactions { justify-content: center; }
 .pdp .cb-ai__panel .cb-ai__posrow { display: flex; width: max-content; margin: 10px auto 0; }
 .pdp .cb-ai__drag { text-align: center; }
+  .cl__pieces{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:6px}
+  .cl__pieces li{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1.3}
+  .cl__pieces b{display:inline!important;font-size:12px}
+  .cl__pieces img{width:34px;height:46px;object-fit:cover;object-position:top;border-radius:4px;flex:none}
+  .pdp-eta{margin:8px 0 0;text-align:center;font-size:13px;color:#555;letter-spacing:.01em}
+  .pdp-eta b{color:#111;font-weight:700}
 </style>
 <style>html,body{margin:0;padding:0;background:#fff}</style>
 <!-- Quick-view mode (?qv=1 inside the homepage long-press sheet): no music / AI widgets, links leave the sheet, bag syncs back -->
@@ -993,6 +1003,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
           <div class="pdp-bar__applepay" id="applePaySlot" hidden></div>
           <button class="pdp-btn" id="addBtn" type="button">ADD TO BAG</button>
         </div>
+        <p class="pdp-eta" id="pdpEta" aria-live="off"></p>
         <p class="pdp-bar__msg" id="barMsg" role="status" aria-live="polite"></p>
       </div>
     </section>
@@ -1675,7 +1686,9 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     box.className = 'pdp-hwbelow';
     const placeHw = () => {
       if (deskMQ.matches) {
-        if (box.isConnected) { home.append(hwToggle, hwForm); box.remove(); }
+        const info = document.querySelector('.pdp-info');   // laptop: the height & weight button lives in the RIGHT column, not on the photo
+        if (info) { info.prepend(box); box.append(hwToggle, hwForm); }
+        else if (box.isConnected) { home.append(hwToggle, hwForm); box.remove(); }
       } else {
         gallery.after(box);
         box.append(hwToggle, hwForm);
@@ -2312,6 +2325,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     if (!state.size) { msg.classList.remove('is-ok'); msg.textContent = 'Please select a size.'; $('sizes').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'center' }); setTimeout(() => $('sizes').querySelector('.pdp-size:not([disabled])')?.focus({ preventScroll: true }), 400); return false; }
     const line = { id: variantId(), name: PRODUCT.title, variant: [state.colour === 'default' ? '' : colourOf(state.colour).name, PRODUCT.noSize ? '' : sizeLabel(state.size), state.design || ''].filter(Boolean).join(' · '), image: (PRODUCT.imageColours ? (SC ? ALL_G[Math.max(0, SC.indexOf(state.colour))] : GALLERY[COLOURS.findIndex(x => x.id === state.colour)]) || GALLERY[0] : GALLERY[0]).src, price: UNIT_PRICE, currency: PRODUCT.currency, quantity: 1, key: KEY };
     if (window.__bymLookVariant) line.variant = window.__bymLookVariant();
+    if (window.__bymLookPieces) line.pieces = window.__bymLookPieces();
     if (PRODUCT.needsBody) { line.id += `:${hw.h}x${hw.w}`; line.variant += (line.variant ? ' · ' : '') + `${hw.h} cm · ${hw.w} kg`; line.attributes = { 'Height (cm)': hw.h, 'Weight (kg)': hw.w }; }
     btn.disabled = true; btn.classList.add('is-busy');
     try { await BAG.add(line); msg.classList.add('is-ok'); msg.textContent = `Added — ${line.name}`; return true; }
@@ -2319,6 +2333,23 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     finally { btn.disabled = false; btn.classList.remove('is-busy'); }
   }
   addBtn.addEventListener('click', () => addMain());
+  /* ---- Delivery estimate under ADD TO BAG: Romania 4–5 working days, elsewhere 6–8, counted live from today (Bucharest) ---- */
+  (function eta() {
+    const el = document.getElementById('pdpEta'); if (!el) return;
+    const HOL = ['01-01','01-02','01-06','01-07','01-24','05-01','06-01','08-15','11-30','12-01','12-25','12-26'];
+    const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    function render() {
+      let cc = 'RO'; try { cc = String((window.BYM_GEO && window.BYM_GEO.cc) || 'RO').toUpperCase(); } catch (e) {}
+      const lo = cc === 'RO' ? 4 : 6, hi = cc === 'RO' ? 5 : 8;
+      let y, m, d; try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-'); y = +p[0]; m = +p[1] - 1; d = +p[2]; } catch (e) { const n = new Date(); y = n.getFullYear(); m = n.getMonth(); d = n.getDate(); }
+      const dt = new Date(Date.UTC(y, m, d)); let n = 0; const out = {};
+      while (n < hi) { dt.setUTCDate(dt.getUTCDate() + 1); const wd = dt.getUTCDay(), k = String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0'); if (wd === 0 || wd === 6 || HOL.includes(k)) continue; n++; if (n === lo || n === hi) out[n] = new Date(dt); }
+      const a = out[lo], b = out[hi];
+      el.innerHTML = 'Arrives <b>' + (a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + '–' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()] : a.getUTCDate() + ' ' + MON[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()]) + '</b>';
+    }
+    render(); setTimeout(render, 1500);
+  })();
+
 
   /* ==================================================================
      SUMMARY (title / price / reviews) + SERVICE ROWS
@@ -2429,7 +2460,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     (PRODUCT.lookItems || []).filter(k => CATALOG[k]).forEach(k => {
       const p = CATALOG[k], sz = ((p.chart && p.chart.sizes) || []).map(x => x.size);
       if (!sz.length || p.noSize || (p.chart && p.chart.category === 'one-size') || (p.collections || []).includes('accessories')) return;
-      const dz = (PRODUCT.lookDesign || {})[k]; rows.push({ name: (PRODUCT.lookNames || {})[k] || nice(p.title), sizes: sz, href: 'bymarccc-product.html?p=' + encodeURIComponent(k) + (dz ? '&d=' + encodeURIComponent(dz) : '') + ((PRODUCT.lookColour || {})[k] ? '&c=' + encodeURIComponent(PRODUCT.lookColour[k]) : '') });
+      const dz = (PRODUCT.lookDesign || {})[k]; rows.push({ key: k, design: dz || '', name: (PRODUCT.lookNames || {})[k] || nice(p.title), sizes: sz, href: 'bymarccc-product.html?p=' + encodeURIComponent(k) + (dz ? '&d=' + encodeURIComponent(dz) : '') + ((PRODUCT.lookColour || {})[k] ? '&c=' + encodeURIComponent(PRODUCT.lookColour[k]) : '') });
     });
     (PRODUCT.lookExtra || []).forEach(n => rows.push({ name: n, sizes: (SIZE_CHART.sizes || []).map(x => x.size) }));
     if (!rows.length) return;
@@ -2465,6 +2496,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
       else { state.size = null; }
     });
     window.__bymLookVariant = () => rows.map((r, j) => `${r.name} ${picks[j]}`).join(' · ');
+    window.__bymLookPieces = () => rows.filter(r => r.key).map(r => { const j = rows.indexOf(r), cp = CATALOG[r.key] || {}, g = cp.gallery || [], di = r.design && cp.designImages ? cp.designImages[String(r.design).toLowerCase().replace(/\s+/g, '-')] : null, im = (di != null && g[di]) || g[0] || {}; return { name: r.name, size: picks[j] || '', design: r.design || '', image: im.src || im || '' }; });
   })();
   $('shipBody').textContent = PRODUCT.shipping || '';
   document.querySelectorAll('[data-acc]').forEach(btn => btn.addEventListener('click', () => {
@@ -2592,7 +2624,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
       // the product's mock-up (flat garment photo) when it has one, otherwise its first photo
       const cp = it.key && CATALOG[it.key], mk = cp && cp.mockup ? (typeof cp.mockup === 'string' ? cp.mockup : cp.mockup.src) : '';
       li.innerHTML = `<div class="cl__img"><img src="${mk || it.image || ''}" alt="${it.name}"><button type="button" class="cl__remove" aria-label="Remove ${it.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-        <div class="cl__info"><p class="cl__name">${it.name}</p><p class="cl__var">${it.variant || ''}</p><b>${typeof it.price === 'number' ? fmtMinor(toMinor(it.price) * it.quantity) : ''}</b></div>`;
+        <div class="cl__info"><p class="cl__name">${it.name}</p>${it.pieces && it.pieces.length ? `<ul class="cl__pieces">${it.pieces.map(pc => `<li>${pc.image ? `<img src="${pc.image}" alt="">` : ''}<span><b>${pc.name}</b>${pc.size ? ' · ' + pc.size : ''}${pc.design ? ' · "' + pc.design + '" design' : ''}</span></li>`).join('')}</ul>` : `<p class="cl__var">${it.variant || ''}</p>`}<b>${typeof it.price === 'number' ? fmtMinor(toMinor(it.price) * it.quantity) : ''}</b></div>`;
       // No quantity stepper — one piece per line; add the item again from its product page for a second one.
       li.querySelector('.cl__remove').addEventListener('click', () => { BAG.remove(it.id); announce(`${it.name} removed`); });
       cartLines.appendChild(li);
@@ -2676,7 +2708,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     cart.classList.remove('is-in'); backdrop.classList.remove('is-in'); cart.removeEventListener('keydown', cartTrap);
     setTimeout(() => { cart.hidden = true; backdrop.hidden = true; unlock(); setBar(true); (cartOpener || $('pdpBag')).focus({ preventScroll: true }); }, reduced.matches ? 0 : 450);
   }
-  $('pdpBag').addEventListener('click', () => { const a = document.createElement('a'); a.href = 'checkout.html'; document.body.appendChild(a); a.click(); a.remove(); });   // bag icon → straight to checkout (no drawer, no extra CHECKOUT tap)
+  $('pdpBag').addEventListener('click', () => openCart());   // bag icon → mini cart drawer on the same page (CHECKOUT button inside goes to checkout)
   $('cartClose').addEventListener('click', closeCart);
   backdrop.addEventListener('click', () => { if (!cart.hidden && qa.hidden) closeCart(); });
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!qa.hidden) closeQa(); else if (!cart.hidden) closeCart(); });
