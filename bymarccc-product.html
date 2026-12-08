@@ -2614,6 +2614,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     { handle: 'signature-cap', title: 'Signature Cap', price: 125, option: null, image: COMPLETE_THE_LOOK[2].image, variants: COMPLETE_THE_LOOK[2].variants },
   ];
   function renderCart() {
+    if (!document.getElementById('cartTitle')) return;   // this listener outlives the page after an in-site navigation (BYM_NAV): the cart drawer is gone then
     const n = BAG.count();
     $('cartTitle').textContent = n ? `Your Cart (${n})` : 'Your Cart Is Empty.';
     cartEmpty.hidden = n > 0; cartSummary.hidden = n === 0;
@@ -5060,6 +5061,6 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 </script>
 <!-- music on this page when it was opened directly: auto-next, 10 s DJ mix, lock-screen artwork (idle when the homepage engine runs) -->
 <script src="assets/mix-lite.js" defer></script>
-<script src="/assets/app-popup.js?v=2" defer></script>
+<script src="/assets/app-popup.js?v=3" defer></script>
 </body>
 </html>

@@ -14,23 +14,25 @@
   var css = '' +
     '#bymAppPop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.45);opacity:0;transition:opacity .35s ease;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}' +
     '#bymAppPop.on{opacity:1}' +
-    '#bymAppPop .ap-card{position:relative;width:100%;max-width:380px;background:#fff;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;transform:translateY(18px) scale(.97);transition:transform .35s ease;font-family:Jost,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#111;text-align:center}' +
+    '#bymAppPop .ap-card{position:relative;width:100%;max-width:300px;background:#fff;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden;transform:translateY(18px) scale(.97);transition:transform .35s ease;font-family:Jost,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:#111;text-align:center}' +
     '#bymAppPop.on .ap-card{transform:none}' +
     '#bymAppPop .ap-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#111;z-index:5}' +
-    '#bymAppPop .ap-stage{position:relative;height:250px;margin:0 0 4px;background:#fff}' +
+    '#bymAppPop .ap-stage{position:relative;height:200px;margin:0 0 4px;background:#fff}' +
     '#bymAppPop .ap-stage img{position:absolute;display:block;mix-blend-mode:multiply;-webkit-user-drag:none;user-select:none}' +
-    '#bymAppPop .ap-jacket{width:150px;left:-14px;top:12px;transform:rotate(-8deg)}' +
-    '#bymAppPop .ap-tee{width:104px;right:30px;top:38px;transform:rotate(7deg)}' +
-    '#bymAppPop .ap-jeans{width:96px;right:2px;bottom:-4px;transform:rotate(-5deg)}' +
+    '#bymAppPop .ap-jacket{width:112px;left:-12px;top:8px;transform:rotate(-8deg)}' +
+    '#bymAppPop .ap-tee{width:78px;right:26px;top:22px;transform:rotate(7deg)}' +
+    '#bymAppPop .ap-jeans{width:62px;right:-2px;bottom:-6px;transform:rotate(-5deg)}' +
+    '#bymAppPop .ap-sweat{width:58px;left:10px;bottom:-8px;transform:rotate(5deg)}' +
+    '#bymAppPop .ap-jog{width:62px;right:56px;bottom:-8px;transform:rotate(-3deg)}' +
     '#bymAppPop .ap-top{width:100px;left:4px;bottom:-6px;transform:rotate(6deg)}' +
-    '#bymAppPop .ap-alien{left:50%;top:50%;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:18px;object-fit:cover;mix-blend-mode:normal!important;box-shadow:0 8px 24px rgba(0,0,0,.28);border:4px solid #fff;z-index:3;transform:rotate(-2deg)}' +
-    '#bymAppPop .ap-body{padding:6px 24px 22px}' +
+    '#bymAppPop .ap-alien{left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:15px;object-fit:cover;mix-blend-mode:normal!important;box-shadow:0 8px 24px rgba(0,0,0,.28);border:4px solid #fff;z-index:3;transform:rotate(-2deg)}' +
+    '#bymAppPop .ap-body{padding:4px 20px 18px}' +
     '#bymAppPop .ap-k{font-size:12px;letter-spacing:.12em;color:#777;margin:0 0 6px}' +
-    '#bymAppPop h2{font-size:26px;line-height:1.1;font-weight:500;margin:0 0 8px;letter-spacing:-.01em}' +
-    '#bymAppPop p{font-size:14.5px;line-height:1.45;color:#333;margin:0 0 16px}#bymAppPop p b{font-weight:700;color:#111}' +
-    '#bymAppPop .ap-btn{display:block;width:100%;box-sizing:border-box;background:#000;color:#fff;text-decoration:none;padding:15px 12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-radius:0}' +
+    '#bymAppPop h2{font-size:22px;line-height:1.1;font-weight:500;margin:0 0 8px;letter-spacing:-.01em}' +
+    '#bymAppPop p{font-size:13.5px;line-height:1.45;color:#333;margin:0 0 16px}#bymAppPop p b{font-weight:700;color:#111}' +
+    '#bymAppPop .ap-btn{display:block;width:100%;box-sizing:border-box;background:#000;color:#fff;text-decoration:none;padding:13px 12px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border-radius:0}' +
     '#bymAppPop .ap-later{display:inline-block;margin-top:12px;background:none;border:0;color:#777;font-size:12.5px;cursor:pointer;text-decoration:underline;font-family:inherit}' +
-    '@media(max-width:360px){#bymAppPop .ap-stage{height:230px}#bymAppPop .ap-jacket{width:130px}}';
+    '';
 
   function close(later) {
     var el = document.getElementById('bymAppPop');
@@ -53,8 +55,10 @@
         '<div class="ap-stage">' +
           '<img class="ap-jacket" src="/assets/img/home/app-pop-jacket.webp" alt="" width="150" height="136">' +
           '<img class="ap-tee" src="/assets/img/home/app-pop-tee.webp" alt="" width="104" height="119">' +
+          '<img class="ap-sweat" src="/assets/img/home/app-pop-sweatpants.webp" alt="" width="58" height="108">' +
+          '<img class="ap-jog" src="/assets/img/home/app-pop-joggers.webp" alt="" width="62" height="97">' +
           '<img class="ap-jeans" src="/assets/img/home/app-pop-jeans.webp" alt="" width="96" height="120">' +
-          '<img class="ap-alien" src="/assets/img/home/8792861034.webp" alt="bymarccc alien wearing headphones" width="118" height="118">' +
+          '<img class="ap-alien" src="/assets/img/home/8792861034.webp" alt="bymarccc alien wearing headphones" width="90" height="90">' +
         '</div>' +
         '<div class="ap-body">' +
           '<div class="ap-k">bymarccc App</div>' +

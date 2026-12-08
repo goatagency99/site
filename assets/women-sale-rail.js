@@ -171,7 +171,7 @@ async function addProduct(button,index){
  const p=products[index],area=button.parentElement,msg=area.querySelector('.cart-message');
  if(!p||p.soldOut)return;button.disabled=true;msg.textContent='';
  try{const bag=window.BYMARCCC?.bag;if(!bag)throw Error('Your bag is unavailable. Please try again.');
- await bag.add({id:p.cartId+':default:'+p.size,name:p.name,variant:(p.colorName?p.colorName+' · ':'')+'Size '+p.size,image:p.images[0],price:p.salePrice,currency:'RON',quantity:1});
+ await bag.add({id:p.cartId+':default:'+p.size,name:p.name,variant:(p.colorName?p.colorName+' · ':'')+'Size '+p.size,image:(p.railImages&&p.railImages[0])||p.images[0],price:p.salePrice,currency:'RON',quantity:1});
  button.textContent='ADDED TO CART';msg.textContent='Added to your bag.';
  }catch(e){msg.textContent=e.message||'Unable to add this item. Please try again.'}
  finally{button.disabled=false;setTimeout(()=>{button.textContent='ADD TO CART';msg.textContent=''},1800)}
