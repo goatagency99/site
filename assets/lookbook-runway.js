@@ -61,7 +61,7 @@
     '.lbd .lbr__g button:hover{color:#111}',
     '.lbd__n{font-size:11px;letter-spacing:.2em;color:#777;padding-bottom:12px}',
     '.lbd__body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:stretch}',
-    '.lbd__stage{position:relative;height:clamp(390px,58svh,560px);overflow:hidden;cursor:grab;touch-action:pan-y;outline:none}',
+    '.lbd__stage{position:relative;height:clamp(420px,62svh,600px);overflow:hidden;cursor:grab;touch-action:pan-y;outline:none}',
     '.lbd__stage:active{cursor:grabbing}',
     '.lbd__m{position:absolute;left:50%;bottom:30px;height:calc(100% - 36px);transform-origin:50% 100%;will-change:transform;cursor:pointer}',
     '.lbd__m img{display:block;height:100%;width:auto;-webkit-user-drag:none;pointer-events:none;-webkit-box-reflect:below 1px linear-gradient(transparent 90%,rgba(255,255,255,.14))}',
@@ -249,16 +249,27 @@
       return b;
     });
     function paint() {
-      var step = stepPx(), h = stage.clientHeight - 36;
+      /* Catwalk line-up: the active look stands big at the RIGHT of the stage, the looks already seen line up to its left, smaller and smaller (like a
+         receding line); the next look waits blurred behind the front one and steps forward (sharpening, growing) while the old front slides into the line. */
+      var W = stage.clientWidth, h = stage.clientHeight - 36, wF = h * 0.42, xF = W - wF / 2 - 6, A = 0.6 * wF, r = 0.84;
       els.forEach(function (b, i) {
         var d = wrapD(i - pos), ad = Math.abs(d);
-        if (ad > 3.7) { b.style.visibility = 'hidden'; return; }
+        if (d > 1.02 || ad > 8.5) { b.style.visibility = 'hidden'; return; }
         b.style.visibility = '';
-        var sc = ad < 1 ? 1.06 - 0.07 * ad : 0.99 - 0.06 * (ad - 1);
-        var w = h * CUT[L[i].key], x = Math.sign(d) * (ad * step + Math.min(ad, 1) * 16);
-        b.style.transform = 'translate3d(' + (x - w / 2) + 'px,0,0) scale(' + sc.toFixed(3) + ')';
-        b.style.opacity = String(ad <= 2 ? 1 : Math.max(.45, 1 - 0.3 * (ad - 2)));
-        b.style.zIndex = String(100 - Math.round(ad * 10));
+        var sc, cx, blur = 0, op = 1;
+        if (d > 0) {                                   // coming forward from behind
+          sc = 1 - 0.14 * d; cx = xF - 18 * d; blur = 10 * d; op = 1 - 0.65 * d;
+        } else {                                       // front (d = 0) and the line-up on its left
+          sc = ad < 1 ? 1 - 0.24 * ad : 0.76 * Math.pow(0.9, ad - 1);
+          cx = xF - A * (1 - Math.pow(r, ad)) / (1 - r);
+          blur = ad < 1 ? 1.2 * ad : 0; op = ad > 5.5 ? Math.max(0, 1 - (ad - 5.5) / 3) : 1;
+        }
+        var w = h * CUT[L[i].key], lift = (1 - sc) * 16;
+        b.style.transform = 'translate3d(' + (cx - W / 2 - w / 2) + 'px,' + (-lift).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+        b.style.opacity = op.toFixed(3);
+        b.style.filter = blur > 0.25 ? 'blur(' + blur.toFixed(1) + 'px)' : '';
+        b.style.pointerEvents = d > 0.05 ? 'none' : '';
+        b.style.zIndex = String(d > 0 ? Math.round(95 - d * 10) : 100 - Math.round(ad * 10));
         b.classList.toggle('is-front', ad < 0.5);
       });
       var cur = idxOf(pos);
