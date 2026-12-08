@@ -19,10 +19,10 @@
     '#bymAppPop .ap-x{position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:#111;z-index:5}' +
     '#bymAppPop .ap-stage{position:relative;height:200px;margin:0 0 4px;background:#fff}' +
     '#bymAppPop .ap-stage img{position:absolute;display:block;mix-blend-mode:multiply;-webkit-user-drag:none;user-select:none}' +
-    '#bymAppPop .ap-jacket{width:112px;left:-12px;top:8px;transform:rotate(-8deg)}' +
-    '#bymAppPop .ap-tee{width:104px;right:14px;top:34px;transform:rotate(6deg)}' +
+    '#bymAppPop .ap-jacket{width:120px;left:-10px;top:30px;transform:rotate(-7deg)}' +
+    '#bymAppPop .ap-tee{width:84px;right:46px;top:14px;transform:rotate(6deg)}' +
     '#bymAppPop .ap-jeans{width:62px;right:-2px;bottom:-6px;transform:rotate(-5deg)}' +
-    '#bymAppPop .ap-sweat{width:84px;left:18px;top:34px;transform:rotate(-4deg)}' +
+    '#bymAppPop .ap-sweat{width:70px;right:8px;bottom:-4px;transform:rotate(-4deg)}' +
     '#bymAppPop .ap-jog{width:62px;right:56px;bottom:-8px;transform:rotate(-3deg)}' +
     '#bymAppPop .ap-top{width:100px;left:4px;bottom:-6px;transform:rotate(6deg)}' +
     '#bymAppPop .ap-alien{left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:15px;object-fit:cover;mix-blend-mode:normal!important;box-shadow:0 8px 24px rgba(0,0,0,.28);border:4px solid #fff;z-index:3;transform:rotate(-2deg)}' +
@@ -53,8 +53,9 @@
       '<div class="ap-card">' +
         '<button class="ap-x" type="button" aria-label="Close">&times;</button>' +
         '<div class="ap-stage">' +
-          '<img class="ap-tee" src="/assets/img/home/app-pop-tee.webp" alt="" width="104" height="119">' +
-          '<img class="ap-sweat" src="/assets/img/home/app-pop-sweatpants.webp" alt="" width="84" height="157">' +
+          '<img class="ap-jacket" src="/assets/img/home/app-pop-jacket.webp" alt="" width="120" height="109">' +
+          '<img class="ap-tee" src="/assets/img/home/app-pop-tee.webp" alt="" width="84" height="96">' +
+          '<img class="ap-sweat" src="/assets/img/home/app-pop-sweatpants.webp" alt="" width="72" height="135">' +
           '<img class="ap-alien" src="/assets/img/home/8792861034.webp" alt="bymarccc alien wearing headphones" width="90" height="90">' +
         '</div>' +
         '<div class="ap-body">' +

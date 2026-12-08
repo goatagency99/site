@@ -54,14 +54,16 @@
     '.lbr__it em{flex:0 0 auto;margin-left:10px;font-style:normal;font-size:22px;font-weight:300;line-height:1;color:#111}',
     '.lbr__mo{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #111;border-radius:999px;font-size:9px;letter-spacing:.16em;vertical-align:middle}',
     '.lbd{max-width:1500px;margin:0 auto;padding:26px clamp(22px,4vw,64px) 34px}',
-    '.lbd__top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:12px}',
+    '.lbd__top{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:20px;margin-bottom:12px}',
+    '.lbd__top .lbr__g{margin:0 auto}',
+    '.lbd__n{position:absolute;right:0;bottom:12px}',
     '.lbd .lbr__g{margin:0;gap:34px}',
     '.lbd .lbr__g button{font-size:18px;letter-spacing:.26em;padding:2px 2px 10px;border-bottom-width:1.5px;color:rgba(17,17,17,.4)}',
     '.lbd .lbr__g button[aria-pressed="true"]{color:#111}',
     '.lbd .lbr__g button:hover{color:#111}',
     '.lbd__n{font-size:11px;letter-spacing:.2em;color:#777;padding-bottom:12px}',
     '.lbd__body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:stretch}',
-    '.lbd__stage{position:relative;height:clamp(420px,62svh,600px);overflow:hidden;cursor:grab;touch-action:pan-y;outline:none}',
+    '.lbd__stage{position:relative;height:clamp(462px,68svh,660px);overflow:hidden;cursor:grab;touch-action:pan-y;outline:none}',
     '.lbd__stage:active{cursor:grabbing}',
     '.lbd__m{position:absolute;left:50%;bottom:30px;height:calc(100% - 36px);transform-origin:50% 100%;will-change:transform;cursor:pointer}',
     '.lbd__m img{display:block;height:100%;width:auto;-webkit-user-drag:none;pointer-events:none;-webkit-box-reflect:below 1px linear-gradient(transparent 90%,rgba(255,255,255,.14))}',
@@ -238,10 +240,11 @@
     host.querySelectorAll('.lbr__g button').forEach(function (bt) { bt.addEventListener('click', function () { if (bt.dataset.g === gender) return; host.dataset.gender = bt.dataset.g; host.dataset.lbrReady = ''; fill(host); if (host.dataset.switch) placeShops(host, bt.dataset.g); }); });
 
     var pos = 0, target = 0, raf = 0, shown = -1, moved = false, wt = 0;
-    var wrapD = function (d) { d = ((d % N) + N) % N; return d > N / 2 ? d - N : d; };
-    var idxOf = function (p) { return ((Math.round(p) % N) + N) % N; };
+    var M = N >= 10 ? N : N * Math.ceil(10 / N);   // few looks (men): the ring repeats them so the line-up on the left is always long
+    var wrapD = function (d) { d = ((d % M) + M) % M; return d > M / 2 ? d - M : d; };
+    var idxOf = function (p) { return ((Math.round(p) % M) + M) % M; };
     var stepPx = function () { return Math.max(118, Math.min(196, stage.clientWidth * 0.158)); };
-    var els = L.map(function (x, i) {
+    var els = Array.from({ length: M }, function (_, i) { return L[i % N]; }).map(function (x, i) {
       var b = document.createElement('div'); b.className = 'lbd__m'; b.setAttribute('role', 'button'); b.tabIndex = -1; b.setAttribute('aria-label', x.p.title);
       var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; if (i > 4) im.loading = 'lazy'; im.src = DIR + x.key + '.webp' + (CUTV[x.key] ? '?v=' + CUTV[x.key] : '');
       b.appendChild(im); stage.appendChild(b);
@@ -264,7 +267,7 @@
           cx = xF - A * (1 - Math.pow(r, ad)) / (1 - r);
           blur = ad < 1 ? 1.2 * ad : 0; op = ad > 5.5 ? Math.max(0, 1 - (ad - 5.5) / 3) : 1;
         }
-        var w = h * CUT[L[i].key], lift = (1 - sc) * 16;
+        var w = h * CUT[L[i % N].key], lift = (1 - sc) * 16;
         b.style.transform = 'translate3d(' + (cx - W / 2 - w / 2) + 'px,' + (-lift).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
         b.style.opacity = op.toFixed(3);
         b.style.filter = blur > 0.25 ? 'blur(' + blur.toFixed(1) + 'px)' : '';
@@ -272,7 +275,7 @@
         b.style.zIndex = String(d > 0 ? Math.round(95 - d * 10) : 100 - Math.round(ad * 10));
         b.classList.toggle('is-front', ad < 0.5);
       });
-      var cur = idxOf(pos);
+      var cur = idxOf(pos) % N;
       fillEl.style.transform = 'translateX(' + (cur * 100) + '%)';
       if (cur !== shown) { shown = cur; info(cur); }
     }
