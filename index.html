@@ -759,6 +759,21 @@
   .obj[data-obj="frame"]    { --dx: 30% !important; --dy: 4% !important; }
   .obj[data-obj="passport"] { --dw-x: 1.1;  --dx: 55% !important; --dy: 74% !important; }
 }
+/* Laptop / desktop: the first section is shorter, the music card smaller and higher, the objects smaller and spread along the width (phones / tablets untouched) */
+@media (min-width: 1025px) and (pointer: fine), (min-width: 1367px) {
+  .play { --play-h: 72svh; --card-w: clamp(300px, 24vw, 372px); --obj-scale: .6; height: var(--play-h); min-height: 520px; }
+  .play__stage { height: var(--play-h); min-height: 520px; }
+  .card { top: 44%; }
+  .obj[data-obj="artjeans"] { --dx: 2%  !important; --dy: 10% !important; }
+  .obj[data-obj="cd"]       { --dx: 22% !important; --dy: 6%  !important; }
+  .obj[data-obj="tag"]      { --dx: 20% !important; --dy: 33% !important; }
+  .obj[data-obj="frame"]    { --dx: 20% !important; --dy: 60% !important; }
+  .obj[data-obj="passport"] { --dx: 63% !important; --dy: 8%  !important; }
+  .obj[data-obj="vinyl"]    { --dx: 80% !important; --dy: 6%  !important; }
+  .obj[data-obj="money"]    { --dx: 64% !important; --dy: 58% !important; }
+  .obj[data-obj="bag"]      { --dx: 78% !important; --dy: 46% !important; }
+}
+@media (min-width: 1600px) and (pointer: fine) { .play { --obj-scale: .72; --card-w: clamp(340px, 22vw, 420px); } }
 @media (max-width: 640px) {
   .play { --obj-scale: 1; --card-w: min(59.4vw, 270px); --card-ratio: 0.86; }   /* keeps the alien photo (card front) at its original framing */
   .play__stage { height: 100vh; height: 100svh; }
@@ -1412,7 +1427,7 @@
 </style>
 <script src="/assets/catalog.js?v=20261129looks2"></script>
 <script src="/assets/women-sale-rail.js?v=36" defer></script>
-<script src="/assets/lookbook-runway.js?v=8" defer></script>
+<script src="/assets/lookbook-runway.js?v=9" defer></script>
 <script>
 (() => {
   'use strict';

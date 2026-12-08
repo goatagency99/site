@@ -4,7 +4,9 @@
    Under the models: the look's name and its pieces (each one opens its own product page).
    Cut-out photos: assets/img/lookbook-cut/<look key>.webp (all the same height, feet at the bottom edge).
    index.html has <section class="lbr lbr--home" id="runway" data-gender="women" data-switch="1"> as section 2 (after the music); fill() builds it.
-   data-switch adds WOMEN / MEN buttons under the title. Phone only for now (desktop shows nothing until its own design). */
+   data-switch adds WOMEN / MEN buttons under the title.
+   Laptop / desktop (>= 900 px): fillDesk() — the same looks as a wide row of models (centre one bigger), a side panel with the look's pieces + price and a
+   SHOP THIS LOOK button, arrows / drag / trackpad scroll. No blur there. */
 (function () {
   'use strict';
   if (window.BYM_RUNWAY) return;
@@ -28,7 +30,7 @@
     '.lbr__g{display:flex;gap:22px;margin-top:12px}',
     '.lbr__g button{padding:3px 0;border:0;border-bottom:1px solid transparent;background:none;font:inherit;font-size:11px;letter-spacing:.2em;color:#9a9a96;cursor:pointer}',
     '.lbr__g button[aria-pressed="true"]{color:#111;border-bottom-color:#111}',
-    '@media(min-width:900px){.lbr{display:none}}',
+    '@media(min-width:900px){.lbr:not(.lbr--home){display:none}}',
     '.lbr__head{padding:18px 18px 0}',
     '.lbr__title{margin:0;font-size:27px;font-weight:400;letter-spacing:-.01em;line-height:1.1}',
     '.lbr__sub{margin:6px 0 0;font-size:12px;color:#6f6f6f;letter-spacing:.01em}',
@@ -50,7 +52,43 @@
     '.lbr__it b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
     '.lbr__it i{font-style:normal;color:#555}',
     '.lbr__it em{flex:0 0 auto;margin-left:10px;font-style:normal;font-size:22px;font-weight:300;line-height:1;color:#111}',
-    '.lbr__mo{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #111;border-radius:999px;font-size:9px;letter-spacing:.16em;vertical-align:middle}'
+    '.lbr__mo{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid #111;border-radius:999px;font-size:9px;letter-spacing:.16em;vertical-align:middle}',
+    '.lbd{max-width:1500px;margin:0 auto;padding:26px clamp(22px,4vw,64px) 34px}',
+    '.lbd__top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:12px}',
+    '.lbd .lbr__g{margin:0;gap:34px}',
+    '.lbd .lbr__g button{font-size:18px;letter-spacing:.26em;padding:2px 2px 10px;border-bottom-width:1.5px;color:rgba(17,17,17,.4)}',
+    '.lbd .lbr__g button[aria-pressed="true"]{color:#111}',
+    '.lbd .lbr__g button:hover{color:#111}',
+    '.lbd__n{font-size:11px;letter-spacing:.2em;color:#777;padding-bottom:12px}',
+    '.lbd__body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:stretch}',
+    '.lbd__stage{position:relative;height:clamp(390px,58svh,560px);overflow:hidden;cursor:grab;touch-action:pan-y;outline:none}',
+    '.lbd__stage:active{cursor:grabbing}',
+    '.lbd__m{position:absolute;left:50%;bottom:30px;height:calc(100% - 36px);transform-origin:50% 100%;will-change:transform;cursor:pointer}',
+    '.lbd__m img{display:block;height:100%;width:auto;-webkit-user-drag:none;pointer-events:none;-webkit-box-reflect:below 1px linear-gradient(transparent 90%,rgba(255,255,255,.14))}',
+    '.lbd__m.is-front::after{content:"+";position:absolute;left:50%;top:36%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;font-size:20px;font-weight:300;line-height:29px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none}',
+    '.lbd__panel{background:#fff;border-radius:18px;padding:22px 20px 20px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 34px rgba(0,0,0,.06);display:flex;flex-direction:column;min-height:0}',
+    '.lbd__pk{font-size:10px;letter-spacing:.2em;color:#6f6f6f}',
+    '.lbd__pn{margin:6px 0 14px;font-size:22px;font-weight:400;letter-spacing:-.005em;line-height:1.15}',
+    '.lbd__list{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;overflow:auto;scrollbar-width:thin}',
+    '.lbd__it{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:#f7f7f6;color:#111;text-decoration:none}',
+    '.lbd__it:hover{background:#efefed}',
+    '.lbd__it img{width:52px;height:68px;object-fit:cover;border-radius:8px;background:#eee;flex:0 0 auto}',
+    '.lbd__it span{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.35}',
+    '.lbd__it b{display:block;font-weight:500}',
+    '.lbd__it i{font-style:normal;color:#555}',
+    '.lbd__it em{flex:0 0 auto;font-style:normal;font-size:20px;font-weight:300;padding-right:4px}',
+    '.lbd__tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 12px;font-size:11px;letter-spacing:.16em;color:#555}',
+    '.lbd__pr{font-size:16px;letter-spacing:.02em;color:#111;font-weight:600}',
+    '.lbd__pr s{color:#999;font-weight:400;font-size:13px;margin-right:8px}',
+    '.lbd__cta{display:block;text-align:center;background:#111;color:#fff;text-decoration:none;font-size:12px;letter-spacing:.18em;padding:15px 12px;border-radius:999px}',
+    '.lbd__cta:hover{background:#000}',
+    '.lbd__nav{display:flex;align-items:center;gap:16px;margin-top:16px}',
+    '.lbd__arrow{width:40px;height:40px;border-radius:50%;border:1px solid #d8d8d6;background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;padding:0}',
+    '.lbd__arrow:hover{border-color:#111}',
+    '.lbd__arrow svg{width:16px;height:16px}',
+    '.lbd__nav .lbr__bar{margin:0;width:180px}',
+    '.lbd__cnt{font-size:11px;letter-spacing:.18em;color:#555}',
+    '@media(max-width:1100px){.lbd__body{grid-template-columns:minmax(0,1fr) 290px}}'
   ].join('\n');
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -76,6 +114,7 @@
 
   function fill(host) {
     if (!host || host.dataset.lbrReady === '1') return;
+    if (matchMedia('(min-width: 900px)').matches) return fillDesk(host);
     if (!matchMedia(PHONE).matches) return;
     if (host._lbrAbort) host._lbrAbort.abort();
     var ab = host._lbrAbort = new AbortController(), sig = { signal: ab.signal };
@@ -176,6 +215,109 @@
     window.addEventListener('resize', function () { if (host.isConnected) paint(); }, sig);
     paint();
   }
+
+  /* ---------- laptop / desktop ---------- */
+  function fillDesk(host) {
+    if (host._lbrAbort) host._lbrAbort.abort();
+    var ab = host._lbrAbort = new AbortController(), sig = { signal: ab.signal };
+    var gender = host.dataset.gender === 'men' ? 'men' : 'women';
+    var L = looksFor(gender); if (L.length < 2) { host.hidden = true; return; }
+    var first = L.findIndex(function (look) { return look.key === host.dataset.firstLook; });
+    if (first > 0) L.unshift(L.splice(first, 1)[0]);
+    host.dataset.lbrReady = '1';
+    if (!document.getElementById('lbr-css')) { var st = document.createElement('style'); st.id = 'lbr-css'; st.textContent = CSS; document.head.appendChild(st); }
+    var C = window.BYMARCCC_CATALOG.CATALOG, N = L.length;
+    var arrow = function (d) { return '<button class="lbd__arrow" type="button" data-d="' + d + '" aria-label="' + (d < 0 ? 'Previous look' : 'Next look') + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg></button>'; };
+    host.innerHTML = '<div class="lbd"><div class="lbd__top">' +
+      (host.dataset.switch ? '<nav class="lbr__g" aria-label="Lookbook"><button type="button" data-g="women" aria-pressed="' + (gender === 'women') + '">WOMEN</button><button type="button" data-g="men" aria-pressed="' + (gender === 'men') + '">MEN</button></nav>' : '<h3 class="lbr__title">' + (gender === 'men' ? 'Men' : 'Women') + ' Lookbook</h3>') +
+      '<span class="lbd__n">' + N + ' LOOKS</span></div>' +
+      '<div class="lbd__body"><div class="lbd__stage" tabindex="0" aria-roledescription="carousel" aria-label="Lookbook"><div class="lbr__floor"></div></div><aside class="lbd__panel" aria-live="polite"></aside></div>' +
+      '<div class="lbd__nav">' + arrow(-1) + '<div class="lbr__bar"><div class="lbr__fill"></div></div>' + arrow(1) + '<span class="lbd__cnt"></span></div></div>';
+    var stage = host.querySelector('.lbd__stage'), panel = host.querySelector('.lbd__panel'), fillEl = host.querySelector('.lbr__fill'), cntEl = host.querySelector('.lbd__cnt');
+    fillEl.style.width = (100 / N) + '%';
+    host.querySelectorAll('.lbr__g button').forEach(function (bt) { bt.addEventListener('click', function () { if (bt.dataset.g === gender) return; host.dataset.gender = bt.dataset.g; host.dataset.lbrReady = ''; fill(host); if (host.dataset.switch) placeShops(host, bt.dataset.g); }); });
+
+    var pos = 0, target = 0, raf = 0, shown = -1, moved = false, wt = 0;
+    var wrapD = function (d) { d = ((d % N) + N) % N; return d > N / 2 ? d - N : d; };
+    var idxOf = function (p) { return ((Math.round(p) % N) + N) % N; };
+    var stepPx = function () { return Math.max(118, Math.min(196, stage.clientWidth * 0.158)); };
+    var els = L.map(function (x, i) {
+      var b = document.createElement('div'); b.className = 'lbd__m'; b.setAttribute('role', 'button'); b.tabIndex = -1; b.setAttribute('aria-label', x.p.title);
+      var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; if (i > 4) im.loading = 'lazy'; im.src = DIR + x.key + '.webp' + (CUTV[x.key] ? '?v=' + CUTV[x.key] : '');
+      b.appendChild(im); stage.appendChild(b);
+      b.addEventListener('click', function () { if (moved) return; if (i === idxOf(pos)) go('bymarccc-product.html?p=' + x.key); else snapTo(Math.round(pos) + wrapD(i - pos)); });
+      return b;
+    });
+    function paint() {
+      var step = stepPx(), h = stage.clientHeight - 36;
+      els.forEach(function (b, i) {
+        var d = wrapD(i - pos), ad = Math.abs(d);
+        if (ad > 3.7) { b.style.visibility = 'hidden'; return; }
+        b.style.visibility = '';
+        var sc = ad < 1 ? 1.06 - 0.07 * ad : 0.99 - 0.06 * (ad - 1);
+        var w = h * CUT[L[i].key], x = Math.sign(d) * (ad * step + Math.min(ad, 1) * 16);
+        b.style.transform = 'translate3d(' + (x - w / 2) + 'px,0,0) scale(' + sc.toFixed(3) + ')';
+        b.style.opacity = String(ad <= 2 ? 1 : Math.max(.45, 1 - 0.3 * (ad - 2)));
+        b.style.zIndex = String(100 - Math.round(ad * 10));
+        b.classList.toggle('is-front', ad < 0.5);
+      });
+      var cur = idxOf(pos);
+      fillEl.style.transform = 'translateX(' + (cur * 100) + '%)';
+      if (cur !== shown) { shown = cur; info(cur); }
+    }
+    function info(i) {
+      var x = L[i], p = x.p, m = /^LOOK\s*(\d+)\s*[—-]\s*(.+)$/i.exec(String(p.title || ''));
+      var items = (p.lookItems || []).map(function (k) { return [k, C[k]]; }).filter(function (e) { return e[1] && e[1].gallery && e[1].gallery.length; });
+      var rows = items.map(function (e) {
+        var q = e[1], col = (p.lookColour || {})[e[0]], ci = col && q.slideColours ? q.slideColours.indexOf(col) : -1;
+        var g = q.gallery[ci > 0 ? ci : 0], src = g.src || g, price = typeof q.salePrice === 'number' ? q.salePrice : q.price;
+        return '<a class="lbd__it" href="bymarccc-product.html?p=' + encodeURIComponent(e[0]) + (col ? '&c=' + encodeURIComponent(col) : '') + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
+          '<span><b>' + esc(q.title) + '</b><i>' + (typeof price === 'number' ? esc(money(price)) : '') + '</i></span><em aria-hidden="true">+</em></a>';
+      }).join('');
+      var price = p.membersOnly ? '' : (typeof p.salePrice === 'number' ? '<s>' + esc(money(p.price)) + '</s>' + esc(money(p.salePrice)) : (typeof p.price === 'number' ? esc(money(p.price)) : ''));
+      panel.innerHTML = '<div class="lbd__pk">' + (m ? 'LOOK ' + m[1] : 'LOOK') + (p.membersOnly ? '<span class="lbr__mo">MEMBERS ONLY</span>' : '') + '</div>' +
+        '<h3 class="lbd__pn">' + esc(titleCase(m ? m[2] : p.title)) + '</h3><div class="lbd__list">' + rows + '</div>' +
+        '<div class="lbd__tot"><span>' + items.length + (items.length === 1 ? ' PIECE' : ' PIECES') + '</span><span class="lbd__pr">' + price + '</span></div>' +
+        '<a class="lbd__cta" href="bymarccc-product.html?p=' + encodeURIComponent(x.key) + '">SHOP THIS LOOK</a>';
+      cntEl.textContent = (i + 1) + ' / ' + N;
+    }
+    panel.addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); go(a.getAttribute('href')); });
+    function animate() { raf = 0; var d = target - pos; if (Math.abs(d) < 0.001) { pos = target; paint(); return; } pos += d * 0.16; paint(); raf = requestAnimationFrame(animate); }
+    function snapTo(i) { target = Math.round(i); if (!raf) raf = requestAnimationFrame(animate); }
+    host.querySelectorAll('.lbd__arrow').forEach(function (a) { a.addEventListener('click', function () { snapTo(Math.round(pos) + Number(a.dataset.d)); }); });
+    stage.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); snapTo(Math.round(pos) + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); snapTo(Math.round(pos) - 1); } else if (e.key === 'Enter') go('bymarccc-product.html?p=' + L[idxOf(pos)].key); });
+    stage.addEventListener('wheel', function (e) {   // trackpad two-finger sideways scroll
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      pos += e.deltaX / (stepPx() * 1.5); paint(); clearTimeout(wt); wt = setTimeout(function () { snapTo(Math.round(pos)); }, 140);
+    }, { passive: false });
+    // mouse / finger drag
+    var drag = null;
+    function start(x, y) { if (raf) { cancelAnimationFrame(raf); raf = 0; } moved = false; drag = { x0: x, y0: y, p0: pos, axis: null, t: performance.now(), lx: x, v: 0 }; }
+    function move(x, y) {
+      if (!drag) return false; var dx = x - drag.x0, dy = y - drag.y0;
+      if (!drag.axis) { if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return false; drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
+      if (drag.axis !== 'x') return false;
+      moved = true; var now = performance.now(); drag.v = (x - drag.lx) / Math.max(1, now - drag.t); drag.t = now; drag.lx = x;
+      pos = drag.p0 - dx / stepPx(); paint(); return true;
+    }
+    function end() {
+      if (!drag) return; var axis = drag.axis, v = drag.v, p0 = drag.p0; drag = null; if (axis !== 'x') return;
+      var t = Math.round(pos); if (t === Math.round(p0) && Math.abs(v) > 0.35) t = Math.round(p0) + (v < 0 ? 1 : -1);
+      snapTo(t); setTimeout(function () { moved = false; }, 60);
+    }
+    stage.addEventListener('touchstart', function (e) { var t = e.touches[0]; start(t.clientX, t.clientY); }, { passive: true });
+    stage.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (move(t.clientX, t.clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
+    stage.addEventListener('touchend', end); stage.addEventListener('touchcancel', end);
+    stage.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') start(e.clientX, e.clientY); });
+    window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && drag) move(e.clientX, e.clientY); }, sig);
+    window.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') end(); }, sig);
+    window.addEventListener('resize', function () { if (host.isConnected) paint(); }, sig);
+    paint();
+  }
+
+  // phone <-> laptop: rebuild with the right layout when the window crosses 900 px
+  try { matchMedia('(min-width: 900px)').addEventListener('change', function () { document.querySelectorAll('.lbr--home').forEach(function (h) { if (h._lbrAbort) h._lbrAbort.abort(); h.hidden = false; h.dataset.lbrReady = ''; h.innerHTML = ''; fill(h); }); }); } catch (e) {}
 
   function fillAll() { document.querySelectorAll('.lbr:not([data-lbr-ready="1"])').forEach(fill); }
   window.BYM_RUNWAY = { fill: fill, fillAll: fillAll };
