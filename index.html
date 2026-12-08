@@ -1819,6 +1819,14 @@
       items = [...items.filter(([, p]) => !p.soldOut), ...items.filter(([, p]) => p.soldOut)];   // SOLD OUT pieces always last
       const show = !all && items.length > LIMIT ? items.slice(0, LIMIT) : items;
       show.forEach(([k, p]) => grid.appendChild(card(k, p, active)));
+      if (section.id === 'shopCustomize') {
+        const tee = card('custom-baby-tee', {
+          title: 'Custom Baby Tee',
+          gallery: [{ src: 'assets/img/custom-baby-tee/homepage-tile.webp', w: 640, h: 960 }]
+        }, active);
+        tee.href = '/custom-baby-tee.html';
+        grid.appendChild(tee);
+      }
       const pruneScan = () => { if (gender === 'women' && active in SCAN_START) [...grid.querySelectorAll(':scope > .shop__card')].forEach((c, i) => { const pat = (Math.floor(i / 6) + SCAN_START[active]) % 2 ? SCAN_B : SCAN_A; if (!pat.includes(i % 6)) c.querySelectorAll('.scanfx').forEach(x => x.remove()); }); };
       pruneScan();
       if (show.length < items.length) {

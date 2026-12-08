@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.tee-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px max(16px, calc((100% - 1080px)/2)); border-bottom: 1px solid #e8e8e8; font-size: .82rem; }
+.tee-header a { display: inline-flex; gap: 8px; align-items: center; color: inherit; min-height: 44px; }
+.tee-header span { font-weight: 700; letter-spacing: .12em; }
+.tee { max-width: 1080px; margin: auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
+.tee-title h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; }
+.tee-title p, .tee-note { margin: 5px 0 0; color: #5c5c5c; font-size: .9rem; }
+.tee-preview { min-width: 0; }
+.tee-stage { position: relative; border-radius: 20px; overflow: hidden; box-shadow: inset 0 0 0 1px #e6e6e6; }
+.tee-stage img { display: block; width: 100%; height: auto; position: relative; z-index: -1; }
+.tee-stage { isolation: isolate; }
+.tee-area { position: absolute; width: 50%; left: 25%; top: 28%; aspect-ratio: 300 / 320; outline: 1px dashed #fff; box-shadow: 0 0 0 1px #3d3d3d; }
+.tee-area > span { position: absolute; bottom: calc(100% + 4px); left: 0; background: #111; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: .67rem; text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
+.tee-area canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.tee-area canvas:active { cursor: grabbing; }
+#tee-status { margin: 8px 0 0; font-size: .85rem; color: #555; }
+.tee-tools { min-width: 0; padding: 16px; border: 1px solid #dedede; border-radius: 20px; display: grid; align-content: start; gap: 8px; }
+.tee-tools label { display: block; font-size: .85rem; font-weight: 700; }
+.tee-tools small { color: #666; font-weight: 400; margin-inline-start: 4px; }
+.tee-tools :is(select, input, textarea, button) { font: inherit; color: inherit; background: #fff; border: 1px solid #bbb; min-height: 44px; border-radius: 10px; padding: 8px 10px; }
+.tee-tools :is(select, input, textarea) { width: 100%; }
+.tee-tools textarea { resize: vertical; }
+.tee-tools button:not(:disabled) { cursor: pointer; }
+.tee-tools :disabled { opacity: .58; }
+.tee-options, .tee-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tee-options label { margin-bottom: 4px; }
+.tee-stepper { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 3px; }
+.tee-stepper input { appearance: textfield; text-align: center; padding-inline: 1px; }
+.tee-stepper input::-webkit-inner-spin-button { appearance: none; }
+.tee-text-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
+.tee-tools fieldset { display: grid; gap: 7px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.tee-tools #tee-add, .tee-tools .tee-buy { background: #111; color: #fff; border-color: #111; }
+.tee-actions { margin-top: 8px; }
+@media (min-height: 700px) {
+  .tee-preview { position: sticky; top: 0; z-index: 1; background: #fff; padding-bottom: 5px; }
+}
+@media (max-width: 759px) {
+  .tee-stage { width: min(100%, 39svh); margin: auto; }
+}
+@media (min-width: 760px) {
+  .tee { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px 30px; align-items: start; }
+  .tee-title { grid-column: 1 / -1; }
+}

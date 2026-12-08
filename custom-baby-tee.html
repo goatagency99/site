@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Custom Baby Tee | BYMARCCC</title>
+  <link rel="icon" href="/bym-favicon.ico">
+  <link rel="stylesheet" href="/assets/custom-baby-tee.css">
+  <script src="/assets/custom-baby-tee.js" defer></script>
+</head>
+<body>
+  <header class="tee-header">
+    <a href="/#shopCustomize"><img src="/assets/img/alien-logo.png" alt="" width="24" height="24"> Back to Customize</a>
+    <span>BYMARCCC</span>
+  </header>
+  <main class="tee">
+    <header class="tee-title">
+      <h1>Custom Baby Tee</h1>
+      <p>Women’s fitted crop · Front print</p>
+    </header>
+    <section class="tee-preview" aria-label="Live front preview">
+      <div class="tee-stage">
+        <img id="tee-image" src="/assets/img/custom-baby-tee/white.webp" alt="White Baby Tee, front" width="960" height="1008">
+        <div class="tee-area">
+          <span>Printable area</span>
+          <canvas id="tee-art" width="900" height="960" tabindex="0" aria-label="Move selected text with the arrow keys or drag it"></canvas>
+        </div>
+      </div>
+      <p id="tee-status" role="status">Add text to start your design.</p>
+    </section>
+    <section class="tee-tools" aria-label="Customize your tee">
+      <label for="tee-color">Tee Color <small>Preview colors</small></label>
+      <select id="tee-color"></select>
+      <div class="tee-options">
+        <div><label for="tee-size">Garment Size</label><select id="tee-size" disabled><option>Not available</option></select></div>
+        <div><label for="tee-finish">Print Color / Finish</label><select id="tee-finish" disabled><option>Not available</option></select></div>
+      </div>
+      <div class="tee-text-head">
+        <label for="tee-layer">Text layer</label>
+        <button id="tee-add" type="button">+ Add Text</button>
+      </div>
+      <select id="tee-layer" disabled><option>No text added</option></select>
+      <fieldset id="tee-edit" disabled>
+        <label for="tee-text">Text</label>
+        <textarea id="tee-text" rows="3" maxlength="160" placeholder="Type your text here"></textarea>
+        <div class="tee-options">
+          <div><label for="tee-font">Font</label><select id="tee-font"></select></div>
+          <div>
+            <label for="tee-scale">Text Size</label>
+            <div class="tee-stepper">
+              <button id="tee-smaller" type="button" aria-label="Decrease text size">−</button>
+              <input id="tee-scale" type="number" min="10" max="96" step="1" value="34">
+              <button id="tee-larger" type="button" aria-label="Increase text size">+</button>
+            </div>
+          </div>
+        </div>
+        <label for="tee-align">Alignment</label>
+        <select id="tee-align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
+        <button id="tee-remove" type="button">Remove text</button>
+      </fieldset>
+      <div class="tee-actions">
+        <button id="tee-save" type="button" disabled>Save Design</button>
+        <button id="tee-png" type="button" disabled>Download Artwork</button>
+      </div>
+      <button class="tee-buy" type="button" disabled>Purchase unavailable</button>
+      <p class="tee-note">Preview only. Sizes and print finishes are pending.</p>
+    </section>
+  </main>
+</body>
+</html>
