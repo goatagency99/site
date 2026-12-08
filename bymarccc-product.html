@@ -327,7 +327,12 @@ html.is-safari .pdp-bar__back { display: none; }   /* Safari already has its own
 .cart__empty[hidden] { display: none; }
 .cart__empty .pdp-btn { padding: 0 32px; }
 .cart__lines { list-style: none; margin: 10px 0 0; padding: 0 0 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 6px; border-bottom: 1px solid var(--line); }
-.cart__lines.is-one { grid-template-columns: minmax(0, 1fr); padding-left: 12%; padding-right: 12%; }   /* one product: one big photo */
+.cart__lines { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cart__lines::-webkit-scrollbar { display: none; }
+.cart__lines > .cl { flex: 0 0 calc((100% - 8px) / 2); min-width: 0; scroll-snap-align: start; }
+.cart__lines.is-one { justify-content: center; }
+.cart__lines.is-one > .cl { flex-basis: 64%; }
+.cart__lines.is-many > .cl { flex-basis: 42%; }   /* one product: one big photo */
 .cl { display: block; padding: 0; border: 0; }
 .cl__img { position: relative; aspect-ratio: 4/5; background: #f0f0f0; border-radius: 0; overflow: hidden; }
 .cl__img .cl__remove { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: #fff; color: #111; text-decoration: none; font-size: 0; border-radius: 2px; }
@@ -1204,10 +1209,10 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     load() { try { this.items = JSON.parse(sessionStorage.getItem('bym.bag') || '[]'); } catch { this.items = []; } },
     save() { try { sessionStorage.setItem('bym.bag', JSON.stringify(this.items)); } catch {} },
     emit() { this.save(); this.listeners.forEach(f => f(this.items)); },
-    add(line) { return new Promise(res => { const one = this.oneOff(line.id); const ex = this.items.find(i => i.id === line.id); if (ex) ex.quantity = one ? 1 : ex.quantity + (line.quantity || 1); else this.items.push({ ...line, quantity: one ? 1 : line.quantity || 1, addedAt: Date.now() }); this.emit(); setTimeout(() => res(line), 300); }); },
+    add(line) { this.load(); return new Promise(res => { const one = this.oneOff(line.id); const ex = this.items.find(i => i.id === line.id); if (ex) ex.quantity = one ? 1 : ex.quantity + (line.quantity || 1); else this.items.push({ ...line, quantity: one ? 1 : line.quantity || 1, addedAt: Date.now() }); this.emit(); setTimeout(() => res(line), 300); }); },
     // SALES pieces are one-offs (1 piece each): the same line can never go above 1
     oneOff(id) { try { const C = (window.BYMARCCC_CATALOG || {}).CATALOG || {}; const pid = String(id || '').split(':').slice(0, 2).join(':'); return Object.values(C).some(p => p && p.id === pid && (p.collections || []).includes('sales')); } catch { return false; } },
-    setQty(id, q) { const it = this.items.find(i => i.id === id); if (!it) return; if (q <= 0) this.items = this.items.filter(i => i.id !== id); else it.quantity = this.oneOff(id) ? 1 : q; this.emit(); },
+    setQty(id, q) { this.load(); const it = this.items.find(i => i.id === id); if (!it) return; if (q <= 0) this.items = this.items.filter(i => i.id !== id); else it.quantity = this.oneOff(id) ? 1 : q; this.emit(); },
     remove(id) { this.setQty(id, 0); },
     count() { return this.items.reduce((a, b) => a + b.quantity, 0); },
     subtotalMinor() { return this.items.reduce((a, b) => a + (typeof b.price === 'number' ? toMinor(b.price) * b.quantity : 0), 0); },
@@ -2620,6 +2625,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     cartEmpty.hidden = n > 0; cartSummary.hidden = n === 0;
     cartLines.innerHTML = '';
     cartLines.classList.toggle('is-one', BAG.items.length === 1);
+    cartLines.classList.toggle('is-many', BAG.items.length >= 3);
     BAG.items.forEach(it => {
       const li = document.createElement('li'); li.className = 'cl';
       // the product's mock-up (flat garment photo) when it has one, otherwise its first photo
@@ -2700,7 +2706,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     setTimeout(closeQa, 600);
   });
   function openCart() {
-    cartOpener = document.activeElement; renderCart();
+    cartOpener = document.activeElement; BAG.load(); renderCart();
     cart.hidden = false; backdrop.hidden = false; lock(); setBar(false);
     requestAnimationFrame(() => requestAnimationFrame(() => { cart.classList.add('is-in'); backdrop.classList.add('is-in'); }));
     cartTrap = trap(cart); cart.addEventListener('keydown', cartTrap); $('cartClose').focus();
@@ -4664,6 +4670,7 @@ html.is-vp-drag, html.is-vp-drag * { -webkit-user-select: none !important; user-
     releaseAssistantLock();
     ensureInitialStyles();
     try {
+      if (/\/checkout(\.html)?$/.test(dest.pathname) && urlToId.has(dest.href)) { cache.delete(urlToId.get(dest.href)); urlToId.delete(dest.href); }   // checkout is always rebuilt from the live bag (a cached copy showed an old bag)
       if (urlToId.has(dest.href) && cache.has(urlToId.get(dest.href))) {
         const id = urlToId.get(dest.href);
         snapshotCurrent(curId);
@@ -5061,6 +5068,6 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 </script>
 <!-- music on this page when it was opened directly: auto-next, 10 s DJ mix, lock-screen artwork (idle when the homepage engine runs) -->
 <script src="assets/mix-lite.js" defer></script>
-<script src="/assets/app-popup.js?v=3" defer></script>
+<script src="/assets/app-popup.js?v=4" defer></script>
 </body>
 </html>

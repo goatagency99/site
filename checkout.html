@@ -331,7 +331,7 @@
       <div class="co-promo__track"><span class="co-promo__fill" id="coPromoFill"></span></div>
       <p id="coPromoText"></p>
     </div>
-    <div class="co-discount">
+    <div class="co-discount" hidden style="display:none">
       <input type="text" id="coDiscount" placeholder="Discount code" data-i18n-ph="phDiscount">
       <button type="button" id="coDiscountBtn" data-i18n="btnApply">Apply</button>
     </div>
@@ -2498,6 +2498,7 @@ html.is-vp-drag, html.is-vp-drag * { -webkit-user-select: none !important; user-
     releaseAssistantLock();
     ensureInitialStyles();
     try {
+      if (/\/checkout(\.html)?$/.test(dest.pathname) && urlToId.has(dest.href)) { cache.delete(urlToId.get(dest.href)); urlToId.delete(dest.href); }   // checkout is always rebuilt from the live bag (a cached copy showed an old bag)
       if (urlToId.has(dest.href) && cache.has(urlToId.get(dest.href))) {
         const id = urlToId.get(dest.href);
         snapshotCurrent(curId);

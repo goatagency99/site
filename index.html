@@ -1961,10 +1961,10 @@
     load() { try { this.items = JSON.parse(sessionStorage.getItem('bym.bag') || '[]'); } catch { this.items = []; } },
     save() { try { sessionStorage.setItem('bym.bag', JSON.stringify(this.items)); } catch {} },
     emit() { this.save(); this.listeners.forEach(f => f(this.items)); },
-    add(line, properties) { return new Promise(res => { if (line && line.name === undefined && line.id) line = { id: line.id, name: line.name, price: line.price, currency: line.currency }; const l = { ...line, quantity: line.quantity || 1, addedAt: Date.now() }; if (properties) l.attributes = { ...properties }; const one = this.oneOff(l.id); if (one) l.quantity = 1; const ex = this.items.find(i => i.id === l.id); if (ex) ex.quantity = one ? 1 : ex.quantity + l.quantity; else this.items.push(l); this.emit(); setTimeout(() => res(l), 300); }); },
+    add(line, properties) { this.load(); return new Promise(res => { if (line && line.name === undefined && line.id) line = { id: line.id, name: line.name, price: line.price, currency: line.currency }; const l = { ...line, quantity: line.quantity || 1, addedAt: Date.now() }; if (properties) l.attributes = { ...properties }; const one = this.oneOff(l.id); if (one) l.quantity = 1; const ex = this.items.find(i => i.id === l.id); if (ex) ex.quantity = one ? 1 : ex.quantity + l.quantity; else this.items.push(l); this.emit(); setTimeout(() => res(l), 300); }); },
     // SALES pieces are one-offs (1 piece each): the same line can never go above 1
     oneOff(id) { try { const C = (window.BYMARCCC_CATALOG || {}).CATALOG || {}; const pid = String(id || '').split(':').slice(0, 2).join(':'); return Object.values(C).some(p => p && p.id === pid && (p.collections || []).includes('sales')); } catch { return false; } },
-    setQty(id, q) { const it = this.items.find(i => i.id === id); if (!it) return; if (q <= 0) this.items = this.items.filter(i => i.id !== id); else it.quantity = this.oneOff(id) ? 1 : q; this.emit(); },
+    setQty(id, q) { this.load(); const it = this.items.find(i => i.id === id); if (!it) return; if (q <= 0) this.items = this.items.filter(i => i.id !== id); else it.quantity = this.oneOff(id) ? 1 : q; this.emit(); },
     remove(id) { this.setQty(id, 0); },
     count() { return this.items.reduce((a, b) => a + b.quantity, 0); },
     subtotalMinor() { return this.items.reduce((a, b) => a + (typeof b.price === 'number' ? Math.round(b.price * 100) * b.quantity : 0), 0); },
@@ -5675,6 +5675,7 @@ html.is-vp-drag, html.is-vp-drag * { -webkit-user-select: none !important; user-
     releaseAssistantLock();
     ensureInitialStyles();
     try {
+      if (/\/checkout(\.html)?$/.test(dest.pathname) && urlToId.has(dest.href)) { cache.delete(urlToId.get(dest.href)); urlToId.delete(dest.href); }   // checkout is always rebuilt from the live bag (a cached copy showed an old bag)
       if (urlToId.has(dest.href) && cache.has(urlToId.get(dest.href))) {
         const id = urlToId.get(dest.href);
         snapshotCurrent(curId);
@@ -6138,7 +6139,7 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 })();
 </script>
 
-<script src="/assets/app-popup.js?v=3" defer></script>
+<script src="/assets/app-popup.js?v=4" defer></script>
 <script>
 /* "EXCLUSIVELY ON APP" badge → App Store; the rest of the card still opens the product */
 (function(){var go=function(e){var t=e.target.closest&&e.target.closest('.shop__applink');if(!t)return;e.preventDefault();e.stopPropagation();window.open('https://apps.apple.com/app/id6840714025','_blank','noopener');};
