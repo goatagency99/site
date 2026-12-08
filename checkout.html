@@ -128,7 +128,13 @@
   .co-totals div[hidden]{ display:none; }   /* Member −0% / Credit rows only when they apply */
   /* bag on checkout = the cart drawer look: big photos, X on the photo, name / variant / price under it */
   .co-items.co-items--cart{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 8px; padding-bottom:18px; border-bottom:1px solid var(--line); }
-  .co-items--cart.is-one{ grid-template-columns:minmax(0,1fr); padding-left:12%; padding-right:12%; }
+  /* one row with a slider: 1 piece = big, 2 = smaller, 3+ = smaller still (the next one peeks in, swipe) */
+  .co-items.co-items--cart{ display:flex; flex-wrap:nowrap; gap:10px; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .co-items.co-items--cart::-webkit-scrollbar{ display:none; }
+  .co-items--cart > .co-cl{ flex:0 0 calc((100% - 10px) / 2); min-width:0; scroll-snap-align:start; }
+  .co-items--cart.is-one{ justify-content:center; }
+  .co-items--cart.is-one > .co-cl{ flex-basis:64%; }
+  .co-items--cart.is-many > .co-cl{ flex-basis:42%; }
   .co-cl__img{ position:relative; aspect-ratio:4/5; background:#f0f0f0; overflow:hidden; }
   .co-cl__img img{ width:100%; height:100%; object-fit:contain; display:block; }
   .co-cl__img span{ position:absolute; top:8px; left:8px; min-width:20px; height:20px; padding:0 6px; border-radius:999px; background:var(--ink); color:#fff; font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; }
@@ -595,7 +601,7 @@
     '</li>';
   }
   function renderBag(){
-    var list = $('coItems'); if (list) { list.classList.add('co-items--cart'); list.classList.toggle('is-one', BAG.items.length === 1); } if (list) list.innerHTML = BAG.items.map(function(it){ return itemHtml(it, true); }).join('');
+    var list = $('coItems'); if (list) { list.classList.add('co-items--cart'); list.classList.toggle('is-one', BAG.items.length === 1); list.classList.toggle('is-many', BAG.items.length >= 3); } if (list) list.innerHTML = BAG.items.map(function(it){ return itemHtml(it, true); }).join('');
     $('coEmpty').hidden = BAG.items.length > 0;
     document.querySelectorAll('[data-co-subtotal]').forEach(function(el){ el.textContent = fmt(BAG.subtotal()); });
     var dr = document.getElementById('coDiscRow'), cr = document.getElementById('coCreditRow'), dAmt = BAG.subtotal() - discSubtotal(), cAmt = creditFor();
