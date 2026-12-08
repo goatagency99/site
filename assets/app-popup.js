@@ -1,14 +1,14 @@
 /* bymarccc "Download the app" popup — shows 5 s after arriving OR once the visitor scrolls past the first screen.
-   Not shown inside the app itself. Remembers a dismissal for 7 days. Standalone: touches nothing else on the page. */
+   Every (re)load shows it again after those 5 s (nothing is remembered between loads). After "Not now" / × it comes back ONCE more,
+   exactly 120 s later. Not shown inside the app itself. Standalone: touches nothing else on the page. */
 (function () {
   'use strict';
   var LINK = 'https://apps.apple.com/ro/app/bymarccc/id6840714025';
-  var KEY = 'bym.appPopup.until';
+  var AGAIN_MS = 120000;                                       // "Not now" → one more time after exactly 120 s
+  var again = false;                                           // the second showing has been scheduled / done
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   if (lsGet('bym.app') === '1') return;                       // inside the app WebView
-  var until = parseInt(lsGet(KEY) || '0', 10);
-  if (until && Date.now() < until) return;
   var shown = false;
 
   var css = '' +
@@ -25,23 +25,25 @@
     '#bymAppPop .ap-top{width:100px;left:4px;bottom:-6px;transform:rotate(6deg)}' +
     '#bymAppPop .ap-alien{left:50%;top:50%;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:18px;object-fit:cover;mix-blend-mode:normal!important;box-shadow:0 8px 24px rgba(0,0,0,.28);border:4px solid #fff;z-index:3;transform:rotate(-2deg)}' +
     '#bymAppPop .ap-body{padding:6px 24px 22px}' +
-    '#bymAppPop .ap-k{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#777;margin:0 0 6px}' +
+    '#bymAppPop .ap-k{font-size:12px;letter-spacing:.12em;color:#777;margin:0 0 6px}' +
     '#bymAppPop h2{font-size:26px;line-height:1.1;font-weight:500;margin:0 0 8px;letter-spacing:-.01em}' +
-    '#bymAppPop p{font-size:14.5px;line-height:1.45;color:#333;margin:0 0 16px}' +
+    '#bymAppPop p{font-size:14.5px;line-height:1.45;color:#333;margin:0 0 16px}#bymAppPop p b{font-weight:700;color:#111}' +
     '#bymAppPop .ap-btn{display:block;width:100%;box-sizing:border-box;background:#000;color:#fff;text-decoration:none;padding:15px 12px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;border-radius:0}' +
     '#bymAppPop .ap-later{display:inline-block;margin-top:12px;background:none;border:0;color:#777;font-size:12.5px;cursor:pointer;text-decoration:underline;font-family:inherit}' +
     '@media(max-width:360px){#bymAppPop .ap-stage{height:230px}#bymAppPop .ap-jacket{width:130px}}';
 
-  function close(remember) {
+  function close(later) {
     var el = document.getElementById('bymAppPop');
     if (!el) return;
     el.classList.remove('on');
-    if (remember) lsSet(KEY, String(Date.now() + 7 * 24 * 3600 * 1000));
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 380);
+    var css0 = document.getElementById('bymAppPopCss'); if (css0) css0.parentNode.removeChild(css0);
+    shown = false;
+    if (later && !again) { again = true; setTimeout(show, AGAIN_MS); }   // dismissed → exactly 120 s later, once more
   }
 
   function show() {
-    if (shown) return; shown = true;
+    if (shown || document.getElementById('bymAppPop')) return; shown = true;
     window.removeEventListener('scroll', onScroll);
     var st = document.createElement('style'); st.id = 'bymAppPopCss'; st.textContent = css; document.head.appendChild(st);
     var wrap = document.createElement('div'); wrap.id = 'bymAppPop'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Download the bymarccc app');
@@ -55,9 +57,9 @@
           '<img class="ap-alien" src="/assets/img/home/8792861034.webp" alt="bymarccc alien wearing headphones" width="118" height="118">' +
         '</div>' +
         '<div class="ap-body">' +
-          '<div class="ap-k">bymarccc app</div>' +
+          '<div class="ap-k">bymarccc App</div>' +
           '<h2>Download the app</h2>' +
-          '<p>Get <b>20% off</b> everything in the app. Just add your email when you open it.</p>' +
+          '<p>GET <b>20%</b> OFF EVERYTHING</p>' +
           '<a class="ap-btn" href="' + LINK + '" target="_blank" rel="noopener">Download on the App Store</a>' +
           '<button class="ap-later" type="button">Not now</button>' +
         '</div>' +
@@ -66,7 +68,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { wrap.classList.add('on'); }); });
     wrap.querySelector('.ap-x').addEventListener('click', function () { close(true); });
     wrap.querySelector('.ap-later').addEventListener('click', function () { close(true); });
-    wrap.querySelector('.ap-btn').addEventListener('click', function () { lsSet(KEY, String(Date.now() + 7 * 24 * 3600 * 1000)); });
+    wrap.querySelector('.ap-btn').addEventListener('click', function () { again = true; });   // went to the App Store: no second showing
     wrap.addEventListener('click', function (e) { if (e.target === wrap) close(true); });
   }
 
