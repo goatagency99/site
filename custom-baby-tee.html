@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Custom Baby Tee | BYMARCCC</title>
   <link rel="icon" href="/bym-favicon.ico">
-  <link rel="stylesheet" href="/assets/custom-baby-tee.css?v=2">
-  <script src="/assets/custom-baby-tee.js?v=2" defer></script>
+  <link rel="stylesheet" href="/assets/fonts/custom-tee/fonts.css">
+  <link rel="stylesheet" href="/assets/custom-baby-tee.css?v=3">
+  <script src="/assets/custom-baby-tee.js?v=3" defer></script>
 </head>
 <body>
   <header class="tee-header">
@@ -22,12 +23,19 @@
       <div class="tee-stage">
         <img id="tee-image" src="/assets/img/custom-baby-tee/white.webp" alt="White Baby Tee, front" width="960" height="1008">
         <div class="tee-area">
-          <span>Print area · 20 × 16 cm max</span>
           <canvas id="tee-art" width="2400" height="1920" tabindex="0" aria-label="Move the print with the arrow keys or drag it"></canvas>
+          <div class="tee-center" hidden aria-hidden="true"></div>
+          <div id="tee-selection" hidden>
+            <button type="button" class="tee-grip" data-corner="nw" aria-label="Resize from top left"></button>
+            <button type="button" class="tee-grip" data-corner="ne" aria-label="Resize from top right"></button>
+            <button type="button" class="tee-grip" data-corner="sw" aria-label="Resize from bottom left"></button>
+            <button type="button" class="tee-grip" data-corner="se" aria-label="Resize from bottom right"></button>
+          </div>
           <button id="tee-clear" type="button" aria-label="Delete design" hidden>×</button>
         </div>
       </div>
       <output id="tee-measure" aria-label="Print dimensions">0 × 0 cm</output>
+      <p class="tee-limit">Print area: 20 × 16 cm max</p>
       <p id="tee-status" role="status">Type your text to start.</p>
     </section>
     <section class="tee-tools" aria-label="Customize your tee">
@@ -57,11 +65,10 @@
         </div>
         <div id="tee-panel-font" class="tee-panel" hidden>
           <label for="tee-font">Font</label><select id="tee-font"></select>
+          <p>BoldPixels by <a href="https://yukipixels.itch.io/boldpixels" target="_blank" rel="noopener">YukiPixels</a>, unmodified · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</p>
         </div>
         <div id="tee-panel-width" class="tee-panel" hidden>
-          <label for="tee-width">Print width <output id="tee-width-value" for="tee-width">12 cm</output></label>
-          <input id="tee-width" type="range" min="0.5" max="20" step="0.5" value="12" disabled>
-          <p>Slide to resize. Maximum print area: 20 × 16 cm.</p>
+          <p>Drag any corner or pinch with two fingers to resize in 0.5 cm steps.</p>
         </div>
         <div id="tee-panel-ink" class="tee-panel" hidden>
           <label id="tee-ink-label">Print color</label>
@@ -73,8 +80,11 @@
         <button id="tee-save" type="button" disabled>Save Design</button>
         <button id="tee-png" type="button" disabled>Download Artwork</button>
       </div>
-      <button class="tee-buy" type="button" disabled>Purchase unavailable</button>
-      <p class="tee-note">Preview only. Print finishes and ordering are pending.</p>
+      <div class="tee-buy-row">
+        <strong>250 RON</strong><button class="tee-buy" type="button" aria-describedby="tee-order-note" disabled>Add to Bag</button>
+      </div>
+      <p class="tee-delivery">Estimated delivery <strong>4–5 business days</strong></p>
+      <p class="tee-note" id="tee-order-note">Preview only. Ordering is not available yet.</p>
     </section>
   </main>
 </body>

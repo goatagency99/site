@@ -3,7 +3,7 @@
   const byId = name => document.getElementById('tee-' + name);
   const el = Object.fromEntries([
     'image', 'art', 'status', 'measure', 'color', 'color-label', 'ink', 'text', 'font',
-    'width', 'width-value', 'clear', 'save', 'png', 'upload', 'upload-status'
+    'selection', 'clear', 'save', 'png', 'upload', 'upload-status'
   ].map(name => [name, byId(name)]));
   const colors = {
     white: ['White', '#fff'], black: ['Black', '#181818'], pink: ['Pink', '#efb3c9'], red: ['Red', '#cb1025'],
@@ -12,17 +12,20 @@
   };
   const inks = { black: ['Black', '#111111'], white: ['White', '#ffffff'], red: ['Red', '#d21f35'], pink: ['Pink', '#ee98ba'], silver: ['Silver', '#b7b7bf'] };
   const darkTees = new Set(['black', 'burgundy', 'red', 'blue', 'grey']);
-  const fonts = { Arial: 'Sans Serif', Georgia: 'Serif', 'Courier New': 'Monospace' };
+  const fonts = ['Arial', 'Georgia', 'Courier New', 'Poppins', 'Anton', 'Bold Pixels', 'Libre Baskerville', 'Nunito'];
   const area = { width: 20, height: 16, unit: 'cm' };
   const resolution = el.art.width / area.width;
   const fontBase = 100;
   const context = el.art.getContext('2d');
-  const state = { color: 'white', ink: 'black', width: 12, x: null, y: null, imported: null };
-  let layout, drag, pendingImport = 0;
+  const state = { color: 'white', ink: 'black', font: 'Arial', width: 12, x: null, y: null, imported: null };
+  const stage = el.art.parentElement;
+  const guide = stage.querySelector('.tee-center');
+  const pointers = new Map();
+  let layout, gesture, pendingImport = 0;
 
   const clamp = (n, min, max) => Math.min(Math.max(n, min), Math.max(min, max));
   const cm = n => Number(n.toFixed(2)).toString();
-  for (const [value, label] of Object.entries(fonts)) el.font.add(new Option(label, value));
+  for (const font of fonts) el.font.add(new Option(font, font));
 
   function swatches(group, options, onSelect) {
     for (const [id, [label, hex]] of Object.entries(options)) {
@@ -56,7 +59,7 @@
   function measure() {
     if (state.imported) return { width: state.imported.canvas.width, height: state.imported.canvas.height };
     if (!el.text.value.trim()) return null;
-    context.font = `${fontBase}px "${el.font.value}"`;
+    context.font = `${fontBase}px "${state.font}"`;
     const lines = el.text.value.split('\n').map((text, i) => {
       const metric = context.measureText(text);
       const baseline = i * fontBase * 1.24;
@@ -86,7 +89,7 @@
       target.fillRect(0, 0, width, height);
     } else {
       target.scale(scale, scale);
-      target.font = `${fontBase}px "${el.font.value}"`;
+      target.font = `${fontBase}px "${state.font}"`;
       target.fillStyle = inks[state.ink][1];
       for (const line of shape.lines) {
         const x = (shape.width - line.left - line.right) / 2 + line.left;
@@ -96,14 +99,20 @@
     target.restore();
   }
 
+  function maximumWidth(shape) {
+    return Math.min(area.width, area.height * shape.width / shape.height);
+  }
+
+  function snapWidth(width, max) {
+    const limit = Math.floor(max * 2) / 2;
+    return limit < .5 ? max : clamp(Math.round(width * 2) / 2, .5, limit);
+  }
+
   function render() {
-    const shape = measure();
-    const max = shape ? Math.min(area.width, area.height * shape.width / shape.height) : area.width;
-    const sliderMax = Math.floor(max * 2) / 2 || max;
-    el.width.min = String(Math.min(.5, sliderMax));
-    el.width.max = String(sliderMax);
-    el.width.step = sliderMax < .5 ? 'any' : '.5';
-    const width = Math.min(state.width, sliderMax);
+    const measured = measure();
+    const tooTall = measured && maximumWidth(measured) < .5;
+    const shape = tooTall ? null : measured;
+    const width = shape ? snapWidth(state.width, maximumWidth(shape)) : state.width;
     if (shape) state.width = width;
     const scale = shape ? width / shape.width : 0;
     const height = shape ? shape.height * scale : 0;
@@ -112,12 +121,18 @@
       state.x = clamp(state.x ?? (area.width - width) / 2, 0, area.width - width);
       state.y = clamp(state.y ?? (area.height - height) / 2, 0, area.height - height);
     }
-    el.width.value = width;
-    el['width-value'].value = cm(width) + ' cm';
-    el.width.setAttribute('aria-valuetext', cm(width) + ' centimeters');
+    if (layout) {
+      Object.assign(el.selection.style, {
+        left: state.x / area.width * 100 + '%', top: state.y / area.height * 100 + '%',
+        width: width / area.width * 100 + '%', height: height / area.height * 100 + '%'
+      });
+    }
     el.measure.value = shape ? cm(width) + ' × ' + cm(height) + ' cm' : '0 × 0 cm';
-    el.status.textContent = shape ? 'Drag to position your print.' : 'Type your text to start.';
-    el.clear.hidden = el.width.disabled = el.png.disabled = el.save.disabled = !shape;
+    el.status.textContent = tooTall ? 'Use fewer lines to fit within the print area.'
+      : shape ? 'Drag to move. Pinch or drag a corner to resize.' : 'Type your text to start.';
+    el.clear.hidden = el.selection.hidden = el.png.disabled = el.save.disabled = !shape;
+    guide.hidden = !layout || gesture?.mode !== 'move' ||
+      Math.abs(state.x + width / 2 - area.width / 2) > .001;
     el.font.disabled = Boolean(state.imported);
     for (const [group, selected] of [[el.color, state.color], [el.ink, state.ink]]) {
       for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.value === selected));
@@ -142,17 +157,16 @@
     el['upload-status'].textContent = '';
     render();
   });
-  el.font.addEventListener('change', render);
-  el.width.addEventListener('input', () => {
-    if (layout) {
-      state.x += layout.width / 2;
-      state.y += layout.height / 2;
-      const scale = el.width.valueAsNumber / layout.shape.width;
-      state.x -= el.width.valueAsNumber / 2;
-      state.y -= layout.shape.height * scale / 2;
+  el.font.addEventListener('change', async () => {
+    const font = el.font.value;
+    try {
+      await document.fonts.load(`${fontBase}px "${font}"`, el.text.value + ' Aa ĂȘ');
+      if (el.font.value !== font) return;
+      state.font = font;
+      render();
+    } catch {
+      if (el.font.value === font) el.font.value = state.font;
     }
-    state.width = el.width.valueAsNumber;
-    render();
   });
   el.clear.addEventListener('click', () => {
     pendingImport++;
@@ -168,21 +182,90 @@
     const rect = el.art.getBoundingClientRect();
     return { x: (event.clientX - rect.left) * area.width / rect.width, y: (event.clientY - rect.top) * area.height / rect.height };
   }
-  el.art.addEventListener('pointerdown', event => {
-    if (!layout || !event.isPrimary || event.button !== 0) return;
+  function moveStart(p) {
+    return { mode: 'move', x: p.x - state.x, y: p.y - state.y };
+  }
+
+  function pinchStart() {
+    const [a, b] = pointers.values();
+    return {
+      mode: 'pinch', distance: Math.max(.1, Math.hypot(a.x - b.x, a.y - b.y)),
+      midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2,
+      centerX: state.x + layout.width / 2, centerY: state.y + layout.height / 2, width: layout.width
+    };
+  }
+
+  function resizeAround(width, x, y, horizontal = .5, vertical = .5, max = maximumWidth(layout.shape)) {
+    const next = snapWidth(width, Math.max(.5, max));
+    const height = next * layout.shape.height / layout.shape.width;
+    Object.assign(state, { width: next, x: x - next * horizontal, y: y - height * vertical });
+    render();
+  }
+
+  stage.addEventListener('pointerdown', event => {
+    if (!layout || event.button !== 0 || event.target === el.clear || pointers.size >= 2) return;
+    if (pointers.size && event.pointerType !== 'touch') return;
     const p = point(event);
-    const x = p.x - state.x, y = p.y - state.y;
-    if (x < 0 || y < 0 || x > layout.width || y > layout.height) return;
-    el.art.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x, y };
-  });
-  el.art.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId || !layout) return;
-    const p = point(event);
-    Object.assign(state, { x: p.x - drag.x, y: p.y - drag.y });
+    const corner = event.target.closest('.tee-grip')?.dataset.corner;
+    const within = p.x >= state.x - .4 && p.y >= state.y - .4 &&
+      p.x <= state.x + layout.width + .4 && p.y <= state.y + layout.height + .4;
+    if (!corner && !within && !pointers.size && event.pointerType !== 'touch') return;
+    stage.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, p);
+    if (pointers.size === 2) gesture = pinchStart();
+    else if (corner) {
+      const left = corner.endsWith('w'), top = corner.startsWith('n');
+      gesture = {
+        mode: 'corner', start: p, width: layout.width, left, top,
+        x: state.x + (left ? layout.width : 0), y: state.y + (top ? layout.height : 0)
+      };
+    } else gesture = within ? moveStart(p) : null;
     render();
   });
-  el.art.addEventListener('lostpointercapture', () => { drag = null; });
+
+  stage.addEventListener('pointermove', event => {
+    if (!layout || !pointers.has(event.pointerId)) return;
+    const p = point(event);
+    pointers.set(event.pointerId, p);
+    if (!gesture) return;
+    if (gesture.mode === 'pinch') {
+      const [a, b] = pointers.values();
+      const ratio = Math.hypot(a.x - b.x, a.y - b.y) / gesture.distance;
+      resizeAround(gesture.width * ratio,
+        gesture.centerX + (a.x + b.x) / 2 - gesture.midX,
+        gesture.centerY + (a.y + b.y) / 2 - gesture.midY);
+    } else if (gesture.mode === 'corner') {
+      const { start, width, left, top, x, y } = gesture;
+      const aspect = layout.shape.height / layout.shape.width;
+      const dx = (p.x - start.x) * (left ? -1 : 1);
+      const dy = (p.y - start.y) * (top ? -1 : 1);
+      const max = Math.min(left ? x : area.width - x, (top ? y : area.height - y) / aspect);
+      resizeAround(width + (dx + dy * aspect) / (1 + aspect * aspect), x, y,
+        Number(left), Number(top), max);
+    } else {
+      const x = p.x - gesture.x;
+      const centered = (area.width - layout.width) / 2;
+      state.x = Math.abs(x - centered) <= .4 ? centered : x;
+      state.y = p.y - gesture.y;
+      render();
+    }
+  });
+
+  function endPointer(event) {
+    if (!pointers.delete(event.pointerId)) return;
+    gesture = null;
+    render();
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(type, endPointer);
+
+  el.selection.addEventListener('keydown', event => {
+    const step = ['ArrowUp', 'ArrowRight', '+', '='].includes(event.key) ? .5
+      : ['ArrowDown', 'ArrowLeft', '-'].includes(event.key) ? -.5 : 0;
+    if (!layout || !step) return;
+    event.preventDefault();
+    resizeAround(layout.width + step, state.x + layout.width / 2, state.y + layout.height / 2);
+  });
+
   el.art.addEventListener('keydown', event => {
     const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (!layout || !move) return;
@@ -266,7 +349,7 @@
       garmentSize: document.querySelector('input[name=tee-size]:checked').value,
       previewInk: inks[state.ink][1], x: state.x, y: state.y, width: layout.width, height: layout.height,
       design: state.imported ? { type: 'lettering', image: state.imported.canvas.toDataURL('image/png') }
-        : { type: 'text', text: el.text.value, font: el.font.value }
+        : { type: 'text', text: el.text.value, font: state.font }
     };
     download(new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }), 'json');
   });

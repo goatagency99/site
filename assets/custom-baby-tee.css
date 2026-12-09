@@ -11,7 +11,6 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
 .tee-stage img { display: block; width: 100%; height: auto; position: relative; z-index: -1; }
 .tee-stage { isolation: isolate; }
 .tee-area { position: absolute; width: 44%; left: 28%; top: 28%; aspect-ratio: 20 / 16; outline: 1px dashed #fff; box-shadow: 0 0 0 1px #3d3d3d; }
-.tee-area > span { position: absolute; bottom: calc(100% + 4px); left: 0; background: #111; color: #fff; padding: 2px 6px; border-radius: 3px; font-size: .67rem; text-transform: uppercase; letter-spacing: .06em; pointer-events: none; }
 .tee-area canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .tee-area canvas:active { cursor: grabbing; }
 #tee-status { margin: 8px 0 0; font-size: .85rem; color: #555; }
@@ -37,7 +36,6 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
   .tee-title { grid-column: 1 / -1; }
 }
 
-.tee-area > span { white-space: nowrap; font-size: clamp(.52rem, 2vw, .67rem); }
 #tee-clear { position: absolute; top: -19px; right: -19px; width: 38px; height: 38px; padding: 0; border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #111; font: 24px/1 Arial, sans-serif; cursor: pointer; }
 #tee-measure { display: block; margin-top: 6px; font-size: 1rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
 #tee-status { text-align: center; }
@@ -62,8 +60,6 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
 .tee-panel p, .tee-panel summary { font-size: .8rem; color: #555; }
 .tee-panel summary { cursor: pointer; padding: 6px 0; }
 .tee-panel p { margin: 4px 0; }
-.tee-panel input[type=range] { accent-color: #111; padding: 0; }
-#tee-width-value { float: right; }
 @media (max-width: 759px) {
   .tee { padding-bottom: calc(105px + env(safe-area-inset-bottom)); }
   .tee-preview { position: static; }
@@ -75,3 +71,27 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
   .tee-panel:not(#tee-panel-text):not([hidden]) { position: fixed; z-index: 3; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom)); padding: 12px 14px; background: #fff; border: 1px solid #dedede; border-radius: 18px; box-shadow: 0 4px 20px #0001; }
   .tee-tools:has(.tee-panel:not(#tee-panel-text):not([hidden])) { margin-bottom: 125px; }
 }
+
+.tee-area { touch-action: none; }
+.tee-center { position: absolute; inset: 0 auto 0 50%; width: 1px; background: #00c8e8; box-shadow: 0 0 0 1px #1115; pointer-events: none; }
+#tee-selection { position: absolute; outline: 1px solid #65cde8; pointer-events: none; }
+.tee-grip { position: absolute; display: grid; place-items: center; padding: 0; width: 32px; height: 32px; border: 0; background: none; touch-action: none; pointer-events: auto; }
+.tee-grip::after { content: ''; width: 12px; height: 12px; border: 1px solid #2a8099; border-radius: 50%; background: #fff; }
+.tee-grip[data-corner=nw] { bottom: 100%; right: 100%; transform: translate(50%, 28%); cursor: nwse-resize; }
+.tee-grip[data-corner=ne] { bottom: 100%; left: 100%; transform: translate(-50%, 28%); cursor: nesw-resize; }
+.tee-grip[data-corner=sw] { top: 100%; right: 100%; transform: translate(50%, -28%); cursor: nesw-resize; }
+.tee-grip[data-corner=se] { top: 100%; left: 100%; transform: translate(-50%, -28%); cursor: nwse-resize; }
+.tee-limit { margin: 3px 0 0; text-align: center; font-size: .82rem; color: #555; }
+.tee-swatches, .tee-sizes { justify-content: center; }
+.tee-swatches { flex-wrap: nowrap; gap: clamp(1px, 1vw, 8px); }
+.tee-variants fieldset { text-align: center; }
+.tee-variants legend { margin: 0 auto 5px; }
+.tee-tools .tee-swatch { flex: 0 1 36px; width: 36px; min-width: 20px; min-height: 36px; padding: 3px; border: 0; background: transparent; }
+.tee-swatch span { width: min(100%, 22px); }
+.tee-tools .tee-swatch[aria-pressed=true] span { outline: 2px solid #111; outline-offset: 3px; }
+.tee-sizes span { min-width: 76px; border: 1.5px solid #111; border-radius: 13px; }
+.tee-sizes input:checked + span { background: #f0f0f0; color: #111; box-shadow: inset 0 0 0 1px #111; }
+.tee-buy-row { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 12px 0 0; border-top: 1px solid #ddd; }
+.tee-buy-row strong { font-size: 1.15rem; }
+.tee-tools .tee-buy { min-height: 48px; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+.tee-delivery, #tee-order-note { margin: 0; text-align: center; font-size: .82rem; }
