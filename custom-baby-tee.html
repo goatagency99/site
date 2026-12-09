@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Custom Baby Tee | BYMARCCC</title>
   <link rel="icon" href="/bym-favicon.ico">
-  <link rel="stylesheet" href="/assets/custom-baby-tee.css">
-  <script src="/assets/custom-baby-tee.js" defer></script>
+  <link rel="stylesheet" href="/assets/custom-baby-tee.css?v=2">
+  <script src="/assets/custom-baby-tee.js?v=2" defer></script>
 </head>
 <body>
   <header class="tee-header">
@@ -22,48 +22,59 @@
       <div class="tee-stage">
         <img id="tee-image" src="/assets/img/custom-baby-tee/white.webp" alt="White Baby Tee, front" width="960" height="1008">
         <div class="tee-area">
-          <span>Printable area</span>
-          <canvas id="tee-art" width="900" height="960" tabindex="0" aria-label="Move selected text with the arrow keys or drag it"></canvas>
+          <span>Print area · 20 × 16 cm max</span>
+          <canvas id="tee-art" width="2400" height="1920" tabindex="0" aria-label="Move the print with the arrow keys or drag it"></canvas>
+          <button id="tee-clear" type="button" aria-label="Delete design" hidden>×</button>
         </div>
       </div>
-      <p id="tee-status" role="status">Add text to start your design.</p>
+      <output id="tee-measure" aria-label="Print dimensions">0 × 0 cm</output>
+      <p id="tee-status" role="status">Type your text to start.</p>
     </section>
     <section class="tee-tools" aria-label="Customize your tee">
-      <label for="tee-color">Tee Color <small>Preview colors</small></label>
-      <select id="tee-color"></select>
-      <div class="tee-options">
-        <div><label for="tee-size">Garment Size</label><select id="tee-size" disabled><option>Not available</option></select></div>
-        <div><label for="tee-finish">Print Color / Finish</label><select id="tee-finish" disabled><option>Not available</option></select></div>
+      <div class="tee-variants">
+        <fieldset><legend id="tee-color-label">White</legend><div class="tee-swatches" id="tee-color" aria-labelledby="tee-color-label"></div></fieldset>
+        <fieldset><legend>Size</legend><div class="tee-sizes">
+          <label><input type="radio" name="tee-size" value="XS–S" checked><span>XS–S</span></label>
+          <label><input type="radio" name="tee-size" value="M–L"><span>M–L</span></label>
+        </div></fieldset>
       </div>
-      <div class="tee-text-head">
-        <label for="tee-layer">Text layer</label>
-        <button id="tee-add" type="button">+ Add Text</button>
-      </div>
-      <select id="tee-layer" disabled><option>No text added</option></select>
-      <fieldset id="tee-edit" disabled>
-        <label for="tee-text">Text</label>
-        <textarea id="tee-text" rows="3" maxlength="160" placeholder="Type your text here"></textarea>
-        <div class="tee-options">
-          <div><label for="tee-font">Font</label><select id="tee-font"></select></div>
-          <div>
-            <label for="tee-scale">Text Size</label>
-            <div class="tee-stepper">
-              <button id="tee-smaller" type="button" aria-label="Decrease text size">−</button>
-              <input id="tee-scale" type="number" min="10" max="96" step="1" value="34">
-              <button id="tee-larger" type="button" aria-label="Increase text size">+</button>
-            </div>
-          </div>
+      <div class="tee-tray">
+        <div class="tee-toolbar" role="group" aria-label="Design tools">
+          <button type="button" data-tool="text" aria-controls="tee-panel-text" aria-pressed="true"><span aria-hidden="true">T</span>Text</button>
+          <button type="button" data-tool="font" aria-controls="tee-panel-font" aria-pressed="false"><span aria-hidden="true">F</span>Font</button>
+          <button type="button" data-tool="width" aria-controls="tee-panel-width" aria-pressed="false"><span aria-hidden="true">↔</span>Size</button>
+          <button type="button" data-tool="ink" aria-controls="tee-panel-ink" aria-pressed="false"><span aria-hidden="true">◉</span>Color</button>
         </div>
-        <label for="tee-align">Alignment</label>
-        <select id="tee-align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select>
-        <button id="tee-remove" type="button">Remove text</button>
-      </fieldset>
+        <div id="tee-panel-text" class="tee-panel">
+          <label for="tee-text">Your text</label>
+          <textarea id="tee-text" rows="2" maxlength="160" placeholder="Type your text here"></textarea>
+          <details>
+            <summary>Import lettering from a photo</summary>
+            <p>Text only. Choose a clear JPG, PNG or WebP of lettering. The photo is sent to OpenAI to check for text and remove the background.</p>
+            <input id="tee-upload" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo of lettering">
+            <p id="tee-upload-status" role="status"></p>
+          </details>
+        </div>
+        <div id="tee-panel-font" class="tee-panel" hidden>
+          <label for="tee-font">Font</label><select id="tee-font"></select>
+        </div>
+        <div id="tee-panel-width" class="tee-panel" hidden>
+          <label for="tee-width">Print width <output id="tee-width-value" for="tee-width">12 cm</output></label>
+          <input id="tee-width" type="range" min="0.5" max="20" step="0.5" value="12" disabled>
+          <p>Slide to resize. Maximum print area: 20 × 16 cm.</p>
+        </div>
+        <div id="tee-panel-ink" class="tee-panel" hidden>
+          <label id="tee-ink-label">Print color</label>
+          <div class="tee-swatches" id="tee-ink" aria-labelledby="tee-ink-label"></div>
+          <p>Preview colors. Final foil options are pending.</p>
+        </div>
+      </div>
       <div class="tee-actions">
         <button id="tee-save" type="button" disabled>Save Design</button>
         <button id="tee-png" type="button" disabled>Download Artwork</button>
       </div>
       <button class="tee-buy" type="button" disabled>Purchase unavailable</button>
-      <p class="tee-note">Preview only. Sizes and print finishes are pending.</p>
+      <p class="tee-note">Preview only. Print finishes and ordering are pending.</p>
     </section>
   </main>
 </body>
