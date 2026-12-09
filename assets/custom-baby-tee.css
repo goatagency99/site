@@ -2,12 +2,14 @@
 body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .tee-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px max(16px, calc((100% - 1080px)/2)); border-bottom: 1px solid #e8e8e8; font-size: .82rem; }
 .tee-header a { display: inline-flex; gap: 8px; align-items: center; color: inherit; min-height: 44px; }
-.tee-header span { font-weight: 700; letter-spacing: .12em; }
 .tee { max-width: 1080px; margin: auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
 .tee-title h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; }
 .tee-title p, .tee-note { margin: 5px 0 0; color: #5c5c5c; font-size: .9rem; }
 .tee-preview { min-width: 0; }
 .tee-stage { position: relative; border-radius: 20px; overflow: hidden; box-shadow: inset 0 0 0 1px #e6e6e6; }
+.tee-stage { aspect-ratio: 720 / 820; background: #fff; }
+/* zoomed in on the tee: the photo is 133% of the frame and shifted so the chest/print area fills it */
+.tee-zoom { position: absolute; width: 133.333%; left: -16.667%; top: -7.317%; }
 .tee-stage img { display: block; width: 100%; height: auto; position: relative; z-index: -1; }
 .tee-stage { isolation: isolate; }
 .tee-area { position: absolute; width: 44%; left: 28%; top: 28%; aspect-ratio: 20 / 16; outline: 1px dashed #fff; box-shadow: 0 0 0 1px #3d3d3d; }
@@ -22,21 +24,19 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
 .tee-tools textarea { resize: vertical; }
 .tee-tools button:not(:disabled) { cursor: pointer; }
 .tee-tools :disabled { opacity: .58; }
-.tee-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .tee-tools fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .tee-tools .tee-buy { background: #111; color: #fff; border-color: #111; }
 @media (min-height: 700px) {
   .tee-preview { position: sticky; top: 0; z-index: 1; background: #fff; padding-bottom: 5px; }
 }
 @media (max-width: 759px) {
-  .tee-stage { width: min(100%, 39svh); margin: auto; }
+  .tee-stage { width: 100%; margin: auto; }
 }
 @media (min-width: 760px) {
   .tee { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 22px 30px; align-items: start; }
   .tee-title { grid-column: 1 / -1; }
 }
 
-#tee-clear { position: absolute; top: -19px; right: -19px; width: 38px; height: 38px; padding: 0; border: 1px solid #ccc; border-radius: 50%; background: #fff; color: #111; font: 24px/1 Arial, sans-serif; cursor: pointer; }
 #tee-measure { display: block; margin-top: 6px; font-size: 1rem; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
 #tee-status { text-align: center; }
 .tee-variants { display: grid; gap: 12px; }
@@ -51,7 +51,7 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
 .tee-sizes input:checked + span { background: #111; border-color: #111; color: #fff; }
 .tee-sizes input:focus-visible + span { outline: 2px solid #4275d4; outline-offset: 3px; }
 .tee-tray { display: grid; gap: 6px; }
-.tee-toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.tee-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .tee-tools .tee-toolbar button { display: grid; justify-items: center; line-height: 1.15; font-size: .77rem; border-color: transparent; padding: 5px 3px; }
 .tee-toolbar button span { font-size: 1.3rem; }
 .tee-tools .tee-toolbar button[aria-pressed=true] { background: #111; color: #fff; }
@@ -81,7 +81,7 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
 .tee-grip[data-corner=ne] { bottom: 100%; left: 100%; transform: translate(-50%, 28%); cursor: nesw-resize; }
 .tee-grip[data-corner=sw] { top: 100%; right: 100%; transform: translate(50%, -28%); cursor: nesw-resize; }
 .tee-grip[data-corner=se] { top: 100%; left: 100%; transform: translate(-50%, -28%); cursor: nwse-resize; }
-.tee-limit { margin: 3px 0 0; text-align: center; font-size: .82rem; color: #555; }
+.tee-limit { display: table; margin: 8px auto 0; padding: 6px 14px; border: 1.5px dashed #111; border-radius: 10px; text-align: center; font-size: .82rem; font-weight: 600; color: #111; }
 .tee-swatches, .tee-sizes { justify-content: center; }
 .tee-swatches { flex-wrap: nowrap; gap: clamp(1px, 1vw, 8px); }
 .tee-variants fieldset { text-align: center; }
@@ -95,3 +95,30 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
 .tee-buy-row strong { font-size: 1.15rem; }
 .tee-tools .tee-buy { min-height: 48px; font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
 .tee-delivery, #tee-order-note { margin: 0; text-align: center; font-size: .82rem; }
+
+/* print colours: 13 finishes on two rows */
+.tee-swatches--ink { flex-wrap: wrap; gap: 8px 6px; }
+.tee-swatches--ink .tee-swatch { flex: 0 0 38px; }
+.tee-swatches--ink .tee-swatch span { width: 26px; }
+.tee-panel__title { margin: 0 0 8px; font-size: .9rem !important; color: #111 !important; text-align: center; }
+/* font list: every font written in itself */
+.tee-fonts { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; scrollbar-width: none; }
+.tee-fonts::-webkit-scrollbar { display: none; }
+.tee-fonts.is-off { opacity: .4; pointer-events: none; }
+.tee-tools .tee-font { flex: 0 0 auto; scroll-snap-align: start; white-space: nowrap; min-height: 46px; text-align: center; font-size: 1.15rem; border: 1px solid #e2e2e2; border-radius: 12px; padding: 6px 14px; background: #fff; }
+.tee-tools .tee-font[aria-checked=true] { background: #111; color: #fff; border-color: #111; }
+#tee-status[hidden] { display: none; }
+.tee-note a { color: #111; font-weight: 600; }
+@media (max-width: 759px) {
+  /* bottom stack, like the product pages: price + ADD TO BAG stuck to the bottom, the tool bar right above it */
+  .tee { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+  .tee-buy-row { position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid #e4e4e4; }
+  .tee-tools .tee-buy { min-height: 52px; border-radius: 12px; }
+  .tee-toolbar { bottom: calc(80px + env(safe-area-inset-bottom)); transition: padding .25s, bottom .25s; }
+  .tee-tools .tee-toolbar button { transition: padding .25s, font-size .25s; }
+  .tee-panel:not(#tee-panel-text):not([hidden]) { bottom: calc(146px + env(safe-area-inset-bottom)); }
+  .tee-tools:has(.tee-panel:not(#tee-panel-text):not([hidden])) { margin-bottom: 0; }
+  body.tee-compact .tee-toolbar { padding: 2px; left: 40px; right: 40px; }
+  body.tee-compact .tee-tools .tee-toolbar button { min-height: 34px; padding: 2px; font-size: .68rem; }
+  body.tee-compact .tee-toolbar button span { font-size: .95rem; }
+}

@@ -2,22 +2,32 @@
   'use strict';
   const byId = name => document.getElementById('tee-' + name);
   const el = Object.fromEntries([
-    'image', 'art', 'status', 'measure', 'color', 'color-label', 'ink', 'text', 'font',
-    'selection', 'clear', 'save', 'png', 'upload', 'upload-status'
+    'image', 'art', 'status', 'measure', 'color', 'color-label', 'ink', 'ink-label', 'text', 'font',
+    'selection', 'buy', 'order-note', 'upload', 'upload-status'
   ].map(name => [name, byId(name)]));
   const colors = {
     white: ['White', '#fff'], black: ['Black', '#181818'], pink: ['Pink', '#efb3c9'], red: ['Red', '#cb1025'],
     'pale-yellow': ['Pale Yellow', '#f3e7b5'], burgundy: ['Burgundy', '#65243a'],
     blue: ['Blue', '#3a8bef'], grey: ['Grey', '#909090']
   };
-  const inks = { black: ['Black', '#111111'], white: ['White', '#ffffff'], red: ['Red', '#d21f35'], pink: ['Pink', '#ee98ba'], silver: ['Silver', '#b7b7bf'] };
+  // print colours: [label, base colour, swatch css, effect]
+  const sparkle = (dot, base) => `radial-gradient(circle at 28% 30%, ${dot} 0 9%, transparent 10%), radial-gradient(circle at 68% 26%, ${dot} 0 7%, transparent 8%), radial-gradient(circle at 46% 64%, ${dot} 0 8%, transparent 9%), radial-gradient(circle at 76% 72%, ${dot} 0 6%, transparent 7%), ${base}`;
+  const inks = {
+    'white-glitter': ['White Glitter', '#eeeeee', sparkle('#fff', 'linear-gradient(135deg,#e9e9e9,#cfcfcf)'), 'glitter'],
+    'grey-glitter': ['Grey Glitter', '#9b9ba0', sparkle('#f2f2f2', 'linear-gradient(135deg,#a9a9ae,#77777c)'), 'glitter'],
+    'black-glitter': ['Black Glitter', '#1c1c1e', sparkle('#bdbdbd', 'linear-gradient(135deg,#2a2a2c,#0c0c0d)'), 'glitter'],
+    holographic: ['Holographic', '#d9c8ff', 'linear-gradient(135deg,#ff9ad5,#9ee8ff 35%,#fff3a1 60%,#c6a3ff)', 'holo'],
+    iridescent: ['Iridescent', '#efe6ff', 'linear-gradient(135deg,#f9e1ff,#d3f6ff 40%,#fffbe0 70%,#ffd9ec)', 'iri'],
+    white: ['White', '#ffffff'], black: ['Black', '#111111'], pink: ['Pink', '#ee98ba'], purple: ['Purple', '#7a3fc4'],
+    blue: ['Blue', '#2f6fe0'], red: ['Red', '#d21f35'], yellow: ['Yellow', '#f5cf1d'], green: ['Green', '#2e9d4f']
+  };
   const darkTees = new Set(['black', 'burgundy', 'red', 'blue', 'grey']);
   const fonts = ['Arial', 'Georgia', 'Courier New', 'Poppins', 'Anton', 'Bold Pixels', 'Libre Baskerville', 'Nunito'];
   const area = { width: 20, height: 16, unit: 'cm' };
   const resolution = el.art.width / area.width;
   const fontBase = 100;
   const context = el.art.getContext('2d');
-  const state = { color: 'white', ink: 'black', font: 'Arial', width: 12, x: null, y: null, imported: null };
+  const state = { color: 'white', ink: 'black', font: 'Arial', width: 8, x: null, y: null, imported: null };
   const stage = el.art.parentElement;
   const guide = stage.querySelector('.tee-center');
   const pointers = new Map();
@@ -25,10 +35,26 @@
 
   const clamp = (n, min, max) => Math.min(Math.max(n, min), Math.max(min, max));
   const cm = n => Number(n.toFixed(2)).toString();
-  for (const font of fonts) el.font.add(new Option(font, font));
+  // font list: every name written in its own font; a tap switches the print font straight away
+  for (const font of fonts) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tee-font'; b.dataset.value = font; b.setAttribute('role', 'radio');
+    b.textContent = font; b.style.fontFamily = `"${font}"`;
+    b.addEventListener('click', () => selectFont(font));
+    el.font.append(b);
+    document.fonts && document.fonts.load(`24px "${font}"`).catch(() => {});
+  }
+  function selectFont(font) {
+    if (state.imported) return;
+    state.font = font;
+    render();
+    // web fonts: draw again once the font file is in, so the canvas never keeps the fallback
+    if (document.fonts) document.fonts.load(`${fontBase}px "${font}"`, (el.text.value || '') + ' Aa ĂȘ').then(render, render);
+  }
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => render());
 
   function swatches(group, options, onSelect) {
-    for (const [id, [label, hex]] of Object.entries(options)) {
+    for (const [id, [label, hex, look]] of Object.entries(options)) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'tee-swatch';
@@ -36,7 +62,7 @@
       button.title = label;
       button.setAttribute('aria-label', label);
       const circle = document.createElement('span');
-      circle.style.setProperty('--swatch', hex);
+      circle.style.setProperty('--swatch', look || hex);
       button.append(circle);
       button.addEventListener('click', () => onSelect(id));
       group.append(button);
@@ -55,6 +81,43 @@
 
   swatches(el.color, colors, selectColor);
   swatches(el.ink, inks, ink => { state.ink = ink; state.customInk = true; render(); });
+
+  // glitter / holographic / iridescent: a finish painted over the letters only (source-atop), in canvas pixels
+  const finishes = {};
+  function finish(kind) {
+    const key = kind + ':' + state.ink;
+    if (finishes[key]) return finishes[key];
+    const t = document.createElement('canvas'); t.width = t.height = 160;
+    const c = t.getContext('2d');
+    if (kind === 'glitter') {
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const dark = state.ink === 'black-glitter';
+      for (let i = 0; i < 900; i++) {
+        const v = dark ? 40 + rnd() * 170 : 120 + rnd() * 135, a = .25 + rnd() * .75;
+        c.fillStyle = `rgba(${v},${v},${v + (rnd() * 12 | 0)},${a})`;
+        const r = .6 + rnd() * 1.8; c.beginPath(); c.arc(rnd() * 160, rnd() * 160, r, 0, 7); c.fill();
+      }
+      return (finishes[key] = context.createPattern(t, 'repeat'));
+    }
+    return null;
+  }
+  function overlay(target) {
+    const kind = inks[state.ink][3];
+    if (!kind || !layout) return;
+    target.save();
+    target.setTransform(1, 0, 0, 1, 0, 0);
+    target.globalCompositeOperation = 'source-atop';
+    if (kind === 'glitter') { target.fillStyle = finish('glitter'); target.fillRect(0, 0, el.art.width, el.art.height); }
+    else {
+      const x0 = state.x * resolution, x1 = (state.x + layout.width) * resolution, y0 = state.y * resolution, y1 = (state.y + layout.height) * resolution;
+      const g = target.createLinearGradient(x0, y0, x1, y1);
+      const stops = kind === 'holo' ? ['#ff8fd0', '#8fe6ff', '#fff38f', '#b98cff', '#8fffd0', '#ff9ad5'] : ['#f7dcff', '#cdf4ff', '#fffbe0', '#ffd6ea', '#e3e0ff'];
+      stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+      target.fillStyle = g; target.fillRect(0, 0, el.art.width, el.art.height);
+      target.globalAlpha = .35; target.fillStyle = finish('glitter') || g; target.fillRect(0, 0, el.art.width, el.art.height);
+    }
+    target.restore();
+  }
 
   function measure() {
     if (state.imported) return { width: state.imported.canvas.width, height: state.imported.canvas.height };
@@ -97,6 +160,7 @@
       }
     }
     target.restore();
+    overlay(target);
   }
 
   function maximumWidth(shape) {
@@ -128,12 +192,16 @@
       });
     }
     el.measure.value = shape ? cm(width) + ' × ' + cm(height) + ' cm' : '0 × 0 cm';
-    el.status.textContent = tooTall ? 'Use fewer lines to fit within the print area.'
-      : shape ? 'Drag to move. Pinch or drag a corner to resize.' : 'Type your text to start.';
-    el.clear.hidden = el.selection.hidden = el.png.disabled = el.save.disabled = !shape;
+    el.status.textContent = tooTall ? 'Use fewer lines to fit within the print area.' : shape ? '' : 'Type your text to start.';
+    el.status.hidden = !el.status.textContent;
+    el.selection.hidden = !shape;
+    el.buy.disabled = !shape;
+    el['order-note'].textContent = shape ? 'Order is available.' : 'Order is available. Type your text to add it to your bag.';
+    el['ink-label'].textContent = inks[state.ink][0];
+    for (const b of el.font.children) b.setAttribute('aria-checked', String(b.dataset.value === state.font));
     guide.hidden = !layout || gesture?.mode !== 'move' ||
       Math.abs(state.x + width / 2 - area.width / 2) > .001;
-    el.font.disabled = Boolean(state.imported);
+    el.font.classList.toggle("is-off", Boolean(state.imported));
     for (const [group, selected] of [[el.color, state.color], [el.ink, state.ink]]) {
       for (const button of group.children) button.setAttribute('aria-pressed', String(button.dataset.value === selected));
     }
@@ -147,7 +215,7 @@
         document.getElementById(item.getAttribute('aria-controls')).hidden = item !== button;
       }
       if (button.dataset.tool === 'text') el.text.focus();
-      else if (matchMedia('(max-width: 759px)').matches) document.querySelector('.tee-preview').scrollIntoView({ block: 'center' });
+      else if (matchMedia('(max-width: 759px)').matches) document.querySelector('.tee-stage').scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   }
 
@@ -156,26 +224,6 @@
     state.imported = null;
     el['upload-status'].textContent = '';
     render();
-  });
-  el.font.addEventListener('change', async () => {
-    const font = el.font.value;
-    try {
-      await document.fonts.load(`${fontBase}px "${font}"`, el.text.value + ' Aa ĂȘ');
-      if (el.font.value !== font) return;
-      state.font = font;
-      render();
-    } catch {
-      if (el.font.value === font) el.font.value = state.font;
-    }
-  });
-  el.clear.addEventListener('click', () => {
-    pendingImport++;
-    state.imported = null;
-    state.x = state.y = null;
-    state.width = 12;
-    el.text.value = el['upload-status'].textContent = '';
-    render();
-    document.querySelector('[data-tool=text]').click();
   });
 
   function point(event) {
@@ -203,7 +251,7 @@
   }
 
   stage.addEventListener('pointerdown', event => {
-    if (!layout || event.button !== 0 || event.target === el.clear || pointers.size >= 2) return;
+    if (!layout || event.button !== 0 || pointers.size >= 2) return;
     if (pointers.size && event.pointerType !== 'touch') return;
     const p = point(event);
     const corner = event.target.closest('.tee-grip')?.dataset.corner;
@@ -326,7 +374,7 @@
       el.text.value = '';
       state.imported = { canvas };
       state.x = state.y = null;
-      state.width = 12;
+      state.width = 8;
       status.textContent = 'Lettering imported. Typing new text replaces it.';
       render();
     } catch (error) {
@@ -334,27 +382,34 @@
     }
   });
 
-  function download(blob, extension) {
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'custom-baby-tee.' + extension;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-  }
-
-  el.save.addEventListener('click', () => {
+  /* ADD TO BAG: the same bag the whole site uses (sessionStorage 'bym.bag'); only once there is text on the tee */
+  el.buy.addEventListener('click', () => {
     if (!layout) return;
-    const draft = {
-      version: 2, product: 'custom-baby-tee', side: 'front', area, teeColor: state.color,
-      garmentSize: document.querySelector('input[name=tee-size]:checked').value,
-      previewInk: inks[state.ink][1], x: state.x, y: state.y, width: layout.width, height: layout.height,
-      design: state.imported ? { type: 'lettering', image: state.imported.canvas.toDataURL('image/png') }
-        : { type: 'text', text: el.text.value, font: state.font }
+    const size = document.querySelector('input[name=tee-size]:checked').value;
+    const text = state.imported ? 'Lettering from photo' : el.text.value.trim();
+    const w = cm(layout.width), h = cm(layout.height), ink = inks[state.ink][0], tee = colors[state.color][0];
+    const sig = [state.color, size, text, state.imported ? 'photo' : state.font, state.ink, w, h, cm(state.x), cm(state.y)].join('|');
+    let hash = 0; for (const ch of sig) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
+    const line = {
+      id: 'bymarccc:custom-baby-tee:' + state.color + ':' + size + ':' + (hash >>> 0).toString(36),
+      name: 'CUSTOM BABY TEE',
+      variant: [tee, size, '“' + text.replace(/\s*\n\s*/g, ' / ') + '”', state.imported ? '' : state.font, ink + ' print', w + ' × ' + h + ' cm'].filter(Boolean).join(' · '),
+      image: '/assets/img/custom-baby-tee/' + state.color + '.webp',
+      price: 250, currency: 'RON', quantity: 1, addedAt: Date.now(),
+      attributes: { 'Tee colour': tee, Size: size, Text: text, Font: state.imported ? 'Photo lettering' : state.font, 'Print colour': ink, 'Print size (cm)': w + ' × ' + h, 'Position (cm from top-left of print area)': cm(state.x) + ', ' + cm(state.y) }
     };
-    download(new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' }), 'json');
+    let bag = [];
+    try { bag = JSON.parse(sessionStorage.getItem('bym.bag') || '[]'); if (!Array.isArray(bag)) bag = []; } catch { bag = []; }
+    const same = bag.find(i => i.id === line.id);
+    if (same) same.quantity = (same.quantity || 1) + 1; else bag.push(line);
+    try { sessionStorage.setItem('bym.bag', JSON.stringify(bag)); } catch {}
+    el.buy.textContent = 'Added ✓';
+    el['order-note'].innerHTML = 'Added to your bag. <a href="/checkout.html">View bag &amp; checkout →</a>';
+    setTimeout(() => { el.buy.textContent = 'Add to Bag'; }, 1800);
   });
-  el.png.addEventListener('click', () => {
-    if (layout) el.art.toBlob(blob => { if (blob) download(blob, 'png'); });
-  });
+
+  // the tool bar gets a little smaller while scrolling down, back to full size when scrolling up
+  let lastY = scrollY;
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > 6) { document.body.classList.toggle('tee-compact', y > lastY && y > 40); lastY = y; } }, { passive: true });
   render();
 })();
