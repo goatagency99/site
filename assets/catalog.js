@@ -1846,14 +1846,14 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "currency": "RON",
       "cut": "Womenswear",
       "collections": ["tops"],
-      "designs": ["Happy Hoes", "Delulu", "Delulu Girl", "Hot Girls", "Art", "Muse", "Logo", "PARIS", "Red Flag"],
-      "designImages": {"muse": 0, "happy-hoes": 1, "delulu": 2, "hot-girls": 3, "art": 4, "logo": 5, "paris": 6, "delulu-girl": 7},
+      "designs": ["Happy Hoes", "Boys Lie", "Delulu", "Delulu Girl", "Hot Girls", "Yacht", "Art", "Muse", "Logo", "PARIS", "Mommy", "Red Flag"],
+      "designImages": {"muse": 0, "happy-hoes": 1, "delulu": 2, "hot-girls": 3, "art": 4, "logo": 5, "paris": 6, "delulu-girl": 7, "yacht": 8, "boys-lie": 9, "mommy": 10},
       "details": ["Several embroidery/printed designs available (Muse, NOT FROM PARIS, Happy Hoes, Delulu, Logo, Hot Girls, Art, Delulu Girl)","All clothing is custom made.","100% Organic Cotton"],
       "description": "Pink Baby Top from the bymarccc womenswear collection, available in several embroidery/printed designs.",
       "unavailable": [],
       "colours": [{"id":"pink","name":"Pink","hex":"#e8a3c3"}],
       "chart": ["XS-S","M-L"],
-      "gallery": [{"src":"assets/img/gallery/w-pink-baby-top-muse-1faf2785.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-happy-hoes-7acfec61.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-delulu-d26103cc.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-hot-girls-841e873d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-art-00ad15bc.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-logo-d1b68eb3.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-paris-3668486d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-delulu-girl-9986bb81.webp","w":900,"h":1349}]
+      "gallery": [{"src":"assets/img/gallery/w-pink-baby-top-muse-1faf2785.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-happy-hoes-7acfec61.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-delulu-d26103cc.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-hot-girls-841e873d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-art-00ad15bc.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-logo-d1b68eb3.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-paris-3668486d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-pink-baby-top-delulu-girl-9986bb81.webp","w":900,"h":1349},{"src": "assets/img/gallery/w-pink-baby-top-yacht-ec4830fb.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-pink-baby-top-boys-lie-a1b12234.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-pink-baby-top-mommy-d06add8f.webp","w": 900,"h": 1349}]
     },
     "w-grey-baby-top": {
       "gender": "women",
@@ -1893,8 +1893,8 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "gallery": [{"src": "assets/img/gallery/w-white-baby-top-paris-d37d8d79.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-happy-hoes-588936a8.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-muse-3f9e26b0.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-hot-girls-e11548ef.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-delulu-61fa4749.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-boys-lie-c19a4251.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-art-9559e6db.webp","w": 900,"h": 1349},{"src":"assets/img/gallery/w-white-baby-top-logo-97fd5b6c.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-yacht-520323c7.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-delulu-girl-66182224.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-mommy-708eaabb.webp","w":900,"h":1349}]
     },
     "w-white-baby-top-1": {
-      "designs": ["Happy Hoes", "Boys Lie", "Delulu", "Delulu Girl", "Hot Girls", "Yacht", "Art", "Muse", "Logo", "Mommy", "Red Flag"],
-      "designImages": {"hot-girls": 0, "muse": 1, "delulu": 2, "boys-lie": 3, "happy-hoes": 4, "art": 5, "logo": 6, "yacht": 7, "delulu-girl": 8, "mommy": 9},
+      "designs": ["Happy Hoes", "Boys Lie", "Delulu", "Delulu Girl", "Hot Girls", "Yacht", "Art", "Muse", "Logo", "PARIS", "Mommy", "Red Flag"],
+      "designImages": {"hot-girls": 0, "muse": 1, "delulu": 2, "boys-lie": 3, "happy-hoes": 4, "art": 5, "logo": 6, "yacht": 7, "delulu-girl": 8, "mommy": 9, "paris": 11},
       "gender": "women",
       "model": {"height":177,"weight":53,"size":"XS-S","modelMedia":[0],"text":"Model is 177 cm and 53 kg and wears size XS-S"},
       "id": "shopify:white-baby-top-1",
@@ -1908,7 +1908,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "unavailable": [],
       "colours": [{"id":"white","name":"White","hex":"#f2f2f2"}],
       "chart": ["XS-S","M-L"],
-      "gallery": [{"src":"assets/img/gallery/w-white-baby-top-1-1-39987655.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-white-baby-top-1-3-e0e03044.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-white-baby-top-1-4-888d7589.webp","w":900,"h":1303},{"src": "assets/img/gallery/w-white-baby-top-1-boys-lie-14e0b9c5.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-1-happy-hoes-d03b4b4a.webp","w": 900,"h": 1349},{"src":"assets/img/gallery/w-white-baby-top-1-7-1316c0e3.webp","w":900,"h":1353},{"src":"assets/img/gallery/w-white-baby-top-1-logo-f21ac717.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-yacht-9a2c3d8c.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-delulu-girl-5f909a2d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-mommy-c6430e4d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-mommy-green-fd9c9f41.webp","w":900,"h":1349}]
+      "gallery": [{"src":"assets/img/gallery/w-white-baby-top-1-1-39987655.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-white-baby-top-1-3-e0e03044.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-white-baby-top-1-4-888d7589.webp","w":900,"h":1303},{"src": "assets/img/gallery/w-white-baby-top-1-boys-lie-14e0b9c5.webp","w": 900,"h": 1349},{"src": "assets/img/gallery/w-white-baby-top-1-happy-hoes-d03b4b4a.webp","w": 900,"h": 1349},{"src":"assets/img/gallery/w-white-baby-top-1-7-1316c0e3.webp","w":900,"h":1353},{"src":"assets/img/gallery/w-white-baby-top-1-logo-f21ac717.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-yacht-9a2c3d8c.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-delulu-girl-5f909a2d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-mommy-c6430e4d.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-white-baby-top-1-mommy-green-fd9c9f41.webp","w":900,"h":1349},{"src": "assets/img/gallery/w-white-baby-top-paris-1984471e.webp","w": 900,"h": 1349}]
     },
     "w-white-hoodie": {
       "designs": ["Muse","PARIS","Happy Hoes","Boys Lie","Delulu","Logo","Hot Girls","Yacht","Art","Tiramisu"],
