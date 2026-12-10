@@ -1728,7 +1728,7 @@
       show.forEach(([k, p]) => grid.appendChild(card(k, p, active)));
       if (section.id === 'shopCustomize') {
         const tee = card('custom-baby-tee', {
-          title: 'Custom Baby Tee',
+          title: 'Custom Printed Baby Tee',
           gallery: [{ src: 'assets/img/custom-baby-tee/homepage-tile.webp', w: 640, h: 960 }]
         }, active);
         tee.href = '/custom-baby-tee.html';
@@ -1741,6 +1741,7 @@
           const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
           if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? go() : v.pause()), { threshold: 0.2 }).observe(v); else go(); };
         tileVideo(tee, 'assets/media/custom-baby-tee-hd.mp4');
+        const bagCard = grid.querySelector('a.shop__card[href*="custom-painted-bag"]'); if (bagCard) tileVideo(bagCard, 'assets/media/custom-bag.mp4');   // Custom bag tile = the same kind of looping video
       }
       const pruneScan = () => { if (gender === 'women' && active in SCAN_START) [...grid.querySelectorAll(':scope > .shop__card')].forEach((c, i) => { const pat = (Math.floor(i / 6) + SCAN_START[active]) % 2 ? SCAN_B : SCAN_A; if (!pat.includes(i % 6)) c.querySelectorAll('.scanfx').forEach(x => x.remove()); }); };
       pruneScan();

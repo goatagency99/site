@@ -2685,7 +2685,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "gender": "men",
       "id": "bymarccc:custom-painted-bag",
       "title": "Custom Hand-Painted Bag",
-      "price": 1050,
+      "price": 1200,
       "currency": "RON",
       "cut": "Duffle",
       "collections": ["bags"],

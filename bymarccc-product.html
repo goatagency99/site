@@ -804,6 +804,11 @@ html.is-safari .pdp-bar__back { display: none; }   /* Safari already has its own
   .cl__pieces img{width:34px;height:46px;object-fit:cover;object-position:top;border-radius:4px;flex:none}
   .pdp-eta{margin:8px 0 0;text-align:center;font-size:13px;color:#555;letter-spacing:.01em}
   .pdp-eta b{color:#111;font-weight:700}
+  /* compact purchase bar: price + ADD TO BAG, ARRIVES BY right under the button, almost no empty space below */
+  .pdp-bar{gap:2px;padding-top:6px;padding-bottom:calc(0px + max(0px, env(safe-area-inset-bottom, 0px) - 24px))}
+  .pdp-bar__row .pdp-btn{height:54px}
+  .pdp-bar .pdp-eta{margin:0;font-size:12.5px;line-height:1.25}
+  .pdp-bar__msg:empty{display:none}
 </style>
 <style>html,body{margin:0;padding:0;background:#fff}</style>
 <!-- Quick-view mode (?qv=1 inside the homepage long-press sheet): no music / AI widgets, links leave the sheet, bag syncs back -->
@@ -2347,12 +2352,13 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
     const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     function render() {
       let cc = 'RO'; try { cc = String((window.BYM_GEO && window.BYM_GEO.cc) || 'RO').toUpperCase(); } catch (e) {}
-      const lo = cc === 'RO' ? 4 : 6, hi = cc === 'RO' ? 5 : 8;
+      const bag = document.body.classList.contains('is-custom-bag-page') || !!PRODUCT.customBag;   // custom bag: made to order, 7–9 working days (elsewhere 9–11)
+      const lo = bag ? (cc === 'RO' ? 7 : 9) : (cc === 'RO' ? 4 : 6), hi = bag ? (cc === 'RO' ? 9 : 11) : (cc === 'RO' ? 5 : 8);
       let y, m, d; try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-'); y = +p[0]; m = +p[1] - 1; d = +p[2]; } catch (e) { const n = new Date(); y = n.getFullYear(); m = n.getMonth(); d = n.getDate(); }
       const dt = new Date(Date.UTC(y, m, d)); let n = 0; const out = {};
       while (n < hi) { dt.setUTCDate(dt.getUTCDate() + 1); const wd = dt.getUTCDay(), k = String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0'); if (wd === 0 || wd === 6 || HOL.includes(k)) continue; n++; if (n === lo || n === hi) out[n] = new Date(dt); }
       const a = out[lo], b = out[hi];
-      el.innerHTML = 'Arrives <b>' + (a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + '–' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()] : a.getUTCDate() + ' ' + MON[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()]) + '</b>';
+      el.innerHTML = 'Arrives by <b>' + (a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + '–' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()] : a.getUTCDate() + ' ' + MON[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()]) + '</b>';
     }
     render(); setTimeout(render, 1500);
   })();

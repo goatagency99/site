@@ -163,3 +163,10 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
 .tee-area { outline: 1px dashed rgba(255, 255, 255, .4); box-shadow: 0 0 0 1px rgba(61, 61, 61, .22); }   /* frame much lighter, so nobody picks a print bigger than needed */
 #tee-panel-text { padding: 2px 0 6px; }
 .tee-stage { aspect-ratio: 720 / 735; }   /* no empty strip under the hem, so the print note and the text box come up into view */
+/* v8 — compact buy bar: ARRIVES BY right under ADD TO BAG, little empty space below */
+@media (max-width: 759px) {
+  .tee-buy-row { row-gap: 2px; padding-top: 6px; padding-bottom: calc(2px + max(0px, env(safe-area-inset-bottom) - 24px)); }
+  .tee-tools .tee-buy { min-height: 48px; }
+  .tee-buy-row .tee-delivery { order: 3; font-size: .78rem; }
+}
+.tee-buy-row .tee-delivery { order: 3; }

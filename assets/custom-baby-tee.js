@@ -406,7 +406,7 @@
     let hash = 0; for (const ch of sig) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
     const line = {
       id: 'bymarccc:custom-baby-tee:' + state.color + ':' + size + ':' + (hash >>> 0).toString(36),
-      name: 'CUSTOM BABY TEE',
+      name: 'CUSTOM PRINTED BABY TEE',
       variant: [tee, size, '“' + text.replace(/\s*\n\s*/g, ' / ') + '”', state.imported ? '' : state.font, ink + ' print', w + ' × ' + h + ' cm'].filter(Boolean).join(' · '),
       image: '/assets/img/custom-baby-tee/' + state.color + '.webp',
       price: 250, currency: 'RON', quantity: 1, addedAt: Date.now(),
@@ -425,4 +425,15 @@
   let lastY = scrollY;
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > 6) { document.body.classList.toggle('tee-compact', y > lastY && y > 40); lastY = y; } }, { passive: true });
   render();
+  // "Arrives by": 4–5 working days counted from today (Bucharest), skipping weekends and Romanian holidays
+  (function eta() {
+    const out = document.querySelector('#tee-eta strong'); if (!out) return;
+    const HOL = ['01-01','01-02','01-06','01-07','01-24','05-01','06-01','08-15','11-30','12-01','12-25','12-26'];
+    const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    let y, m, d; try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).split('-'); y = +p[0]; m = +p[1] - 1; d = +p[2]; } catch (e) { const n = new Date(); y = n.getFullYear(); m = n.getMonth(); d = n.getDate(); }
+    const dt = new Date(Date.UTC(y, m, d)), lo = 4, hi = 5, at = {}; let n = 0;
+    while (n < hi) { dt.setUTCDate(dt.getUTCDate() + 1); const wd = dt.getUTCDay(), k = String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0'); if (wd === 0 || wd === 6 || HOL.includes(k)) continue; n++; if (n === lo || n === hi) at[n] = new Date(dt); }
+    const a = at[lo], b = at[hi];
+    out.textContent = a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + '–' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()] : a.getUTCDate() + ' ' + MON[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MON[b.getUTCMonth()];
+  })();
 })();

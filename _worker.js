@@ -2906,7 +2906,7 @@ async function removeBgOpenAI(buf, type, letteringPrompt) {
   const prompt = letteringPrompt || "Remove the background completely and return only the main subject on a fully transparent background. Keep the whole subject: the entire head and hair, the whole body and every garment and accessory, completely uncropped. The subject must stay at exactly the same position, size and proportions as in the input. Do not redraw, restyle, recolour or change anything about the subject.";
   const info = readImageInfo(new Uint8Array(buf));
   const size = tryOnSize(info);
-  const plan = [[env("OPENAI_BG_MODEL", "gpt-image-1-mini"), "medium"], ["gpt-image-1.5", "low"]];
+  const plan = [[env("OPENAI_BG_MODEL", "gpt-image-1-mini"), "low"], ["gpt-image-1.5", "low"]];   // cheapest tier: only the cut-out shape is used
   const buildForm = (model) => {
     const q = (plan.find((x) => x[0] === model) || plan[0])[1];
     const fd = new FormData();
