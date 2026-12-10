@@ -36,7 +36,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
   "collections": [{"key":"denim","label":"DENIM"},{"key":"tops","label":"TOPS"},{"key":"bottoms","label":"BOTTOMS"},{"key":"sales","label":"SALES"},{"key":"accessories","label":"ACCESSORIES"},{"key":"looks","label":"LOOKBOOK"}],
   "womenCollections": [{"key":"tops","label":"TOPS"},{"key":"bottoms","label":"BOTTOMS"},{"key":"accessories","label":"ACCESSORIES"},{"key":"sales","label":"SALES"},{"key":"looks","label":"LOOKBOOK"}],
   "customizeCollections": [{"key":"bags","label":"BAGS"}],
-  "womenFeatured": {"tops":["w-love-authenticity-tee","w-burgundy-baby-top","w-delulu-blazer-2","w-satin-shirt","w-sporty-top-ivory","w-black-windbreaker","w-burgundy-burberry-windbreaker","w-tiramisu-hoodie-black","w-tiramisu-hoodie-burgundy","w-black-logo-windbreaker","w-white-logo-windbreaker","w-burgundy-long-sleeve","w-logo-vest","w-tiramisu-hoodie-white","w-tiramisu-hoodie-grey","w-skyblue-hoodie","w-burgundy-zip-hoodie","w-tiramisu-hoodie-pink","w-sporty-top","w-white-baby-top","w-blue-zip-hoodie","w-hot-pink-zip-hoodie","w-red-zip-hoodie","w-pink-zip-hoodie","w-muse-blazer","w-hg-delulu-blazer","w-fuchsia-baby-top","w-blue-baby-top","w-white-baby-top-1","w-pink-baby-top","w-grey-baby-top","w-no-bra-tank-top"],"bottoms":["w-sequin-lace-short","w-logo-leggings","w-mini-bag-jeans-blackwash-black","w-mini-bag-jeans-burgundy","w-lace-jean","w-transparent-jean","w-black-wind-pants","w-burgundy-wind-pants","w-grey-pants","w-pink-pants","w-logo-flare-jeans","w-logo-flare-leggings","w-walking-art-black-jeans","w-mini-bag-jeans-blackwash-burgundy","w-mini-bag-jeans-black","w-red-pants","w-black-pants"],"jackets":["w-white-logo-windbreaker","w-black-logo-windbreaker"],"accessories":["w-white-shoulder-bag","w-burgundy-shoulder-bag"]},
+  "womenFeatured": {"tops":["w-love-authenticity-tee","w-burgundy-baby-top","w-delulu-blazer-2","w-satin-shirt","w-sporty-top-ivory","w-black-windbreaker","w-burgundy-burberry-windbreaker","w-tiramisu-hoodie-black","w-tiramisu-hoodie-burgundy","w-black-logo-windbreaker","w-white-logo-windbreaker","w-burgundy-long-sleeve","w-logo-vest","w-tiramisu-hoodie-white","w-tiramisu-hoodie-grey","w-skyblue-hoodie","w-burgundy-zip-hoodie","w-tiramisu-hoodie-pink","w-sporty-top","w-white-baby-top","w-blue-zip-hoodie","w-hot-pink-zip-hoodie","w-red-zip-hoodie","w-pink-zip-hoodie","w-muse-blazer","w-hg-delulu-blazer","w-fuchsia-baby-top","w-blue-baby-top","w-white-baby-top-1","w-pink-baby-top","w-grey-baby-top","w-yellow-baby-top","w-no-bra-tank-top"],"bottoms":["w-sequin-lace-short","w-logo-leggings","w-mini-bag-jeans-blackwash-black","w-mini-bag-jeans-burgundy","w-lace-jean","w-transparent-jean","w-black-wind-pants","w-burgundy-wind-pants","w-grey-pants","w-pink-pants","w-logo-flare-jeans","w-logo-flare-leggings","w-walking-art-black-jeans","w-mini-bag-jeans-blackwash-burgundy","w-mini-bag-jeans-black","w-red-pants","w-black-pants"],"jackets":["w-white-logo-windbreaker","w-black-logo-windbreaker"],"accessories":["w-white-shoulder-bag","w-burgundy-shoulder-bag"]},
   "tryOnGarments": {"black-baby-top":{"type":"womens_baby_top","label":"women's black baby top: short, fitted, short-sleeve black cotton top with a fine rib, round neck; the hem sits slightly above the belly button","category":"tops","colour":"black","views":{"front":"assets/try-on/black-baby-top/garment.png"},"fitReference":"assets/try-on/black-baby-top/fit-reference.jpg","print":{"placement":"centred on the chest, a little below the neckline","width":0.3}}},
   "products": {
 
@@ -1775,14 +1775,32 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "currency": "RON",
       "cut": "Womenswear",
       "collections": ["tops"],
-      "designs": ["Muse","PARIS","Happy Hoes","Boys Lie","Delulu","Logo","Hot Girls","Yacht","Art"],
-      "designImages": {"happy-hoes":0,"muse":1,"delulu":2,"hot-girls":3,"boys-lie":4,"logo":5,"yacht":6,"paris":7,"art":8},
-      "details": ["Several embroidery/printed designs available (Muse, NOT FROM PARIS, Happy Hoes, Boys Lie, Delulu, Logo, Hot Girls, Yacht, Art)","All clothing is custom made.","100% Organic Cotton"],
+      "designs": ["Muse", "PARIS", "Happy Hoes", "Boys Lie", "Delulu", "Logo", "Hot Girls", "Yacht", "Art", "Delulu Girl", "Mommy"],
+      "designImages": {"muse": 0, "happy-hoes": 1, "boys-lie": 2, "delulu": 3, "hot-girls": 4, "art": 5, "logo": 6, "paris": 7, "yacht": 8, "delulu-girl": 9, "mommy": 10},
+      "details": ["Several embroidery/printed designs available (Muse, NOT FROM PARIS, Happy Hoes, Boys Lie, Delulu, Logo, Hot Girls, Yacht, Art, Delulu Girl, Mommy)","All clothing is custom made.","100% Organic Cotton"],
       "description": "Blue Baby Top from the bymarccc womenswear collection, available in several embroidery/printed designs.",
       "unavailable": [],
-      "colours": [{"id":"blue","name":"Blue","hex":"#3b6fb6"}],
+      "colours": [{"id":"blue","name":"Blue","hex":"#3b8fe0"}],
       "chart": ["XS-S","M-L"],
-      "gallery": [{"src":"assets/img/gallery/w-blue-baby-top-1-6f3b5e3f.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-blue-baby-top-2-4f57a78c.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-blue-baby-top-3-6690609d.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-blue-baby-top-4-343ece7c.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-blue-baby-top-5-41b17650.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-blue-baby-top-7-74897df6.webp","w":900,"h":1353},{"src":"assets/img/gallery/w-blue-baby-top-8-9077d5a7.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-9-020168ff.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-10-6ba17ff7.webp","w":900,"h":1349}]
+      "gallery": [{"src":"assets/img/gallery/w-blue-baby-top-muse-fbccfd98.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-happy-hoes-6765b6c4.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-boys-lie-258b89e1.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-delulu-8d9900bd.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-hot-girls-739f3c4c.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-art-016db102.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-logo-edbde956.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-paris-fe5ed7cf.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-yacht-c7db3174.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-delulu-girl-efb7619c.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-blue-baby-top-mommy-5e3698af.webp","w":900,"h":1349}]
+    },
+    "w-yellow-baby-top": {
+      "gender": "women",
+      "model": {"height":177,"weight":53,"size":"XS-S","modelMedia":[0],"text":"Model is 177 cm and 53 kg and wears size XS-S"},
+      "id": "shopify:yellow-baby-top",
+      "title": "Yellow Baby Top",
+      "price": 300,
+      "currency": "RON",
+      "cut": "Womenswear",
+      "collections": ["tops"],
+      "designs": ["Happy Hoes", "Logo", "Yacht", "Delulu Girl", "Mommy"],
+      "designImages": {"happy-hoes": 0, "logo": 1, "yacht": 2, "delulu-girl": 3, "mommy": 4},
+      "details": ["Several embroidery/printed designs available (Happy Hoes, Logo, Yacht, Delulu Girl, Mommy)","All clothing is custom made.","100% Organic Cotton"],
+      "description": "Yellow Baby Top from the bymarccc womenswear collection, available in several embroidery/printed designs.",
+      "unavailable": [],
+      "colours": [{"id":"yellow","name":"Yellow","hex":"#f3e9a0"}],
+      "chart": ["XS-S","M-L"],
+      "gallery": [{"src":"assets/img/gallery/w-yellow-baby-top-happy-hoes-9f446bcd.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-logo-57adf75b.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-yacht-4d830acb.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-delulu-girl-7b3364e7.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-mommy-cb7cd042.webp","w":900,"h":1349}]
     },
     "w-fuchsia-baby-top": {
       "gender": "women",

@@ -1125,7 +1125,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
   const PRODUCT = Object.assign({ model: MODEL, reviews: REVIEWS, unavailable: [], details: [], collections: [], description: '' }, CATALOG[KEY] || CATALOG.skinny);
   document.documentElement.classList.remove('bym-memlock'); document.querySelector('main.pdp-page')?.classList.toggle('bym-memlock', !!PRODUCT.membersOnly && !window.__bymMeOK);   // on this page's <main> (the router keeps each page): a members-only look must not hide the price of the next page
   // BABY TOP family (one product per colour): SSENSE-style page — photos swipe up/down, colours in a strip under the photo
-  const BABY_FAMILY = [['w-white-baby-top-1', 'White'], ['w-pink-baby-top', 'Pink'], ['w-fuchsia-baby-top', 'Fuchsia'], ['w-blue-baby-top', 'Blue'], ['w-grey-baby-top', 'Grey'], ['w-white-baby-top', 'Black'], ['w-burgundy-baby-top', 'Burgundy']];
+  const BABY_FAMILY = [['w-white-baby-top-1', 'White'], ['w-pink-baby-top', 'Pink'], ['w-fuchsia-baby-top', 'Fuchsia'], ['w-blue-baby-top', 'Blue'], ['w-grey-baby-top', 'Grey'], ['w-yellow-baby-top', 'Yellow'], ['w-white-baby-top', 'Black'], ['w-burgundy-baby-top', 'Burgundy']];
   // ZIP SETS: the same SSENSE-style colour strip (Pink · Black · Grey) on the zip hoodies and pants
   const FAMILIES = [BABY_FAMILY,
     [['m-tech-contrast-jacket', 'Black'], ['m-burgundy-windbreaker', 'Burgundy']],
