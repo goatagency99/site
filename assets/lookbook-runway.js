@@ -110,8 +110,21 @@
   function placeShops(host, gender) {
     var women = document.getElementById('shopWomen'), men = document.getElementById('shop'), cust = document.getElementById('shopCustomize');
     if (!women || !men || !host.parentNode) return;
-    if (gender === 'men') { if (host.nextElementSibling !== men) host.after(men); }
-    else { if (host.nextElementSibling !== women) host.after(women); if (cust && cust.previousElementSibling !== men) cust.before(men); }
+    var sales = document.getElementById('shopSales');
+    if (!sales || !cust) {
+      if (gender === 'men') { if (host.nextElementSibling !== men) host.after(men); }
+      else { if (host.nextElementSibling !== women) host.after(women); if (cust && cust.previousElementSibling !== men) cust.before(men); }
+      return;
+    }
+    /* section 3 = that gender's shop, section 4 = that gender's SALES, then CUSTOMIZE, then the other gender's shop */
+    var first = gender === 'men' ? men : women, other = gender === 'men' ? women : men;
+    [first, sales, cust, other].reduce(function (prev, el) { if (prev.nextElementSibling !== el) prev.after(el); return el; }, host);
+    var rail = sales.querySelector('bym-women-sale-rail');
+    if (sales.dataset.gender !== gender || !rail || rail.dataset.gender !== gender) {
+      sales.dataset.gender = gender;
+      var fresh = document.createElement('bym-women-sale-rail'); fresh.dataset.gender = gender;
+      if (rail) rail.replaceWith(fresh); else sales.querySelector('.shop__grid').appendChild(fresh);
+    }
   }
 
   function fill(host) {

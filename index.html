@@ -1069,98 +1069,10 @@
   <div class="shop__grid" role="tabpanel"></div>
 </section>
 
-<!-- =====================================================================
-     SECTION — Crumble (scroll-driven): the model dissolves into AI particles
-     ===================================================================== -->
-<section class="crumble" id="crumble" aria-label="bymarccc campaign">
-  <div class="crumble__sticky">
-    <img class="crumble__img" id="crumbleImg" width="1470" height="1070" src="/assets/img/home/75d58f1890.webp" width="1100" height="800" alt="bymarccc campaign — Happy Hoes tee" decoding="async">
-    <canvas class="crumble__canvas" id="crumbleCanvas" aria-hidden="true"></canvas>
-  </div>
-</section>
-<style>
-  .crumble { position: relative; background: #fff; }
-  .crumble__sticky { position: relative; height: var(--ch, auto); overflow: hidden; display: grid; place-items: center; background: #fff; }
-  .crumble__img { width: auto; height: auto; max-width: min(100%, 1100px); max-height: 100vh; max-height: 100svh; display: block; }   /* keeps its own shape: the particle canvas copies this exact box (no stretching sideways) */
-  #shopWomen { padding-bottom: 28px; border-top: 0; }
-  #shop { padding-top: 12px; }
-  .crumble__img.is-hidden { visibility: hidden; }
-  .crumble__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  @media (prefers-reduced-motion: reduce) { .crumble { height: auto; } .crumble__sticky { position: static; height: auto; } .crumble__canvas { display: none; } .crumble__img.is-hidden { visibility: visible; } }
-</style>
-<script>
-(() => {
-  'use strict';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const sec = document.getElementById('crumble'), img = document.getElementById('crumbleImg'), cv = document.getElementById('crumbleCanvas'), ctx = cv.getContext('2d', { alpha: true });
-  let cells = [], rowMax = [], cols = 0, rows = 0, cell = 0, W = 0, H = 0, dpr = 1, box = null, off = null, ready = false, raf = 0, lastP = -1;
-  const rnd = (seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)(7);
-  function build() {
-    if (!img.naturalWidth) return;
-    sec.style.setProperty('--ch', Math.round(Math.min(innerHeight, img.getBoundingClientRect().height)) + 'px');
-    const r = img.getBoundingClientRect(), sr = sec.querySelector('.crumble__sticky').getBoundingClientRect();
-    dpr = Math.min(2, window.devicePixelRatio || 1); W = sr.width; H = sr.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    box = { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height };
-    cell = W < 700 ? 8 : 9; cols = Math.ceil(box.w / cell); rows = Math.ceil(box.h / cell);
-    off = document.createElement('canvas'); off.width = Math.round(box.w * dpr); off.height = Math.round(box.h * dpr);
-    off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
-    cells = []; rowMax = [];
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      // REVEAL top→bottom: the head assembles first, the T-shirt/lower body last (rows near the top get the
-      // highest threshold, so they are the first to become whole as the reveal value q decreases from 1 to 0)
-      const t0 = 0.10 + 0.68 * (1 - j / rows) + rnd() * 0.22;
-      rowMax[j] = Math.max(rowMax[j] || 0, t0);
-      cells.push({ i, j, t0, vx: (rnd() - .5) * 140, vy: -(40 + rnd() * 160), rot: (rnd() - .5) * 1.6, s: rnd() });
-    }
-    ready = true; lastP = -1; draw();
-  }
-  function progress() {
-    // Scroll progress 0→1 while the figure enters the viewport from below (no sticky, no empty space).
-    // 0 = only the top ~20% of the section is visible, 1 = the section is fully in view (plus a little margin).
-    const r = sec.getBoundingClientRect(), vh = innerHeight, ch = r.height;
-    // Plain white until the whole figure area is on screen (section bottom reaches the viewport bottom);
-    // only then the pixels start flying in, over the next ~60% of the section height of scrolling.
-    const start = Math.max(vh * 0.15, vh - ch), end = start - ch * 0.6;
-    return Math.min(1, Math.max(0, (start - r.top) / (start - end)));
-  }
-  function draw() {
-    raf = 0; if (!ready) return;
-    // q = "how much is still dissolved": 1 while the section is still below the fold, 0 once fully scrolled in.
-    // Scrolling down lowers q → the pixels fly back into place from the head downward; scrolling up raises q
-    // → the same animation plays backwards (the lower body dissolves first, the head last).
-    const p = 1 - progress(); if (p === lastP) return; lastP = p;
-    if (p >= 0.999) { img.classList.add('is-hidden'); ctx.clearRect(0, 0, W, H); return; }   // not started yet → plain white, no particles
-    if (p <= 0.001) { img.classList.remove('is-hidden'); ctx.clearRect(0, 0, W, H); return; }   // fully revealed → the original <img> itself is shown
-    img.classList.add('is-hidden'); ctx.clearRect(0, 0, W, H);
-    // subtle whole-figure rotation that settles to 0 as she comes together
-    ctx.save(); ctx.translate(box.x + box.w / 2, box.y + box.h / 2); ctx.rotate(p * 0.05); ctx.translate(-box.w / 2, -box.h / 2);
-    // intact rows (all cells still whole) drawn in one go
-    let intactRows = 0; for (let j = 0; j < rows; j++) { let whole = true; for (let i = 0; i < cols && whole; i++) if (cells[j * cols + i].t0 <= p) whole = false; if (whole) intactRows = j + 1; else break; }
-    if (intactRows) ctx.drawImage(off, 0, 0, off.width, Math.min(off.height, intactRows * cell * dpr), 0, 0, box.w, Math.min(box.h, intactRows * cell));
-    for (let k = intactRows * cols; k < cells.length; k++) {
-      const c = cells[k]; if (c.i === 0 && rowMax[c.j] + 0.32 <= p) { k += cols - 1; continue; }   // whole row already gone
-      const sx = c.i * cell, sy = c.j * cell;
-      if (c.t0 > p) { ctx.drawImage(off, sx * dpr, sy * dpr, cell * dpr, cell * dpr, sx, sy, cell, cell); continue; }
-      const t = Math.min(1, (p - c.t0) / 0.32);                // local particle life 0→1
-      if (t >= 1) continue;
-      const e = t * t, size = cell * (1 - t * 0.7), a = 1 - t;
-      ctx.globalAlpha = a; ctx.save(); ctx.translate(sx + cell / 2 + c.vx * e, sy + cell / 2 + c.vy * e - 60 * t * c.s); ctx.rotate(c.rot * t);
-      ctx.drawImage(off, sx * dpr, sy * dpr, cell * dpr, cell * dpr, -size / 2, -size / 2, size, size); ctx.restore();
-    }
-    ctx.globalAlpha = 1; ctx.restore();
-  }
-  const tick = () => { if (!raf) raf = requestAnimationFrame(draw); };
-  addEventListener('scroll', tick, { passive: true }); addEventListener('resize', () => { build(); }, { passive: true });
-  // the section is below the fold on load: hide the <img> right away so it never flashes before the first draw
-  img.classList.add('is-hidden');
-  if (img.complete && img.naturalWidth) build(); else img.addEventListener('load', build, { once: true });
-})();
-</script>
-<section class="shop" id="shop" aria-label="bymarccc menswear collections" data-gender="men">
-  <h2 class="shop__title shop__title--bold shop__title--hidden">MEN</h2>
-  <nav class="shop__tabs" role="tablist" aria-label="Menswear collections"></nav>
-  <div class="shop__grid" role="tabpanel"></div>
+<!-- SECTION 4 — SALES of the gender picked in section 2 (WOMEN/MEN switch moves it, see placeShops in assets/lookbook-runway.js) -->
+<section class="shop shop--sales" id="shopSales" aria-label="bymarccc sales" data-gender="women">
+  <h2 class="shop__title">SALES</h2>
+  <div class="shop__grid shop__grid--sales"><bym-women-sale-rail data-gender="women"></bym-women-sale-rail></div>
 </section>
 
 <section class="shop shop--customize" id="shopCustomize" aria-label="bymarccc customize collections" data-gender="men">
@@ -1168,6 +1080,13 @@
   <nav class="shop__tabs" role="tablist" aria-label="Customize collections"></nav>
   <div class="shop__grid" role="tabpanel"></div>
 </section>
+
+<section class="shop" id="shop" aria-label="bymarccc menswear collections" data-gender="men">
+  <h2 class="shop__title shop__title--bold shop__title--hidden">MEN</h2>
+  <nav class="shop__tabs" role="tablist" aria-label="Menswear collections"></nav>
+  <div class="shop__grid" role="tabpanel"></div>
+</section>
+
 <style>
   .shop { background: #fff; color: #111; padding: clamp(28px, 5vw, 56px) 0 clamp(56px, 8vw, 110px); font-family: "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .shop__title--bold { font-weight: 700; font-size: 13px; letter-spacing: .3em; margin: 0 0 4px; }
@@ -1427,7 +1346,7 @@
 </style>
 <script src="/assets/catalog.js?v=20261129looks2"></script>
 <script src="/assets/women-sale-rail.js?v=36" defer></script>
-<script src="/assets/lookbook-runway.js?v=11" defer></script>
+<script src="/assets/lookbook-runway.js?v=12" defer></script>
 <script>
 (() => {
   'use strict';
@@ -3875,6 +3794,94 @@
 </script>
 
 <!-- =====================================================================
+     SECTION — Crumble (scroll-driven): the model dissolves into AI particles
+     ===================================================================== -->
+<section class="crumble" id="crumble" aria-label="bymarccc campaign">
+  <div class="crumble__sticky">
+    <img class="crumble__img" id="crumbleImg" width="1470" height="1070" src="/assets/img/home/75d58f1890.webp" width="1100" height="800" alt="bymarccc campaign — Happy Hoes tee" decoding="async">
+    <canvas class="crumble__canvas" id="crumbleCanvas" aria-hidden="true"></canvas>
+  </div>
+</section>
+<style>
+  .crumble { position: relative; background: #fff; }
+  .crumble__sticky { position: relative; height: var(--ch, auto); overflow: hidden; display: grid; place-items: center; background: #fff; }
+  .crumble__img { width: auto; height: auto; max-width: min(100%, 1100px); max-height: 100vh; max-height: 100svh; display: block; }   /* keeps its own shape: the particle canvas copies this exact box (no stretching sideways) */
+  #shopWomen { padding-bottom: 28px; border-top: 0; }
+  #shop { padding-top: 12px; }
+  .crumble__img.is-hidden { visibility: hidden; }
+  .crumble__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .crumble { height: auto; } .crumble__sticky { position: static; height: auto; } .crumble__canvas { display: none; } .crumble__img.is-hidden { visibility: visible; } }
+</style>
+<script>
+(() => {
+  'use strict';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const sec = document.getElementById('crumble'), img = document.getElementById('crumbleImg'), cv = document.getElementById('crumbleCanvas'), ctx = cv.getContext('2d', { alpha: true });
+  let cells = [], rowMax = [], cols = 0, rows = 0, cell = 0, W = 0, H = 0, dpr = 1, box = null, off = null, ready = false, raf = 0, lastP = -1;
+  const rnd = (seed => () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296)(7);
+  function build() {
+    if (!img.naturalWidth) return;
+    sec.style.setProperty('--ch', Math.round(Math.min(innerHeight, img.getBoundingClientRect().height)) + 'px');
+    const r = img.getBoundingClientRect(), sr = sec.querySelector('.crumble__sticky').getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1); W = sr.width; H = sr.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    box = { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height };
+    cell = W < 700 ? 8 : 9; cols = Math.ceil(box.w / cell); rows = Math.ceil(box.h / cell);
+    off = document.createElement('canvas'); off.width = Math.round(box.w * dpr); off.height = Math.round(box.h * dpr);
+    off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+    cells = []; rowMax = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      // REVEAL top→bottom: the head assembles first, the T-shirt/lower body last (rows near the top get the
+      // highest threshold, so they are the first to become whole as the reveal value q decreases from 1 to 0)
+      const t0 = 0.10 + 0.68 * (1 - j / rows) + rnd() * 0.22;
+      rowMax[j] = Math.max(rowMax[j] || 0, t0);
+      cells.push({ i, j, t0, vx: (rnd() - .5) * 140, vy: -(40 + rnd() * 160), rot: (rnd() - .5) * 1.6, s: rnd() });
+    }
+    ready = true; lastP = -1; draw();
+  }
+  function progress() {
+    // Scroll progress 0→1 while the figure enters the viewport from below (no sticky, no empty space).
+    // 0 = only the top ~20% of the section is visible, 1 = the section is fully in view (plus a little margin).
+    const r = sec.getBoundingClientRect(), vh = innerHeight, ch = r.height;
+    // Plain white until the whole figure area is on screen (section bottom reaches the viewport bottom);
+    // only then the pixels start flying in, over the next ~60% of the section height of scrolling.
+    const start = Math.max(vh * 0.15, vh - ch), end = start - ch * 0.6;
+    return Math.min(1, Math.max(0, (start - r.top) / (start - end)));
+  }
+  function draw() {
+    raf = 0; if (!ready) return;
+    // q = "how much is still dissolved": 1 while the section is still below the fold, 0 once fully scrolled in.
+    // Scrolling down lowers q → the pixels fly back into place from the head downward; scrolling up raises q
+    // → the same animation plays backwards (the lower body dissolves first, the head last).
+    const p = 1 - progress(); if (p === lastP) return; lastP = p;
+    if (p >= 0.999) { img.classList.add('is-hidden'); ctx.clearRect(0, 0, W, H); return; }   // not started yet → plain white, no particles
+    if (p <= 0.001) { img.classList.remove('is-hidden'); ctx.clearRect(0, 0, W, H); return; }   // fully revealed → the original <img> itself is shown
+    img.classList.add('is-hidden'); ctx.clearRect(0, 0, W, H);
+    // subtle whole-figure rotation that settles to 0 as she comes together
+    ctx.save(); ctx.translate(box.x + box.w / 2, box.y + box.h / 2); ctx.rotate(p * 0.05); ctx.translate(-box.w / 2, -box.h / 2);
+    // intact rows (all cells still whole) drawn in one go
+    let intactRows = 0; for (let j = 0; j < rows; j++) { let whole = true; for (let i = 0; i < cols && whole; i++) if (cells[j * cols + i].t0 <= p) whole = false; if (whole) intactRows = j + 1; else break; }
+    if (intactRows) ctx.drawImage(off, 0, 0, off.width, Math.min(off.height, intactRows * cell * dpr), 0, 0, box.w, Math.min(box.h, intactRows * cell));
+    for (let k = intactRows * cols; k < cells.length; k++) {
+      const c = cells[k]; if (c.i === 0 && rowMax[c.j] + 0.32 <= p) { k += cols - 1; continue; }   // whole row already gone
+      const sx = c.i * cell, sy = c.j * cell;
+      if (c.t0 > p) { ctx.drawImage(off, sx * dpr, sy * dpr, cell * dpr, cell * dpr, sx, sy, cell, cell); continue; }
+      const t = Math.min(1, (p - c.t0) / 0.32);                // local particle life 0→1
+      if (t >= 1) continue;
+      const e = t * t, size = cell * (1 - t * 0.7), a = 1 - t;
+      ctx.globalAlpha = a; ctx.save(); ctx.translate(sx + cell / 2 + c.vx * e, sy + cell / 2 + c.vy * e - 60 * t * c.s); ctx.rotate(c.rot * t);
+      ctx.drawImage(off, sx * dpr, sy * dpr, cell * dpr, cell * dpr, -size / 2, -size / 2, size, size); ctx.restore();
+    }
+    ctx.globalAlpha = 1; ctx.restore();
+  }
+  const tick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+  addEventListener('scroll', tick, { passive: true }); addEventListener('resize', () => { build(); }, { passive: true });
+  // the section is below the fold on load: hide the <img> right away so it never flashes before the first draw
+  img.classList.add('is-hidden');
+  if (img.complete && img.naturalWidth) build(); else img.addEventListener('load', build, { once: true });
+})();
+</script>
+<!-- =====================================================================
      SECTION — Community reels (Summer Fridays-style): autoplay when centred, mute toggle, shop the product
      ===================================================================== -->
 <section class="reel" id="reel" aria-label="bymarccc community favorites">
@@ -5431,7 +5438,7 @@ html.is-vp-drag, html.is-vp-drag * { -webkit-user-select: none !important; user-
   // silently corrupted Back/Forward after 2+ hops. Guard it like the
   // codebase's other "run once" scripts.
   if (window.BYM_NAV) return;
-  const CONTENT_IDS = ['play','runway','zebra','shop','shopCustomize','crumble','shopWomen','reel','fp','fpTab','siteFooter','bagPill','pdpHeader','backdrop','ctlDrawer','cart','wl','qa','sizeModal','coGrid','coThankYou','membersMain']; // coGrid/coThankYou: checkout.html's two content roots. membersMain: members.html's single content root. shopCustomize: the homepage's CUSTOMIZE tab section, missing from this list until now (harmless while index.html was never a navigate() target itself, but broke its own mount() call once navigating TO index.html via SPA became possible). All added so BYM_NAV can splice those pages in like a product page.
+  const CONTENT_IDS = ['play','runway','zebra','shop','shopCustomize','shopSales','crumble','shopWomen','reel','fp','fpTab','siteFooter','bagPill','pdpHeader','backdrop','ctlDrawer','cart','wl','qa','sizeModal','coGrid','coThankYou','membersMain']; // coGrid/coThankYou: checkout.html's two content roots. membersMain: members.html's single content root. shopCustomize: the homepage's CUSTOMIZE tab section, missing from this list until now (harmless while index.html was never a navigate() target itself, but broke its own mount() call once navigating TO index.html via SPA became possible). All added so BYM_NAV can splice those pages in like a product page.
   const isContent = el => el.nodeType === 1 && (
     (el.id && CONTENT_IDS.indexOf(el.id) !== -1) ||
     (el.tagName === 'MAIN' && el.classList.contains('pdp-page'))
