@@ -3,7 +3,7 @@
   const byId = name => document.getElementById('tee-' + name);
   const el = Object.fromEntries([
     'image', 'art', 'status', 'measure', 'color', 'color-label', 'ink', 'ink-label', 'text', 'font',
-    'selection', 'buy', 'order-note', 'upload', 'upload-status'
+    'selection', 'buy', 'upload', 'upload-status'
   ].map(name => [name, byId(name)]));
   const colors = {
     white: ['White', '#fff'], black: ['Black', '#181818'], pink: ['Pink', '#efb3c9'], red: ['Red', '#cb1025'],
@@ -22,7 +22,14 @@
     blue: ['Blue', '#2f6fe0'], red: ['Red', '#d21f35'], yellow: ['Yellow', '#f5cf1d'], green: ['Green', '#2e9d4f']
   };
   const darkTees = new Set(['black', 'burgundy', 'red', 'blue', 'grey']);
-  const fonts = ['Arial', 'Georgia', 'Courier New', 'Poppins', 'Anton', 'Bold Pixels', 'Libre Baskerville', 'Nunito'];
+  // print fonts, mixed styles so both rows of the picker look different from each other
+  const fonts = ['Arial', 'Anton', 'Great Vibes', 'Bold Pixels', 'Playfair Display', 'Bangers', 'Pacifico', 'UnifrakturMaguntia',
+    'Poppins', 'Monoton', 'Dancing Script', 'Alfa Slab One', 'Permanent Marker', 'Cinzel', 'Lobster', 'VT323',
+    'Abril Fatface', 'Sacramento', 'Russo One', 'Gloria Hallelujah', 'Ultra', 'Allura', 'Righteous', 'Amatic SC',
+    'Montserrat', 'Kaushan Script', 'Faster One', 'Libre Baskerville', 'Luckiest Guy', 'Clicker Script', 'Unbounded', 'Shadows Into Light',
+    'Oswald', 'Courgette', 'Bowlby One SC', 'Poiret One', 'Tektur', 'Caveat Brush', 'Fredericka the Great', 'Engagement',
+    'Boldonse', 'Comfortaa', 'Stick No Bills', 'Gluten', 'Cormorant Infant', 'Paytone One', 'Grandstander', 'Nunito',
+    'Georgia', 'Courier New'];
   const area = { width: 20, height: 16, unit: 'cm' };
   const resolution = el.art.width / area.width;
   const fontBase = 100;
@@ -36,13 +43,14 @@
   const clamp = (n, min, max) => Math.min(Math.max(n, min), Math.max(min, max));
   const cm = n => Number(n.toFixed(2)).toString();
   // font list: every name written in its own font; a tap switches the print font straight away
-  for (const font of fonts) {
+  // two rows that slide together: odd fonts on the top row, even ones on the bottom row
+  const fontRows = [0, 1].map(() => { const r = document.createElement('div'); r.className = 'tee-fonts__row'; el.font.append(r); return r; });
+  for (const [i, font] of fonts.entries()) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tee-font'; b.dataset.value = font; b.setAttribute('role', 'radio');
     b.textContent = font; b.style.fontFamily = `"${font}"`;
     b.addEventListener('click', () => selectFont(font));
-    el.font.append(b);
-    document.fonts && document.fonts.load(`24px "${font}"`).catch(() => {});
+    fontRows[i % 2].append(b);
   }
   function selectFont(font) {
     if (state.imported) return;
@@ -196,9 +204,8 @@
     el.status.hidden = !el.status.textContent;
     el.selection.hidden = !shape;
     el.buy.disabled = !shape;
-    el['order-note'].textContent = shape ? 'Order is available.' : 'Order is available. Type your text to add it to your bag.';
     el['ink-label'].textContent = inks[state.ink][0];
-    for (const b of el.font.children) b.setAttribute('aria-checked', String(b.dataset.value === state.font));
+    for (const b of el.font.querySelectorAll('.tee-font')) b.setAttribute('aria-checked', String(b.dataset.value === state.font));
     guide.hidden = !layout || gesture?.mode !== 'move' ||
       Math.abs(state.x + width / 2 - area.width / 2) > .001;
     el.font.classList.toggle("is-off", Boolean(state.imported));
@@ -208,17 +215,22 @@
     draw(context);
   }
 
+  function showTool(button) {
+    for (const item of document.querySelectorAll('[data-tool]')) {
+      item.setAttribute('aria-pressed', String(item === button));
+      // the text box always stays on the page, so you can scroll back to it from Font / Print Color
+      document.getElementById(item.getAttribute('aria-controls')).hidden = item !== button && item.dataset.tool !== 'text';
+    }
+  }
   for (const button of document.querySelectorAll('[data-tool]')) {
     button.addEventListener('click', () => {
-      for (const item of document.querySelectorAll('[data-tool]')) {
-        item.setAttribute('aria-pressed', String(item === button));
-        document.getElementById(item.getAttribute('aria-controls')).hidden = item !== button;
-      }
+      showTool(button);
       if (button.dataset.tool === 'text') el.text.focus();
       else if (matchMedia('(max-width: 759px)').matches) document.querySelector('.tee-stage').scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   }
 
+  el.text.addEventListener('focus', () => { const t = document.querySelector('[data-tool="text"]'); if (t.getAttribute('aria-pressed') !== 'true') showTool(t); });
   el.text.addEventListener('input', () => {
     pendingImport++;
     state.imported = null;
@@ -257,7 +269,7 @@
     const corner = event.target.closest('.tee-grip')?.dataset.corner;
     const within = p.x >= state.x - .4 && p.y >= state.y - .4 &&
       p.x <= state.x + layout.width + .4 && p.y <= state.y + layout.height + .4;
-    if (!corner && !within && !pointers.size && event.pointerType !== 'touch') return;
+    if (!corner && !within && !pointers.size) return;
     stage.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, p);
     if (pointers.size === 2) gesture = pinchStart();
@@ -404,7 +416,6 @@
     if (same) same.quantity = (same.quantity || 1) + 1; else bag.push(line);
     try { sessionStorage.setItem('bym.bag', JSON.stringify(bag)); } catch {}
     el.buy.textContent = 'Added ✓';
-    el['order-note'].innerHTML = 'Added to your bag. <a href="/checkout.html">View bag &amp; checkout →</a>';
     setTimeout(() => { el.buy.textContent = 'Add to Bag'; }, 1800);
   });
 

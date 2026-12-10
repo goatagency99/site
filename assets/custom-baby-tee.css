@@ -122,3 +122,31 @@ body { margin: 0; color: #111; background: #fff; font: 16px/1.45 "Jost", "Helvet
   body.tee-compact .tee-tools .tee-toolbar button { min-height: 34px; padding: 2px; font-size: .68rem; }
   body.tee-compact .tee-toolbar button span { font-size: .95rem; }
 }
+
+/* v5 — the tee a bit smaller so the sleeves show, scrolling over the tee works again, one-row colours, two-row fonts */
+.tee-zoom { width: 112%; left: -6%; top: -2%; }
+.tee-area, .tee-area canvas { touch-action: pan-y; }   /* a finger outside the text scrolls the page */
+#tee-selection { pointer-events: auto; touch-action: none; cursor: grab; }   /* the text itself (and its corners) is what you drag / pinch */
+#tee-selection::before { content: ''; position: absolute; inset: -10px; }
+.tee-panel details { text-align: center; }
+.tee-panel summary { font-size: .85rem !important; font-weight: 700; color: #111 !important; }
+.tee-buy-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+.tee-buy-row .tee-delivery { grid-column: 1 / -1; margin: 0; text-align: center; font-size: .8rem; color: #444; }
+.tee-buy-row .tee-price { font-size: 1.15rem; }
+/* print colours: all on one row, swipe sideways */
+.tee-swatches--ink { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; gap: 6px; padding: 2px 4px 4px; }
+.tee-swatches--ink::-webkit-scrollbar { display: none; }
+.tee-swatches--ink .tee-swatch { flex: 0 0 40px; }
+/* fonts: two rows, swipe sideways, smaller so more fit */
+.tee-fonts { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: max-content; gap: 6px; scroll-snap-type: none; overscroll-behavior-x: contain; padding: 2px 2px 4px; }
+.tee-tools .tee-font { min-height: 38px; font-size: .95rem; padding: 4px 11px; border-radius: 10px; }
+@media (max-width: 759px) {
+  .tee { padding-bottom: calc(175px + env(safe-area-inset-bottom)); }
+  .tee-buy-row { padding-top: 8px; }
+  .tee-toolbar { bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .tee-panel:not(#tee-panel-text):not([hidden]) { bottom: calc(170px + env(safe-area-inset-bottom)); padding: 10px 12px; }
+}
+.tee-buy-row .tee-delivery strong { font-size: inherit; color: #111; }
+.tee-fonts { display: flex; flex-direction: column; gap: 6px; }
+.tee-fonts__row { display: flex; gap: 6px; width: max-content; }
+.tee-tools .tee-font { min-height: 34px; font-size: .86rem; padding: 3px 10px; }

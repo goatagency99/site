@@ -1,0 +1,8 @@
+The print fonts below are from Google Fonts (fonts.google.com) and are self-hosted here unchanged (woff2, latin + latin-ext subsets).
+They are free for commercial use under the SIL Open Font License 1.1 (https://openfontlicense.org) or, for Luckiest Guy, Permanent Marker and Ultra, the Apache License 2.0.
+
+Abril Fatface, Alfa Slab One, Allura, Amatic SC, Bangers, Boldonse, Bowlby One SC, Caveat Brush, Cinzel, Clicker Script, Comfortaa,
+Cormorant Infant, Courgette, Dancing Script, Engagement, Faster One, Fredericka the Great, Gloria Hallelujah, Gluten, Grandstander,
+Great Vibes, Kaushan Script, Lobster, Luckiest Guy, Monoton, Montserrat, Oswald, Pacifico, Paytone One, Permanent Marker,
+Playfair Display, Poiret One, Righteous, Russo One, Sacramento, Shadows Into Light, Stick No Bills, Tektur, Ultra, Unbounded,
+UnifrakturMaguntia, VT323
