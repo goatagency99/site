@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Custom Baby Tee | BYMARCCC</title>
   <link rel="icon" href="/bym-favicon.ico">
-  <link rel="stylesheet" href="/assets/fonts/custom-tee/fonts.css?v=2">
-  <link rel="stylesheet" href="/assets/custom-baby-tee.css?v=5">
-  <script src="/assets/custom-baby-tee.js?v=5" defer></script>
+  <link rel="stylesheet" href="/assets/fonts/custom-tee/fonts.css?v=3">
+  <link rel="stylesheet" href="/assets/custom-baby-tee.css?v=7">
+  <script src="/assets/custom-baby-tee.js?v=6" defer></script>
 </head>
 <body>
   <header class="tee-header">
-    <a href="/#shopCustomize"><img src="/assets/img/alien-logo.png" alt="" width="24" height="24"> Back to Customize</a>
-  </header>
-  <main class="tee">
-    <header class="tee-title">
+    <a class="tee-back" href="/#shopCustomize" aria-label="Back to Customize"><img src="/assets/img/alien-logo.png" alt="" width="24" height="24"></a>
+    <div class="tee-title">
       <h1>Custom Baby Tee</h1>
       <p>Women’s fitted crop · Front print</p>
-    </header>
+    </div>
+  </header>
+  <main class="tee">
     <section class="tee-preview" aria-label="Live front preview">
+      <output id="tee-measure" aria-label="Print dimensions">0 × 0 cm</output>
       <div class="tee-stage">
         <div class="tee-zoom">
           <img id="tee-image" src="/assets/img/custom-baby-tee/white.webp" alt="White Baby Tee, front" width="960" height="1008">
@@ -34,11 +35,20 @@
           </div>
         </div>
       </div>
-      <output id="tee-measure" aria-label="Print dimensions">0 × 0 cm</output>
       <p class="tee-limit">Print area: 20 × 16 cm max</p>
       <p id="tee-status" role="status">Type your text to start.</p>
     </section>
     <section class="tee-tools" aria-label="Customize your tee">
+      <div id="tee-panel-text" class="tee-panel">
+        <label for="tee-text">Your text</label>
+        <textarea id="tee-text" rows="2" maxlength="160" placeholder="Type your text here"></textarea>
+        <details>
+          <summary>Import lettering from a photo</summary>
+          <p>Text only. Choose a clear JPG, PNG or WebP of lettering. The photo is sent to OpenAI to check for text and remove the background.</p>
+          <input id="tee-upload" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo of lettering">
+          <p id="tee-upload-status" role="status"></p>
+        </details>
+      </div>
       <div class="tee-variants">
         <fieldset><legend id="tee-color-label">White</legend><div class="tee-swatches" id="tee-color" aria-labelledby="tee-color-label"></div></fieldset>
         <fieldset><legend>Size</legend><div class="tee-sizes">
@@ -51,16 +61,6 @@
           <button type="button" data-tool="text" aria-controls="tee-panel-text" aria-pressed="true"><span aria-hidden="true">T</span>Text</button>
           <button type="button" data-tool="font" aria-controls="tee-panel-font" aria-pressed="false"><span aria-hidden="true">F</span>Font</button>
           <button type="button" data-tool="ink" aria-controls="tee-panel-ink" aria-pressed="false"><span aria-hidden="true">◉</span>Print Color</button>
-        </div>
-        <div id="tee-panel-text" class="tee-panel">
-          <label for="tee-text">Your text</label>
-          <textarea id="tee-text" rows="2" maxlength="160" placeholder="Type your text here"></textarea>
-          <details>
-            <summary>Import lettering from a photo</summary>
-            <p>Text only. Choose a clear JPG, PNG or WebP of lettering. The photo is sent to OpenAI to check for text and remove the background.</p>
-            <input id="tee-upload" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose a photo of lettering">
-            <p id="tee-upload-status" role="status"></p>
-          </details>
         </div>
         <div id="tee-panel-font" class="tee-panel" hidden>
           <p class="tee-panel__title">Font</p>

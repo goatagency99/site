@@ -23,16 +23,18 @@
   };
   const darkTees = new Set(['black', 'burgundy', 'red', 'blue', 'grey']);
   // print fonts, mixed styles so both rows of the picker look different from each other
-  const fonts = ['Arial', 'Anton', 'Great Vibes', 'Bold Pixels', 'Playfair Display', 'Bangers', 'Pacifico', 'UnifrakturMaguntia',
-    'Poppins', 'Monoton', 'Dancing Script', 'Alfa Slab One', 'Permanent Marker', 'Cinzel', 'Lobster', 'VT323',
+  const fonts = ['Arial', 'Arial Bold', 'Anton', 'Great Vibes', 'Bold Pixels', 'Playfair Display', 'Bangers', 'Pacifico', 'UnifrakturMaguntia',
+    'Poppins', 'Dancing Script', 'Alfa Slab One', 'Permanent Marker', 'Cinzel', 'Lobster',
     'Abril Fatface', 'Sacramento', 'Russo One', 'Gloria Hallelujah', 'Ultra', 'Allura', 'Righteous', 'Amatic SC',
-    'Montserrat', 'Kaushan Script', 'Faster One', 'Libre Baskerville', 'Luckiest Guy', 'Clicker Script', 'Unbounded', 'Shadows Into Light',
-    'Oswald', 'Courgette', 'Bowlby One SC', 'Poiret One', 'Tektur', 'Caveat Brush', 'Fredericka the Great', 'Engagement',
-    'Boldonse', 'Comfortaa', 'Stick No Bills', 'Gluten', 'Cormorant Infant', 'Paytone One', 'Grandstander', 'Nunito',
-    'Georgia', 'Courier New'];
+    'Montserrat', 'Kaushan Script', 'Libre Baskerville', 'Luckiest Guy', 'Clicker Script',
+    'Oswald', 'Courgette', 'Bowlby One SC', 'Poiret One', 'Caveat Brush',
+    'Boldonse', 'Comfortaa', 'Stick No Bills', 'Gluten', 'Cormorant Infant', 'Paytone One', 'Grandstander',
+    'Courier New'];
   const area = { width: 20, height: 16, unit: 'cm' };
   const resolution = el.art.width / area.width;
   const fontBase = 100;
+  const isBold = f => f === 'Arial Bold';   // Arial Bold = Arial in bold weight
+  const fontCss = f => isBold(f) ? `bold ${fontBase}px Arial` : `${fontBase}px "${f}"`;
   const context = el.art.getContext('2d');
   const state = { color: 'white', ink: 'black', font: 'Arial', width: 8, x: null, y: null, imported: null };
   const stage = el.art.parentElement;
@@ -48,7 +50,7 @@
   for (const [i, font] of fonts.entries()) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'tee-font'; b.dataset.value = font; b.setAttribute('role', 'radio');
-    b.textContent = font; b.style.fontFamily = `"${font}"`;
+    b.textContent = font; b.style.fontFamily = isBold(font) ? 'Arial' : `"${font}"`; if (isBold(font)) b.style.fontWeight = '700';
     b.addEventListener('click', () => selectFont(font));
     fontRows[i % 2].append(b);
   }
@@ -57,7 +59,7 @@
     state.font = font;
     render();
     // web fonts: draw again once the font file is in, so the canvas never keeps the fallback
-    if (document.fonts) document.fonts.load(`${fontBase}px "${font}"`, (el.text.value || '') + ' Aa ĂȘ').then(render, render);
+    if (document.fonts) document.fonts.load(fontCss(font), (el.text.value || '') + ' Aa ĂȘ').then(render, render);
   }
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => render());
 
@@ -130,7 +132,7 @@
   function measure() {
     if (state.imported) return { width: state.imported.canvas.width, height: state.imported.canvas.height };
     if (!el.text.value.trim()) return null;
-    context.font = `${fontBase}px "${state.font}"`;
+    context.font = fontCss(state.font);
     const lines = el.text.value.split('\n').map((text, i) => {
       const metric = context.measureText(text);
       const baseline = i * fontBase * 1.24;
@@ -160,7 +162,7 @@
       target.fillRect(0, 0, width, height);
     } else {
       target.scale(scale, scale);
-      target.font = `${fontBase}px "${state.font}"`;
+      target.font = fontCss(state.font);
       target.fillStyle = inks[state.ink][1];
       for (const line of shape.lines) {
         const x = (shape.width - line.left - line.right) / 2 + line.left;

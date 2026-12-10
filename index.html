@@ -1271,7 +1271,6 @@
   .shop__grid > .salegrid__note { grid-column: 1 / -1; margin: 0; padding: 0; }
   .salegrid__card { display: block; color: inherit; text-decoration: none; }
   .salegrid__card .shop__img img { opacity: 1; }
-  .salegrid__card.is-zoom .shop__img img { transform: scale(1.32); transform-origin: 50% 38%; }
   .salegrid__add { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 30px; border: 0; border-radius: 6px; background: rgba(17,17,17,.9); color: #fff; font: inherit; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background-color .2s, transform .12s; }
   .salegrid__add:active { transform: scale(.98); }
   .salegrid__add.is-ok { background: var(--brand-blue, #5B95C3); }
@@ -1493,9 +1492,10 @@
     const size = (p.chart && p.chart.sizes || []).map(x => x.size)[0] || '';
     const onSale = typeof p.salePrice === 'number', chargePrice = onSale ? p.salePrice : p.price;
     const words = p.title.split(' '), cut = p.nameBreak || words.length - 1; const name = mini ? p.title : words.length > 1 ? `${words.slice(0, cut).join(' ')}<br>${words.slice(cut).join(' ')}` : p.title;
-    const card = document.createElement(link ? 'a' : 'article'); card.className = 'sales__card salegrid__card' + (link && /flare-jeans/.test(key) ? ' is-zoom' : '');   // MEN flare jeans: the photos are zoomed in so the jeans read better
+    const card = document.createElement(link ? 'a' : 'article'); card.className = 'sales__card salegrid__card';
     if (link) card.href = 'bymarccc-product.html?p=' + key;   // MEN → DENIM rails: the card opens the product page (no quick add)
-    const multi = link ? (p.gallery || []).slice(0, 8) : [];   // MEN → DENIM rails: multi-photo cards get the dashes; a swipe flips the photos, past the last one it moves the rail
+    let multi = link ? (p.gallery || []).slice(0, 8) : [];
+    if (link && /flare-jeans/.test(key) && multi.length > 1) multi = [multi[1], multi[0], ...multi.slice(2)];   // MEN flare jeans: the front close-up (photo 2) is the first photo on the homepage; the other photos keep their order   // MEN → DENIM rails: multi-photo cards get the dashes; a swipe flips the photos, past the last one it moves the rail
     const pics = multi.length > 1 ? multi.map((g, i) => `<img src="${g.src}" width="${g.w}" height="${g.h}" alt="${p.title}${i ? ' — ' + (i + 1) : ''}" loading="lazy" decoding="async"${i ? '' : ' class="is-on"'}>`).join('') + `<span class="shop__bars">${multi.map((_, i) => `<i${i ? '' : ' class="is-on"'}></i>`).join('')}</span>` : `<img src="${img.src}" width="${img.w}" height="${img.h}" alt="${p.title}" loading="lazy" decoding="async" class="is-on">`;
     card.innerHTML = `<span class="shop__img${multi.length > 1 ? ' is-multi' : ''}">${link ? newTag(key) : sizeTag(size, key) || newTag(key)}${pics}<button class="salegrid__add" type="button" aria-label="Add ${p.title} to bag">ADD TO BAG</button></span>
       <span class="salerail__meta"><span class="salerail__name">${name}</span>${typeof p.price === 'number' ? `<span class="salerail__price">${onSale ? `<s>${fmt(p.price, p.currency)}</s><b>${fmt(p.salePrice, p.currency)}</b>` : `<span class="salerail__price--plain">${fmt(p.price, p.currency)}</span>`}</span>` : ''}</span>`;
@@ -1733,17 +1733,14 @@
         }, active);
         tee.href = '/custom-baby-tee.html';
         grid.appendChild(tee);
-        // Custom Baby Tee tile = looping muted video (the old photo stays as poster / fallback). Two versions side by side to compare: web-lite (32 KB) and HD (244 KB)
-        const tileVideo = (c, src, name) => { const im = c.querySelector('.shop__img img'); if (!im) return; const v = document.createElement('video');
+        // Custom Baby Tee tile = looping muted video (the old photo stays as poster / fallback)
+        const tileVideo = (c, src) => { const im = c.querySelector('.shop__img img'); if (!im) return; const v = document.createElement('video');
           v.className = 'cbt-vid'; v.src = src; v.poster = im.src; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'metadata';
           v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
-          im.replaceWith(v); const n = c.querySelector('.shop__name'); if (n) n.textContent = name;
+          im.replaceWith(v);
           const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
           if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? go() : v.pause()), { threshold: 0.2 }).observe(v); else go(); };
-        tileVideo(tee, 'assets/media/custom-baby-tee-lite.mp4', 'Custom Baby Tee — Lite');
-        const tee2 = card('custom-baby-tee', { title: 'Custom Baby Tee', gallery: [{ src: 'assets/img/custom-baby-tee/homepage-tile.webp', w: 640, h: 960 }] }, active);
-        tee2.href = '/custom-baby-tee.html'; grid.appendChild(tee2);
-        tileVideo(tee2, 'assets/media/custom-baby-tee-hd.mp4', 'Custom Baby Tee — HD');
+        tileVideo(tee, 'assets/media/custom-baby-tee-hd.mp4');
       }
       const pruneScan = () => { if (gender === 'women' && active in SCAN_START) [...grid.querySelectorAll(':scope > .shop__card')].forEach((c, i) => { const pat = (Math.floor(i / 6) + SCAN_START[active]) % 2 ? SCAN_B : SCAN_A; if (!pat.includes(i % 6)) c.querySelectorAll('.scanfx').forEach(x => x.remove()); }); };
       pruneScan();
