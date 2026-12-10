@@ -1793,14 +1793,14 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "currency": "RON",
       "cut": "Womenswear",
       "collections": ["tops"],
-      "designs": ["Happy Hoes", "Logo", "Yacht", "Delulu Girl", "Mommy"],
-      "designImages": {"happy-hoes": 0, "logo": 1, "yacht": 2, "delulu-girl": 3, "mommy": 4},
-      "details": ["Several embroidery/printed designs available (Happy Hoes, Logo, Yacht, Delulu Girl, Mommy)","All clothing is custom made.","100% Organic Cotton"],
+      "designs": ["Muse", "PARIS", "Happy Hoes", "Boys Lie", "Delulu", "Logo", "Hot Girls", "Yacht", "Art", "Delulu Girl", "Mommy"],
+      "designImages": {"muse": 0, "happy-hoes": 1, "boys-lie": 2, "delulu": 3, "hot-girls": 4, "art": 5, "logo": 6, "paris": 7, "yacht": 8, "delulu-girl": 9, "mommy": 10},
+      "details": ["Several embroidery/printed designs available (Muse, NOT FROM PARIS, Happy Hoes, Boys Lie, Delulu, Logo, Hot Girls, Yacht, Art, Delulu Girl, Mommy)","All clothing is custom made.","100% Organic Cotton"],
       "description": "Yellow Baby Top from the bymarccc womenswear collection, available in several embroidery/printed designs.",
       "unavailable": [],
       "colours": [{"id":"yellow","name":"Yellow","hex":"#f3e9a0"}],
       "chart": ["XS-S","M-L"],
-      "gallery": [{"src":"assets/img/gallery/w-yellow-baby-top-happy-hoes-9f446bcd.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-logo-57adf75b.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-yacht-4d830acb.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-delulu-girl-7b3364e7.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-mommy-cb7cd042.webp","w":900,"h":1349}]
+      "gallery": [{"src":"assets/img/gallery/w-yellow-baby-top-muse-52f021be.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-happy-hoes-9f446bcd.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-boys-lie-d56dc924.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-delulu-271866b0.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-hot-girls-22e605fe.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-art-291f53d0.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-logo-57adf75b.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-paris-7592f417.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-yacht-4d830acb.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-delulu-girl-7b3364e7.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-yellow-baby-top-mommy-cb7cd042.webp","w":900,"h":1349}]
     },
     "w-fuchsia-baby-top": {
       "gender": "women",
@@ -1821,8 +1821,8 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "gallery": [{"src":"assets/img/gallery/w-fuchsia-baby-top-1-753ead9b.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-fuchsia-baby-top-3-e9532e93.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-fuchsia-baby-top-4-a9df5fe4.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-fuchsia-baby-top-5-56985e7c.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-fuchsia-baby-top-6-b1547c61.webp","w":900,"h":1303},{"src":"assets/img/gallery/w-fuchsia-baby-top-7-ed567aab.webp","w":900,"h":1353},{"src":"assets/img/gallery/w-fuchsia-baby-top-8-c22bd187.webp","w":900,"h":1353},{"src":"assets/img/gallery/w-fuchsia-baby-top-9-d850f792.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-fuchsia-baby-top-10-895b046c.webp","w":900,"h":1349}]
     },
     "w-burgundy-baby-top": {
-      "designs": ["Muse","PARIS","Happy Hoes","Boys Lie","Delulu","Logo","Hot Girls","Yacht","Art"],
-      "designImages": {"art":0,"muse":1,"paris":2,"happy-hoes":3,"boys-lie":4,"delulu":5,"logo":6,"hot-girls":7,"yacht":8},
+      "designs": ["Muse", "PARIS", "Happy Hoes", "Boys Lie", "Delulu", "Logo", "Hot Girls", "Yacht", "Art", "Delulu Girl", "Mommy"],
+      "designImages": {"art": 0, "muse": 1, "paris": 2, "happy-hoes": 3, "boys-lie": 4, "delulu": 5, "logo": 6, "hot-girls": 7, "yacht": 8, "delulu-girl": 9, "mommy": 10},
       "gender": "women",
       "model": {"height":177,"weight":53,"size":"XS-S","modelMedia":[0],"text":"Model is 177 cm and 53 kg and wears size XS-S"},
       "id": "shopify:burgundy-baby-top",
@@ -1831,12 +1831,12 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "currency": "RON",
       "cut": "Womenswear",
       "collections": ["tops"],
-      "details": ["Several embroidery/printed designs available (Muse, NOT FROM PARIS, Happy Hoes, Boys Lie, Delulu, Logo, Hot Girls, Yacht, Art)","All clothing is custom made.","100% Organic Cotton"],
+      "details": ["Several embroidery/printed designs available (Muse, NOT FROM PARIS, Happy Hoes, Boys Lie, Delulu, Logo, Hot Girls, Yacht, Art, Delulu Girl, Mommy)","All clothing is custom made.","100% Organic Cotton"],
       "description": "Burgundy Baby Top from the bymarccc womenswear collection, available in several embroidery/printed designs.",
       "unavailable": [],
       "colours": [{"id":"burgundy","name":"Burgundy","hex":"#5c1a2b"}],
       "chart": ["XS-S","M-L"],
-      "gallery": [{"src":"assets/img/gallery/w-burgundy-baby-top-art-e02e85e3.webp","w":1212,"h":1816},{"src": "assets/img/gallery/w-burgundy-baby-top-muse-f97af07b.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-paris-ad9acd34.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-happy-hoes-93db2072.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-boys-lie-67851c39.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-delulu-74c4b249.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-logo-7aa9f6a1.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-hot-girls-1510cd03.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-yacht-7114bb23.webp", "w": 1212, "h": 1816}]
+      "gallery": [{"src":"assets/img/gallery/w-burgundy-baby-top-art-e02e85e3.webp","w":1212,"h":1816},{"src": "assets/img/gallery/w-burgundy-baby-top-muse-f97af07b.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-paris-ad9acd34.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-happy-hoes-93db2072.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-boys-lie-67851c39.webp", "w": 1212, "h": 1816},{"src": "assets/img/gallery/w-burgundy-baby-top-delulu-74c4b249.webp", "w": 1212, "h": 1816},{"src":"assets/img/gallery/w-burgundy-baby-top-logo-9adc0c7f.webp","w":900,"h":1349},{"src": "assets/img/gallery/w-burgundy-baby-top-hot-girls-1510cd03.webp", "w": 1212, "h": 1816},{"src":"assets/img/gallery/w-burgundy-baby-top-yacht-6a9aa7fb.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-burgundy-baby-top-delulu-girl-87fccea3.webp","w":900,"h":1349},{"src":"assets/img/gallery/w-burgundy-baby-top-mommy-e6e01181.webp","w":900,"h":1349}]
     },
     "w-no-bra-tank-top": {
       "gender": "women",
