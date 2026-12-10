@@ -41,6 +41,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
   "products": {
 
   "archive-hot-girls-baby-top-white-xs-s": {
+    "saleZoom": 1.08,
     "id": "shopify:archive-hot-girls-baby-top-white-xs-s",
     "title": "HOT GIRLS BABY TOP WHITE",
     "price": 250,
@@ -80,6 +81,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     "railArchive": true
   },
   "archive-hot-girls-baby-top-black-xs-s": {
+    "saleZoom": 1.09,
     "id": "shopify:archive-hot-girls-baby-top-black-xs-s",
     "title": "HOT GIRLS BABY TOP BLACK",
     "price": 250,
@@ -163,6 +165,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     "railArchive": true
   },
   "archive-bymarccc-denim-corset-s": {
+    "saleZoom": 1.15,
     "id": "shopify:archive-bymarccc-denim-corset-s",
     "title": "BYMARCCC DENIM CORSET",
     "price": 350,
@@ -241,6 +244,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     "railArchive": true
   },
   "archive-red-cross-t-shirt-l": {
+    "saleZoom": 1.02,
     "id": "shopify:archive-red-cross-t-shirt-l",
     "title": "RED CROSS T-SHIRT",
     "price": 250,
@@ -280,6 +284,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     "railArchive": true
   },
   "archive-not-from-paris-polo-m": {
+    "saleZoom": 1.07,
     "id": "shopify:archive-not-from-paris-polo-m",
     "title": "NOT FROM PARIS POLO",
     "price": 250,
@@ -365,7 +370,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
   "archive-bymarccc-purple-sweatpants-s": {
     "id": "shopify:archive-bymarccc-purple-sweatpants-s",
     "title": "BYMARCCC PURPLE SWEATPANTS",
-    "price": 150,
+    "price": 400,
     "salePrice": 150,
     "currency": "RON",
     "gender": "women",
@@ -404,7 +409,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
   "archive-bymarccc-red-sweatpants-s": {
     "id": "shopify:archive-bymarccc-red-sweatpants-s",
     "title": "BYMARCCC RED SWEATPANTS",
-    "price": 150,
+    "price": 400,
     "salePrice": 150,
     "currency": "RON",
     "gender": "women",
@@ -909,6 +914,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     "railArchive": true
   },
   "archive-delulu-overcoat-s-m": {
+    "saleZoom": 1.02,
     "id": "shopify:archive-delulu-overcoat-s-m",
     "title": "DELULU OVERCOAT",
     "price": 700,
@@ -1625,10 +1631,10 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     "archive-men-chain-patch-jeans-40": {"id": "shopify:archive-men-chain-patch-jeans-40", "title": "CHAIN PATCH JEANS", "price": 500, "salePrice": 200, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["40"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-chain-patch-jeans-front.webp", "w": 1024, "h": 1536}, {"src": "assets/img/women-sale-rail/men-chain-patch-jeans-angle.webp", "w": 1024, "h": 1536}], "details": ["Size: 40"], "description": "", "cut": "", "railArchive": true},
     "archive-men-paris-patch-jeans-40": {"id": "shopify:archive-men-paris-patch-jeans-40", "title": "PARIS PATCH JEANS", "price": 500, "salePrice": 200, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["40"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-paris-patch-jeans-angle.webp", "w": 1024, "h": 1536}, {"src": "assets/img/women-sale-rail/men-paris-patch-jeans-front.webp", "w": 1024, "h": 1536}, {"src": "assets/img/women-sale-rail/men-paris-patch-jeans-back.webp", "w": 1024, "h": 1536}], "details": ["Size: 40"], "description": "", "cut": "", "railArchive": true},
     "archive-men-cross-belt-jeans-42": {"id": "shopify:archive-men-cross-belt-jeans-42", "title": "CROSS BELT JEANS", "price": 550, "salePrice": 250, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["42"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-cross-belt-jeans-front.webp", "w": 1024, "h": 1536}, {"src": "assets/img/women-sale-rail/men-cross-belt-jeans-angle.webp", "w": 1024, "h": 1536}, {"src": "assets/img/women-sale-rail/men-cross-belt-jeans-back.webp", "w": 1024, "h": 1536}], "details": ["Size: 42"], "description": "", "cut": "", "railArchive": true},
-    "archive-men-logo-sweatshirt-m": {"id": "shopify:archive-men-logo-sweatshirt-m", "title": "LOGO SWEATSHIRT", "price": 550, "salePrice": 200, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-logo-sweatshirt-front.webp", "w": 1315, "h": 1196}, {"src": "assets/img/women-sale-rail/men-logo-sweatshirt-angle.webp", "w": 1086, "h": 1448}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
-    "archive-men-world-is-yours-tshirt": {"id": "shopify:archive-men-world-is-yours-tshirt", "title": "WORLD IS YOURS T-SHIRT", "price": 250, "salePrice": 100, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-world-is-yours-tshirt-front.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-world-is-yours-tshirt-angle.webp", "w": 1024, "h": 1536}, {"src": "assets/img/women-sale-rail/men-world-is-yours-tshirt-back.webp", "w": 1692, "h": 1536}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
-    "archive-men-logo-turtleneck": {"id": "shopify:archive-men-logo-turtleneck", "title": "BYMARCCC LOGO TURTLENECK", "price": 300, "salePrice": 150, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-logo-turtleneck-front.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-logo-turtleneck-angle.webp", "w": 1692, "h": 1536}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
-    "archive-men-checkered-cross-hoodie": {"id": "shopify:archive-men-checkered-cross-hoodie", "title": "CHECKERED CROSS HOODIE", "price": 550, "salePrice": 200, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-checkered-cross-hoodie-front.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-checkered-cross-hoodie-angle.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-checkered-cross-hoodie-back.webp", "w": 1692, "h": 1536}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
+    "archive-men-logo-sweatshirt-m": {"saleZoom": 1.2, "id": "shopify:archive-men-logo-sweatshirt-m", "title": "LOGO SWEATSHIRT", "price": 550, "salePrice": 200, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"saleZoom": 1.2, "id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-logo-sweatshirt-front.webp", "w": 1315, "h": 1196}, {"src": "assets/img/women-sale-rail/men-logo-sweatshirt-angle.webp", "w": 1086, "h": 1448}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
+    "archive-men-world-is-yours-tshirt": {"saleZoom": 1.39, "id": "shopify:archive-men-world-is-yours-tshirt", "title": "WORLD IS YOURS T-SHIRT", "price": 250, "salePrice": 100, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"saleZoom": 1.39, "id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-world-is-yours-tshirt-front.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-world-is-yours-tshirt-angle.webp", "w": 1024, "h": 1536}, {"src": "assets/img/women-sale-rail/men-world-is-yours-tshirt-back.webp", "w": 1692, "h": 1536}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
+    "archive-men-logo-turtleneck": {"saleZoom": 1.32, "id": "shopify:archive-men-logo-turtleneck", "title": "BYMARCCC LOGO TURTLENECK", "price": 300, "salePrice": 150, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"saleZoom": 1.32, "id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-logo-turtleneck-front.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-logo-turtleneck-angle.webp", "w": 1692, "h": 1536}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
+    "archive-men-checkered-cross-hoodie": {"saleZoom": 1.15, "id": "shopify:archive-men-checkered-cross-hoodie", "title": "CHECKERED CROSS HOODIE", "price": 550, "salePrice": 200, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["M"], "colours": [{"saleZoom": 1.15, "id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-checkered-cross-hoodie-front.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-checkered-cross-hoodie-angle.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-checkered-cross-hoodie-back.webp", "w": 1692, "h": 1536}], "details": ["Size: M"], "description": "", "cut": "", "railArchive": true},
     "archive-men-plain-black-turtleneck": {"id": "shopify:archive-men-plain-black-turtleneck", "title": "PLAIN BLACK TURTLENECK", "price": 400, "salePrice": 150, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["L"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-plain-black-turtleneck-front.webp", "w": 997, "h": 1536}, {"src": "assets/img/women-sale-rail/men-plain-black-turtleneck-angle.webp", "w": 997, "h": 1536}], "details": ["Size: L"], "description": "", "cut": "", "railArchive": true},
     "archive-men-rainbow-patch-beanie": {"id": "shopify:archive-men-rainbow-patch-beanie", "title": "RAINBOW PATCH BEANIE", "price": 250, "salePrice": 100, "currency": "RON", "gender": "men", "collections": ["sales"], "chart": ["One Size"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/men-rainbow-patch-beanie-front.webp", "w": 1692, "h": 1536}, {"src": "assets/img/women-sale-rail/men-rainbow-patch-beanie-angle.webp", "w": 1692, "h": 1536}], "details": ["Size: One Size"], "description": "", "cut": "", "railArchive": true},
     "archive-sheer-cutout-jeans-38": {"id": "shopify:archive-sheer-cutout-jeans-38", "title": "SHEER CUTOUT JEANS", "price": 500, "salePrice": 200, "currency": "RON", "gender": "women", "collections": ["sales"], "chart": ["38"], "colours": [{"id": "default", "name": "Default", "hex": "#111111"}], "gallery": [{"src": "assets/img/women-sale-rail/women-sheer-cutout-jeans-front.webp", "w": 1025, "h": 1535}, {"src": "assets/img/women-sale-rail/women-sheer-cutout-jeans-angle.webp", "w": 1024, "h": 1536}], "details": ["Size: 38"], "description": "", "cut": "", "railArchive": true},
@@ -2394,7 +2400,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "salePrice": 250,
       "currency": "RON",
       "cut": "Womenswear",
-      "collections": ["jackets","sales"],
+      "collections": ["jackets"],
       "details": ["Tailored blazer","\"DELULU\" lapel embroidery","Black","All clothing is custom made.","100% Organic Cotton"],
       "description": "A tailored black blazer with \"DELULU\" embroidered on the lapel.",
       "unavailable": [],
@@ -2583,7 +2589,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "salePrice": 150,
       "currency": "RON",
       "cut": "Womenswear",
-      "collections": ["sales"],
+      "collections": [],
       "details": ["Fleece sweatpants","Elastic waist with drawstring","Purple","All clothing is custom made.","100% Organic Cotton"],
       "description": "Purple fleece sweatpants with drawstring waist and a signature graphic patch on the hip.",
       "unavailable": [],
@@ -2599,7 +2605,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "salePrice": 150,
       "currency": "RON",
       "cut": "Womenswear",
-      "collections": ["sales"],
+      "collections": [],
       "details": ["Fleece sweatpants","Elastic waist with drawstring","Red","All clothing is custom made.","100% Organic Cotton"],
       "description": "Red fleece sweatpants with drawstring waist and a signature graphic patch on the hip.",
       "unavailable": [],
