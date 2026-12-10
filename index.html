@@ -1142,6 +1142,7 @@
   .reel__thumb .shop__soldout { font-size: 6px; padding: 3px 4px 2.5px 5px; border-radius: 5px 0 0 0; letter-spacing: .06em; }
   .shop__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; transition: opacity .35s cubic-bezier(.22,1,.36,1); }
   .shop__img img.is-on { opacity: 1; }
+  .shop__img video.cbt-vid { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: transparent; }
 
   /* ---- rainbow scan (Pinterest-style): a soft colour sweep over the masked subject only ---- */
   .scanfx { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; opacity: 0;
@@ -1732,6 +1733,17 @@
         }, active);
         tee.href = '/custom-baby-tee.html';
         grid.appendChild(tee);
+        // Custom Baby Tee tile = looping muted video (the old photo stays as poster / fallback). Two versions side by side to compare: web-lite (32 KB) and HD (244 KB)
+        const tileVideo = (c, src, name) => { const im = c.querySelector('.shop__img img'); if (!im) return; const v = document.createElement('video');
+          v.className = 'cbt-vid'; v.src = src; v.poster = im.src; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.preload = 'metadata';
+          v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+          im.replaceWith(v); const n = c.querySelector('.shop__name'); if (n) n.textContent = name;
+          const go = () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+          if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? go() : v.pause()), { threshold: 0.2 }).observe(v); else go(); };
+        tileVideo(tee, 'assets/media/custom-baby-tee-lite.mp4', 'Custom Baby Tee — Lite');
+        const tee2 = card('custom-baby-tee', { title: 'Custom Baby Tee', gallery: [{ src: 'assets/img/custom-baby-tee/homepage-tile.webp', w: 640, h: 960 }] }, active);
+        tee2.href = '/custom-baby-tee.html'; grid.appendChild(tee2);
+        tileVideo(tee2, 'assets/media/custom-baby-tee-hd.mp4', 'Custom Baby Tee — HD');
       }
       const pruneScan = () => { if (gender === 'women' && active in SCAN_START) [...grid.querySelectorAll(':scope > .shop__card')].forEach((c, i) => { const pat = (Math.floor(i / 6) + SCAN_START[active]) % 2 ? SCAN_B : SCAN_A; if (!pat.includes(i % 6)) c.querySelectorAll('.scanfx').forEach(x => x.remove()); }); };
       pruneScan();
