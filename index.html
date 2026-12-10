@@ -1671,36 +1671,22 @@
       }
       if (!items.length) { grid.innerHTML = '<p class="shop__empty">COMING SOON</p>'; return; }
       if (active === 'denim') {
-        // MEN -> DENIM only: show just the first 2 (Zebra) products up front; everything else —
-        // remaining plain items plus the SKINNY JEANS / RELAXED JEANS swipeable carousels below —
-        // stays completely out of the DOM (no titles, cards, carousels or progress bars) until
-        // the shopper presses LOAD MORE. This gating is local to this branch, so LOAD MORE never
-        // appears on any other MEN tab, WOMEN, or CUSTOMIZE.
+        // MEN -> DENIM only (see the two layouts below). No LOAD MORE here; the other tabs keep theirs.
         const plain = items.filter(([, p]) => !p.denimGroup);
         const skinnyGroup = items.filter(([, p]) => p.denimGroup === 'skinny');
         const relaxedGroup = items.filter(([, p]) => p.denimGroup === 'relaxed');
-        const DENIM_INITIAL = 2;
-        const shownPlain = plain.slice(0, DENIM_INITIAL);
-        const restPlain = plain.slice(DENIM_INITIAL);
-        shownPlain.forEach(([k, p]) => grid.appendChild(card(k, p)));
-        const addDenimCarousel = (heading, group) => {
+        // no LOAD MORE any more: phone = two swipe rows (RELAXED FIT, then SKINNY); laptop / iPad (>= 900 px) = every pair on one swipe row
+        const REL_ORDER = ['m-art-print-jeans', 'm-sacred-cross-jeans', 'm-spike-stud-jeans', 'm-drip-jeans', 'art-jeans', 'm-light-blue-flare-jeans', 'm-grey-flare-jeans', 'm-black-flare-jeans'];
+        const relaxedRow = [...plain.filter(([, p]) => /relaxed/i.test(p.title || '')), ...REL_ORDER.map(k => relaxedGroup.find(([x]) => x === k)).filter(Boolean), ...relaxedGroup.filter(([k]) => !REL_ORDER.includes(k))];
+        const skinnyRow = [...plain.filter(([, p]) => !/relaxed/i.test(p.title || '')), ...skinnyGroup];
+        const addDenimRow = (heading, group) => {
           if (!group.length) return;
-          const h = document.createElement('h3'); h.className = 'shop__subhead'; h.textContent = heading; grid.appendChild(h);
-          const section = document.createElement('div'); section.className = 'sales__section'; grid.appendChild(section);
-          // Mounted only once revealed — mounting a slider into a hidden/zero-width container
-          // would miscompute its drag track and progress bar.
-          mountSalesSlider(section, group, { compact: true, rail: true, link: true });
+          if (heading) { const h = document.createElement('h3'); h.className = 'shop__subhead'; h.textContent = heading; grid.appendChild(h); }
+          const row = document.createElement('div'); row.className = 'sales__section'; grid.appendChild(row);
+          mountSalesSlider(row, group, { compact: true, rail: true, link: true });
         };
-        if (restPlain.length || skinnyGroup.length || relaxedGroup.length) {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'shop__loadmore'; b.textContent = 'LOAD MORE';
-          b.addEventListener('click', () => {
-            b.remove();
-            restPlain.forEach(([k, p]) => grid.appendChild(card(k, p)));
-            addDenimCarousel('RELAXED JEANS', relaxedGroup);
-            addDenimCarousel('SKINNY JEANS', skinnyGroup);
-          }, { once: true });
-          grid.appendChild(b);
-        }
+        if (matchMedia('(min-width: 900px)').matches) addDenimRow('', [...skinnyRow.filter(([, p]) => !p.denimGroup), ...relaxedRow.filter(([, p]) => !p.denimGroup), ...relaxedRow.filter(([, p]) => p.denimGroup), ...skinnyRow.filter(([, p]) => p.denimGroup)]);
+        else { addDenimRow('RELAXED FIT JEANS', relaxedRow); addDenimRow('SKINNY JEANS', skinnyRow); }
         return;
       }
       if (active === 'bottoms' && gender === 'women') {   // women BOTTOMS → DENIM · PANTS · LEGGINGS (tapping the chosen one again shows all)
@@ -1767,6 +1753,7 @@
     });
     { const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'shop__psearch'; sb.setAttribute('aria-label', 'Search'); sb.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg>'; sb.addEventListener('click', () => window.BMP_OPEN && window.BMP_OPEN()); const pill = document.createElement('div'); pill.className = 'shop__pill'; tabs.parentNode.insertBefore(pill, tabs); pill.append(tabs, sb); }   /* phone: round search inside the top pill, on the right */
     if ('IntersectionObserver' in window) { (window.__bymPill ||= new Map()); const io = new IntersectionObserver(es => { es.forEach(e => window.__bymPill.set(e.target, e.isIntersecting)); document.documentElement.classList.toggle('shop-pill', [...window.__bymPill.values()].some(Boolean)); }); io.observe(tabs.parentNode); }
+    matchMedia('(min-width: 900px)').addEventListener('change', () => { if (active === 'denim' && gender === 'men') render(); });
     render();
   }
   mount(document.getElementById('shop'), COLLECTIONS, 'men');
@@ -3806,6 +3793,7 @@
   .crumble { position: relative; background: #fff; }
   .crumble__sticky { position: relative; height: var(--ch, auto); overflow: hidden; display: grid; place-items: center; background: #fff; }
   .crumble__img { width: auto; height: auto; max-width: min(100%, 1100px); max-height: 100vh; max-height: 100svh; display: block; }   /* keeps its own shape: the particle canvas copies this exact box (no stretching sideways) */
+  @media (min-width: 900px) { .crumble__img { max-width: min(58%, 640px); max-height: 60vh; max-height: 60svh; } }   /* laptop / iPad: the campaign photo was far too big — about 60% of the screen height; phones untouched */
   #shopWomen { padding-bottom: 28px; border-top: 0; }
   #shop { padding-top: 12px; }
   .crumble__img.is-hidden { visibility: hidden; }
