@@ -1603,9 +1603,9 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
       state.listeners.add(() => { if ((state.size && /size/.test(sm.textContent)) || (state.design && /design/.test(sm.textContent))) sm.textContent = ''; });
       designsEl.classList.add('pdp-designs--mix'); designsEl.append(r1, r2, sm); sizesEl.hidden = true; if (sizesEl.previousElementSibling) sizesEl.previousElementSibling.hidden = true;
     } else if (dBtns.length >= 4 && sBtns.length && sBtns.length <= 3 && !sizesEl.hidden) {
-      // Baby tops: row 1 = the first designs (up to 6), then one row per size group (XS-S, then M-L) with a design (or two) either side
+      // Baby tops: row 1 = the first designs (4), then one row per size group (XS-S, then M-L) with a design (or two) either side
       const mk = c => { const d = document.createElement('div'); d.className = c; return d; }, span = c => { const d = document.createElement('span'); d.className = c; return d; };
-      const nTop = Math.min(6, dBtns.length - 4), top = dBtns.slice(0, nTop), side = dBtns.slice(nTop);
+      const nTop = Math.min(4, dBtns.length - 4), top = dBtns.slice(0, nTop), side = dBtns.slice(nTop);
       const half = Math.ceil(sBtns.length / 2), groups = [sBtns.slice(0, half), sBtns.slice(half)].filter(g => g.length);
       const slots = groups.length * 2, per = Array.from({ length: slots }, () => []);
       { const cnt = Array(slots).fill(Math.floor(side.length / slots)); for (let k = 0; k < side.length % slots; k++) cnt[k]++; let at = 0; cnt.forEach((c, k) => { per[k].push(...side.slice(at, at + c)); at += c; }); }   // sides filled in reading order (left→right, top→bottom), any extra goes to the first sides
