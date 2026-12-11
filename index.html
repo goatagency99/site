@@ -1798,6 +1798,32 @@
     const go = new URLSearchParams(location.search).get('go');
     if (go) {
       const [gd, col, sb] = go.split('-'), sec = document.getElementById(gd === 'men' ? 'shop' : 'shopWomen');
+      const salesSec = () => [document.getElementById('shopSales'), document.getElementById('shopSales2')].find(x => x && x.dataset.gender === gd && getComputedStyle(x).display !== 'none');
+      if (col === 'sales' && (document.getElementById('shopSales'))) {
+        // /saleswomen, /salesmen (+ /<piece>): pick that gender in section 2, land on its SALES rail, optionally open one piece
+        const item = (new URLSearchParams(location.search).get('item') || '').toLowerCase();
+        const slug = t => String(t || '').toLowerCase().replace(/\s+—\s+view product$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        document.querySelector(`#runway .lbr__g button[data-g="${gd}"]`)?.click();
+        let n = 0, off = false, picked = !item;
+        const stop = () => { off = true; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, stop, true)); };
+        ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stop, { capture: true, passive: true }));
+        const iv = setInterval(() => {
+          if (off || ++n > 83) { clearInterval(iv); return; }
+          let ss = salesSec();
+          if (!ss) { document.querySelector(`#runway .lbr__g button[data-g="${gd}"]`)?.click(); ss = salesSec(); }
+          if (!ss) return;
+          const rr = ss.querySelector('bym-women-sale-rail')?.shadowRoot;
+          if (!picked && rr) {
+            const gs = [...rr.querySelectorAll('.garment')], i = gs.findIndex(g => slug(g.getAttribute('aria-label')) === item || slug(g.getAttribute('aria-label')).startsWith(item));
+            const th = rr.querySelectorAll('.thumbs button');
+            if (i >= 0 && th[i]) { th[i].click(); picked = true; }
+          }
+          const top = ss.getBoundingClientRect().top;
+          if (Math.abs(top - 8) > 2) window.scrollTo({ top: scrollY + top - 8 });
+        }, 120);
+        history.replaceState(null, '', location.pathname);
+        throw 0;
+      }
       if (sec) {
         sec.querySelector(`.shop__tab[data-key="${col}"]`)?.click();
         if (sb) [...sec.querySelectorAll('button')].find(x => x.textContent.trim().toLowerCase() === sb)?.click();
