@@ -1353,7 +1353,7 @@
   }   /* a plain (non-sale) price in this rail card must read like an ordinary price, not a discount */
 </style>
 <script src="/assets/catalog.js?v=20261211wsale2"></script>
-<script src="/assets/women-sale-rail.js?v=38" defer></script>
+<script src="/assets/women-sale-rail.js?v=39" defer></script>
 <script src="/assets/lookbook-runway.js?v=13" defer></script>
 <script>
 (() => {
@@ -1816,7 +1816,7 @@
           if (!picked && rr) {
             const gs = [...rr.querySelectorAll('.garment')], i = gs.findIndex(g => slug(g.getAttribute('aria-label')) === item || slug(g.getAttribute('aria-label')).startsWith(item));
             const th = rr.querySelectorAll('.thumbs button');
-            if (i >= 0 && th[i]) { th[i].click(); picked = true; }
+            if (i >= 0 && th[i]) { const rl = ss.querySelector('bym-women-sale-rail'); if (rl) rl._holdUntil = Infinity; th[i].click(); picked = true; }   // linked piece stays in front until the visitor touches the rail
           }
           const top = ss.getBoundingClientRect().top;
           if (Math.abs(top - 8) > 2) window.scrollTo({ top: scrollY + top - 8 });
