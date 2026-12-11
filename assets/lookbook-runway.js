@@ -118,13 +118,18 @@
     }
     /* section 3 = that gender's shop, section 4 = that gender's SALES, then CUSTOMIZE, then the other gender's shop */
     var first = gender === 'men' ? men : women, other = gender === 'men' ? women : men;
-    [first, sales, cust, other].reduce(function (prev, el) { if (prev.nextElementSibling !== el) prev.after(el); return el; }, host);
-    var rail = sales.querySelector('bym-women-sale-rail');
-    if (sales.dataset.gender !== gender || !rail || rail.dataset.gender !== gender) {
-      sales.dataset.gender = gender;
-      var fresh = document.createElement('bym-women-sale-rail'); fresh.dataset.gender = gender;
-      if (rail) rail.replaceWith(fresh); else sales.querySelector('.shop__grid').appendChild(fresh);
+    var sales2 = document.getElementById('shopSales2'), otherG = gender === 'men' ? 'women' : 'men';
+    [first, sales, cust, other].concat(sales2 ? [sales2] : []).reduce(function (prev, el) { if (prev.nextElementSibling !== el) prev.after(el); return el; }, host);
+    function railFor(sec, g) {
+      var rail = sec.querySelector('bym-women-sale-rail');
+      if (sec.dataset.gender !== g || !rail || rail.dataset.gender !== g) {
+        sec.dataset.gender = g;
+        var fresh = document.createElement('bym-women-sale-rail'); fresh.dataset.gender = g;
+        if (rail) rail.replaceWith(fresh); else sec.querySelector('.shop__grid').appendChild(fresh);
+      }
     }
+    railFor(sales, gender);
+    if (sales2) railFor(sales2, otherG);   /* phone: the other gender's SALES sits under its shop too (hidden on laptop) */
   }
 
   function fill(host) {

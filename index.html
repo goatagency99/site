@@ -1087,6 +1087,13 @@
   <div class="shop__grid" role="tabpanel"></div>
 </section>
 
+<!-- SECTION 4b (phone only) — SALES of the OTHER gender, right under that gender's shop (placeShops keeps it there) -->
+<section class="shop shop--sales shop--sales2" id="shopSales2" aria-label="bymarccc sales" data-gender="men">
+  <h2 class="shop__title">SALES</h2>
+  <div class="shop__grid shop__grid--sales"><bym-women-sale-rail data-gender="men"></bym-women-sale-rail></div>
+</section>
+<style>@media (min-width: 900px) { #shopSales2 { display: none !important; } }</style>
+
 <style>
   .shop { background: #fff; color: #111; padding: clamp(28px, 5vw, 56px) 0 clamp(56px, 8vw, 110px); font-family: "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif; }
   .shop__title--bold { font-weight: 700; font-size: 13px; letter-spacing: .3em; margin: 0 0 4px; }
@@ -1345,9 +1352,9 @@
     .shop .salerail--mini .sales__progress { margin-top: 14px; }
   }   /* a plain (non-sale) price in this rail card must read like an ordinary price, not a discount */
 </style>
-<script src="/assets/catalog.js?v=20261211wsale1"></script>
-<script src="/assets/women-sale-rail.js?v=37" defer></script>
-<script src="/assets/lookbook-runway.js?v=12" defer></script>
+<script src="/assets/catalog.js?v=20261211wsale2"></script>
+<script src="/assets/women-sale-rail.js?v=38" defer></script>
+<script src="/assets/lookbook-runway.js?v=13" defer></script>
 <script>
 (() => {
   'use strict';

@@ -101,15 +101,16 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
         "hex": "#111111"
       }
     ],
+    "cardGallery": [{         "src": "assets/img/women-sale-rail/w-sale-butterfly-black-baby-top-side.webp",         "w": 645,         "h": 1280       }],
     "gallery": [
-      {
-        "src": "assets/img/women-sale-rail/w-sale-butterfly-black-baby-top-side.webp",
-        "w": 645,
-        "h": 1280
-      },
       {
         "src": "assets/img/women-sale-rail/w-sale-butterfly-black-baby-top-front.webp",
         "w": 1055,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-butterfly-black-baby-top-side.webp",
+        "w": 645,
         "h": 1280
       }
     ],
@@ -141,15 +142,16 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
         "hex": "#ffffff"
       }
     ],
+    "cardGallery": [{         "src": "assets/img/women-sale-rail/w-sale-butterfly-white-baby-top-side.webp",         "w": 679,         "h": 1280       }],
     "gallery": [
-      {
-        "src": "assets/img/women-sale-rail/w-sale-butterfly-white-baby-top-side.webp",
-        "w": 679,
-        "h": 1280
-      },
       {
         "src": "assets/img/women-sale-rail/w-sale-butterfly-white-baby-top-front.webp",
         "w": 1031,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-butterfly-white-baby-top-side.webp",
+        "w": 679,
         "h": 1280
       }
     ],
@@ -181,15 +183,16 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
         "hex": "#111111"
       }
     ],
+    "cardGallery": [{         "src": "assets/img/women-sale-rail/w-sale-holographic-logo-black-baby-top-side.webp",         "w": 613,         "h": 1280       }],
     "gallery": [
-      {
-        "src": "assets/img/women-sale-rail/w-sale-holographic-logo-black-baby-top-side.webp",
-        "w": 613,
-        "h": 1280
-      },
       {
         "src": "assets/img/women-sale-rail/w-sale-holographic-logo-black-baby-top-front.webp",
         "w": 1081,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-holographic-logo-black-baby-top-side.webp",
+        "w": 613,
         "h": 1280
       }
     ],
@@ -221,15 +224,16 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
         "hex": "#ffffff"
       }
     ],
+    "cardGallery": [{         "src": "assets/img/women-sale-rail/w-sale-eiffel-tower-white-baby-top-side.webp",         "w": 712,         "h": 1280       }],
     "gallery": [
-      {
-        "src": "assets/img/women-sale-rail/w-sale-eiffel-tower-white-baby-top-side.webp",
-        "w": 712,
-        "h": 1280
-      },
       {
         "src": "assets/img/women-sale-rail/w-sale-eiffel-tower-white-baby-top-front.webp",
         "w": 1040,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-eiffel-tower-white-baby-top-side.webp",
+        "w": 712,
         "h": 1280
       }
     ],
@@ -261,16 +265,17 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
         "hex": "#111111"
       }
     ],
+    "cardGallery": [{         "src": "assets/img/women-sale-rail/w-sale-pop-girl-black-baby-top-side.webp",         "w": 843,         "h": 1280       }],
     "gallery": [
-      {
-        "src": "assets/img/women-sale-rail/w-sale-pop-girl-black-baby-top-side.webp",
-        "w": 843,
-        "h": 1280
-      },
       {
         "src": "assets/img/women-sale-rail/w-sale-pop-girl-black-baby-top-front.webp",
         "w": 1079,
         "h": 1275
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-pop-girl-black-baby-top-side.webp",
+        "w": 843,
+        "h": 1280
       }
     ],
     "details": [
