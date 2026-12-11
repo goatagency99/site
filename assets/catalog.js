@@ -33,7 +33,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
   "model": {"height":176,"weight":62,"size":"36","modelMedia":[]},
   "apparelModel": {"height":184,"weight":74,"size":"M","modelMedia":[0],"text":"Model measurements: 184 cm & 74 kg. Model is wearing size M"},
   "palettes": {"jeans":[{"id":"burgundy","name":"Burgundy","hex":"#6B2535"},{"id":"grey","name":"Grey","hex":"#565656"},{"id":"red","name":"Red","hex":"#c9002e"},{"id":"blue","name":"Blue","hex":"#057CA7"},{"id":"brown","name":"Brown","hex":"#422A10"},{"id":"purple","name":"Purple","hex":"#8B4FD8"},{"id":"pink","name":"Pink","hex":"#E57BBE"},{"id":"green","name":"Green","hex":"#144E13"},{"id":"orange","name":"Orange","hex":"#E0701A"},{"id":"white","name":"White","hex":"#FFFFFF"}],"skinny":["burgundy","green","blue","white","purple","grey","red","pink","orange","brown"],"black":[{"id":"black","name":"Black","hex":"#111111"}],"jacket":["burgundy","pink","blue","red","white","brown","purple","orange","grey","green"]},
-  "collections": [{"key":"denim","label":"DENIM"},{"key":"tops","label":"TOPS"},{"key":"bottoms","label":"BOTTOMS"},{"key":"sales","label":"SALES"},{"key":"accessories","label":"ACCESSORIES"},{"key":"looks","label":"LOOKBOOK"}],
+  "collections": [{"key":"denim","label":"DENIM"},{"key":"tops","label":"TOPS"},{"key":"bottoms","label":"BOTTOMS"},{"key":"looks","label":"LOOKBOOK"},{"key":"accessories","label":"ACCESSORIES"},{"key":"sales","label":"SALES"}],
   "womenCollections": [{"key":"tops","label":"TOPS"},{"key":"bottoms","label":"BOTTOMS"},{"key":"accessories","label":"ACCESSORIES"},{"key":"sales","label":"SALES"},{"key":"looks","label":"LOOKBOOK"}],
   "customizeCollections": [{"key":"bags","label":"BAGS"}],
   "womenFeatured": {"tops":["w-love-authenticity-tee","w-burgundy-baby-top","w-sporty-top-ivory","w-delulu-blazer-2","w-black-windbreaker","w-burgundy-burberry-windbreaker","w-satin-shirt","w-logo-vest","w-tiramisu-hoodie-black","w-tiramisu-hoodie-burgundy","w-tiramisu-hoodie-white","w-tiramisu-hoodie-grey","w-tiramisu-hoodie-pink","w-skyblue-hoodie","w-black-logo-windbreaker","w-white-logo-windbreaker","w-burgundy-long-sleeve","w-burgundy-zip-hoodie","w-sporty-top","w-white-baby-top","w-blue-zip-hoodie","w-hot-pink-zip-hoodie","w-red-zip-hoodie","w-pink-zip-hoodie","w-muse-blazer","w-hg-delulu-blazer","w-blue-baby-top","w-white-baby-top-1","w-pink-baby-top","w-grey-baby-top","w-yellow-baby-top","w-no-bra-tank-top"],"bottoms":["w-sequin-lace-short","w-logo-leggings","w-mini-bag-jeans-blackwash-black","w-mini-bag-jeans-burgundy","w-lace-jean","w-transparent-jean","w-black-wind-pants","w-burgundy-wind-pants","w-grey-pants","w-pink-pants","w-logo-flare-jeans","w-logo-flare-leggings","w-walking-art-black-jeans","w-mini-bag-jeans-blackwash-burgundy","w-mini-bag-jeans-black","w-red-pants","w-black-pants"],"jackets":["w-white-logo-windbreaker","w-black-logo-windbreaker"],"accessories":["w-white-shoulder-bag","w-burgundy-shoulder-bag"]},
@@ -71,6 +71,206 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
         "src": "assets/img/women-sale-rail/piece-107.webp",
         "w": 986,
         "h": 1280
+      }
+    ],
+    "details": [
+      "Size: XS–S"
+    ],
+    "description": "",
+    "cut": "",
+    "railArchive": true
+  },
+  "archive-butterfly-black-baby-top-xs-s": {
+    "saleZoom": 1.08,
+    "id": "shopify:archive-butterfly-black-baby-top-xs-s",
+    "title": "BUTTERFLY BABY TOP BLACK",
+    "price": 250,
+    "salePrice": 150,
+    "currency": "RON",
+    "gender": "women",
+    "collections": [
+      "sales"
+    ],
+    "chart": [
+      "XS–S"
+    ],
+    "colours": [
+      {
+        "id": "default",
+        "name": "Default",
+        "hex": "#111111"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/img/women-sale-rail/w-sale-butterfly-black-baby-top-side.webp",
+        "w": 645,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-butterfly-black-baby-top-front.webp",
+        "w": 1055,
+        "h": 1280
+      }
+    ],
+    "details": [
+      "Size: XS–S"
+    ],
+    "description": "",
+    "cut": "",
+    "railArchive": true
+  },
+  "archive-butterfly-white-baby-top-xs-s": {
+    "saleZoom": 1.08,
+    "id": "shopify:archive-butterfly-white-baby-top-xs-s",
+    "title": "BUTTERFLY BABY TOP WHITE",
+    "price": 250,
+    "salePrice": 150,
+    "currency": "RON",
+    "gender": "women",
+    "collections": [
+      "sales"
+    ],
+    "chart": [
+      "XS–S"
+    ],
+    "colours": [
+      {
+        "id": "default",
+        "name": "Default",
+        "hex": "#ffffff"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/img/women-sale-rail/w-sale-butterfly-white-baby-top-side.webp",
+        "w": 679,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-butterfly-white-baby-top-front.webp",
+        "w": 1031,
+        "h": 1280
+      }
+    ],
+    "details": [
+      "Size: XS–S"
+    ],
+    "description": "",
+    "cut": "",
+    "railArchive": true
+  },
+  "archive-holographic-logo-black-baby-top-xs-s": {
+    "saleZoom": 1.08,
+    "id": "shopify:archive-holographic-logo-black-baby-top-xs-s",
+    "title": "HOLOGRAPHIC LOGO BABY TOP BLACK",
+    "price": 250,
+    "salePrice": 150,
+    "currency": "RON",
+    "gender": "women",
+    "collections": [
+      "sales"
+    ],
+    "chart": [
+      "XS–S"
+    ],
+    "colours": [
+      {
+        "id": "default",
+        "name": "Default",
+        "hex": "#111111"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/img/women-sale-rail/w-sale-holographic-logo-black-baby-top-side.webp",
+        "w": 613,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-holographic-logo-black-baby-top-front.webp",
+        "w": 1081,
+        "h": 1280
+      }
+    ],
+    "details": [
+      "Size: XS–S"
+    ],
+    "description": "",
+    "cut": "",
+    "railArchive": true
+  },
+  "archive-eiffel-tower-white-baby-top-xs-s": {
+    "saleZoom": 1.08,
+    "id": "shopify:archive-eiffel-tower-white-baby-top-xs-s",
+    "title": "EIFFEL TOWER BABY TOP WHITE",
+    "price": 250,
+    "salePrice": 150,
+    "currency": "RON",
+    "gender": "women",
+    "collections": [
+      "sales"
+    ],
+    "chart": [
+      "XS–S"
+    ],
+    "colours": [
+      {
+        "id": "default",
+        "name": "Default",
+        "hex": "#ffffff"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/img/women-sale-rail/w-sale-eiffel-tower-white-baby-top-side.webp",
+        "w": 712,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-eiffel-tower-white-baby-top-front.webp",
+        "w": 1040,
+        "h": 1280
+      }
+    ],
+    "details": [
+      "Size: XS–S"
+    ],
+    "description": "",
+    "cut": "",
+    "railArchive": true
+  },
+  "archive-pop-girl-black-baby-top-xs-s": {
+    "saleZoom": 1.08,
+    "id": "shopify:archive-pop-girl-black-baby-top-xs-s",
+    "title": "POP GIRL BABY TOP BLACK",
+    "price": 250,
+    "salePrice": 150,
+    "currency": "RON",
+    "gender": "women",
+    "collections": [
+      "sales"
+    ],
+    "chart": [
+      "XS–S"
+    ],
+    "colours": [
+      {
+        "id": "default",
+        "name": "Default",
+        "hex": "#111111"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "assets/img/women-sale-rail/w-sale-pop-girl-black-baby-top-side.webp",
+        "w": 843,
+        "h": 1280
+      },
+      {
+        "src": "assets/img/women-sale-rail/w-sale-pop-girl-black-baby-top-front.webp",
+        "w": 1079,
+        "h": 1275
       }
     ],
     "details": [
@@ -2283,6 +2483,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     },
     "w-cap-1": {
       "gender": "women",
+      "genders": ["women", "men"],
       "id": "shopify:cap-1",
       "title": "Cap",
       "price": 200,
@@ -2318,6 +2519,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     },
     "w-art-dept-embroidered": {
       "gender": "women",
+      "genders": ["women", "men"],
       "id": "shopify:art-dept-embroidered",
       "title": "ART DEPT",
       "price": 200,
@@ -2334,6 +2536,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     "w-cap-2": {
       "designs": ["Delulu","PARIS","Hot Girls","Muse"],
       "gender": "women",
+      "genders": ["women", "men"],
       "id": "shopify:cap-2",
       "title": "Cap (embroidered)",
       "price": 250,
@@ -2442,6 +2645,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     },
     "w-white-shoulder-bag": {
       "gender": "women",
+      "genders": ["women", "men"],
       "id": "bymarccc:white-shoulder-bag",
       "title": "IVORY SHOULDER BAG",
       "price": 400,
@@ -2457,6 +2661,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
     },
     "w-burgundy-shoulder-bag": {
       "gender": "women",
+      "genders": ["women", "men"],
       "id": "bymarccc:burgundy-shoulder-bag",
       "title": "BURGUNDY SHOULDER BAG",
       "price": 400,
