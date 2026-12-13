@@ -1799,7 +1799,7 @@
     if (go) {
       const [gd, col, sb] = go.split('-'), sec = document.getElementById(gd === 'men' ? 'shop' : 'shopWomen');
       const salesSec = () => [document.getElementById('shopSales'), document.getElementById('shopSales2')].find(x => x && x.dataset.gender === gd && getComputedStyle(x).display !== 'none');
-      if (col === 'sales' && (document.getElementById('shopSales'))) {
+      if (col === 'sales' && document.getElementById('shopSales') && !(gd === 'men' && matchMedia('(min-width:900px)').matches)) {
         // /saleswomen, /salesmen (+ /<piece>): pick that gender in section 2, land on its SALES rail, optionally open one piece
         const item = (new URLSearchParams(location.search).get('item') || '').toLowerCase();
         const slug = t => String(t || '').toLowerCase().replace(/\s+—\s+view product$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
