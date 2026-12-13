@@ -176,13 +176,13 @@ body.is-custom-bag-page #gallery { display: none; }
 .pdp-service__panel.is-open { grid-template-rows: 1fr; }
 .pdp-service__body { padding: 0 0 16px 44px; font-size: 14px; line-height: 1.6; color: #333; white-space: pre-line; }
 #svc-member-p .pdp-service__body, #svc-split-p .pdp-service__body { padding: 8px 0 18px; white-space: normal; }
-.pdp-members { border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px #e4e4e1; }
-.pdp-members__top { background: #111; color: #fff; padding: 20px 20px 18px; }
+.pdp-members { border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px #e4e4e1; background: #fff; }
+.pdp-members__top { background: #F0F0F0; color: #111; padding: 20px 20px 18px; }
 .pdp-members__brand { margin: 0 0 10px; font-size: 15px; font-weight: 700; letter-spacing: .08em; }
-.pdp-members__lead { margin: 0 0 14px; font-size: 14px; color: #cfcfcf; }
+.pdp-members__lead { margin: 0 0 14px; font-size: 14px; color: #555; }
 .pdp-members__benefits { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .pdp-members__benefits li { font-size: 13.5px; display: flex; align-items: center; gap: 10px; }
-.pdp-members__check { color: #fff; font-weight: 700; }
+.pdp-members__check { color: #111; font-weight: 700; }
 .pdp-members__bottom { background: #fff; color: #111; padding: 18px 20px; }
 .pdp-members__soon { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
 .pdp-members__cta { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; text-decoration: none; }
@@ -232,6 +232,14 @@ body.is-custom-bag-page #gallery { display: none; }
 .pdp-acc__body ul { margin: 0; padding: 0; list-style: none; }
 .pdp-acc__body li::before { content: "· "; }
 @media (prefers-reduced-motion: reduce) { .pdp-acc__panel { transition: none; } }
+/* open/close: text slides + fades in smoothly (like thekriptstore), no abrupt blocks */
+.pdp-service__panel > div > *, .pdp-acc__panel > div > * { opacity: 0; transform: translateY(-8px); transition: opacity .25s ease, transform .35s var(--ease); }
+.pdp-service__panel.is-open > div > *, .pdp-acc__panel.is-open > div > * { opacity: 1; transform: none; transition: opacity .4s ease .12s, transform .45s var(--ease) .1s; }
+.pdp-service__panel, .pdp-acc__panel { transition: grid-template-rows .42s var(--ease); }
+.pdp-service__chev { transition: transform .3s var(--ease); }
+.pdp-service__row[aria-expanded="true"] .pdp-service__chev { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .pdp-service__panel > div > *, .pdp-acc__panel > div > * { transition: none !important; transform: none; } }
+
 
 /* ---------- Sticky purchase bar ---------- */
 .pdp-bar {
@@ -1238,7 +1246,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
   const POLICY = { freeReturns: true, freeShippingMembers: true };   // show the row text only if these are the real policies
   const MEMBERSHIP = {
     title: 'BYMARCCC MEMBERS',
-    text: 'Join the <img src="/assets/img/alien-logo.png" alt="" style="height:1em;width:auto;vertical-align:-.12em;filter:invert(1);margin:0 .15em"> FAM.',
+    text: 'Join the <img src="/assets/img/alien-logo.png" alt="" style="height:1em;width:auto;vertical-align:-.12em;margin:0 .15em"> FAM.',
     benefits: ['Up to 30% off & free shipping & returns', 'Early access to new drops', 'Your own playlist'],
     comingSoonTitle: 'Membership sign-ups open very soon.',
     comingSoonBody: "We're putting the finishing touches on the members area \u2014 check back in a little while.",
