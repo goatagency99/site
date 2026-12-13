@@ -4308,6 +4308,31 @@ body.pdp .ai-launch{--ai-offset:92px}
   .site-footer__inner { grid-template-columns: 1fr; row-gap: 30px; padding-bottom: 36px; }
   .site-footer__bottom { flex-direction: column; align-items: flex-start; gap: 10px; padding-bottom: 24px; }
 }
+
+.site-footer__h--app { margin-top: 26px; }
+.site-footer__apps { display: flex; gap: 26px; flex-wrap: wrap; }
+.site-footer .site-footer__app { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 500; line-height: 1.4; }
+.site-footer__app svg { width: 24px; height: 24px; flex: none; }
+.site-footer .site-footer__app.is-soon { color: var(--sf-ink); opacity: .45; cursor: default; }
+@media (max-width: 560px) {
+  .site-footer { background: #fff; padding: 36px 24px 0; }
+  .site-footer__inner { row-gap: 0; padding-bottom: 28px; }
+  .site-footer__brand { padding-bottom: 26px; }
+  .site-footer__col[aria-label] { border-top: 1px solid var(--sf-line); }
+  .site-footer__col[aria-label] .site-footer__h { margin: 0; padding: 24px 0; font-size: 17px; font-weight: 700; letter-spacing: .1em; color: var(--sf-ink); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .site-footer__col[aria-label] .site-footer__h::after { content: ""; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .25s ease; }
+  .site-footer__col[aria-label].is-open .site-footer__h::after { transform: translateY(2px) rotate(-135deg); }
+  .site-footer__col[aria-label] > :not(.site-footer__h) { display: none; }
+  .site-footer__col[aria-label].is-open > a, .site-footer__col[aria-label].is-open > details { display: block; }
+  .site-footer__col[aria-label].is-open { padding-bottom: 18px; }
+  .site-footer__follow { border-top: 1px solid var(--sf-line); padding-top: 28px; }
+  .site-footer__follow .site-footer__h { font-size: 17px; font-weight: 700; letter-spacing: .1em; color: var(--sf-ink); margin-bottom: 20px; }
+  .site-footer__social { gap: 18px; }
+  .site-footer__social a { width: 46px; height: 46px; border: 0; border-radius: 0; background: none; }
+  .site-footer__social svg { width: 34px; height: 34px; }
+  .site-footer__apps { gap: 40px; }
+  .site-footer__app { font-size: 20px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .site-footer, .site-footer__social a { transition: none; }
 }
@@ -4351,18 +4376,19 @@ body.pdp .ai-launch{--ai-offset:92px}
         </div>
       </details>
     </nav>
-    <div class="site-footer__col">
-      <p class="site-footer__h">Connect</p>
+    <div class="site-footer__col site-footer__follow">
+      <p class="site-footer__h">Follow us</p>
       <div class="site-footer__social" aria-label="bymarccc on social media">
-        <a href="https://www.instagram.com/bymarccc/" target="_blank" rel="noopener" aria-label="bymarccc on Instagram">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
-        </a>
-        <a href="https://www.tiktok.com/@bymarccc" target="_blank" rel="noopener" aria-label="bymarccc on TikTok">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 3c.4 2.2 1.9 3.7 4.1 3.9v2.6c-1.4 0-2.8-.4-4-1.2v6.4a5.4 5.4 0 1 1-5.4-5.4c.3 0 .6 0 .9.1v2.7a2.7 2.7 0 1 0 1.9 2.6V3h2.5z"/></svg>
-        </a>
-        <a href="https://x.com/bymarccc_?s=11" target="_blank" rel="noopener" aria-label="bymarccc on X">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700" fill="currentColor">X</text></svg>
-        </a>
+        <a href="https://www.instagram.com/bymarccc/" target="_blank" rel="noopener" aria-label="bymarccc on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg></a>
+        <a href="https://www.tiktok.com/@bymarccc" target="_blank" rel="noopener" aria-label="bymarccc on TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 3c.4 2.2 1.9 3.7 4.1 3.9v2.6c-1.4 0-2.8-.4-4-1.2v6.4a5.4 5.4 0 1 1-5.4-5.4c.3 0 .6 0 .9.1v2.7a2.7 2.7 0 1 0 1.9 2.6V3h2.5z"/></svg></a>
+        <a href="https://www.facebook.com/bymarccc" target="_blank" rel="noopener" aria-label="bymarccc on Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3z"/></svg></a>
+        <a href="https://x.com/bymarccc_?s=11" target="_blank" rel="noopener" aria-label="bymarccc on X"><svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.5" text-anchor="middle" font-size="14" font-family="Helvetica, Arial, sans-serif" font-weight="700" fill="currentColor">X</text></svg></a>
+        <a href="https://www.pinterest.com/bymarccc/" target="_blank" rel="noopener" aria-label="bymarccc on Pinterest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10.6 20.5l1.7-7.2M9.6 12.2c-.6-2.6 1.2-4.2 3-4.2 1.9 0 2.9 1.3 2.9 2.8 0 2-1.1 3.6-2.7 3.6-.9 0-1.5-.6-1.3-1.5"/></svg></a>
+      </div>
+      <p class="site-footer__h site-footer__h--app">Download the app</p>
+      <div class="site-footer__apps">
+        <a class="site-footer__app" href="https://apps.apple.com/ro/app/bymarccc/id6840714025" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iOS</span></a>
+        <a class="site-footer__app is-soon" href="#" aria-disabled="true" title="Coming soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.500v17l15-8.500L5 3.500z"/><path d="M5 3.500l9.500 8.500L5 20.500"/></svg><span>Android</span></a>
       </div>
     </div>
   </div>
@@ -4388,6 +4414,7 @@ body.pdp .ai-launch{--ai-offset:92px}
   const y = footer.querySelector('[data-year]');
   if (y) y.textContent = String(new Date().getFullYear());
 
+  footer.querySelectorAll('.site-footer__col[aria-label] .site-footer__h').forEach(h => h.addEventListener('click', () => { if (matchMedia('(max-width: 560px)').matches) h.parentElement.classList.toggle('is-open'); }));
   footer.querySelectorAll('a[data-shop]').forEach(a => {
     a.addEventListener('click', e => {
       if (a.hasAttribute('aria-disabled')) { e.preventDefault(); return; }
@@ -5483,7 +5510,7 @@ html.is-vp-drag, html.is-vp-drag * { -webkit-user-select: none !important; user-
   // silently corrupted Back/Forward after 2+ hops. Guard it like the
   // codebase's other "run once" scripts.
   if (window.BYM_NAV) return;
-  const CONTENT_IDS = ['play','runway','zebra','shop','shopCustomize','shopSales','crumble','shopWomen','reel','fp','fpTab','siteFooter','bagPill','pdpHeader','backdrop','ctlDrawer','cart','wl','qa','sizeModal','coGrid','coThankYou','membersMain']; // coGrid/coThankYou: checkout.html's two content roots. membersMain: members.html's single content root. shopCustomize: the homepage's CUSTOMIZE tab section, missing from this list until now (harmless while index.html was never a navigate() target itself, but broke its own mount() call once navigating TO index.html via SPA became possible). All added so BYM_NAV can splice those pages in like a product page.
+  const CONTENT_IDS = ['play','runway','zebra','shop','shopCustomize','shopSales','shopSales2','crumble','shopWomen','reel','fp','fpTab','siteFooter','bagPill','pdpHeader','backdrop','ctlDrawer','cart','wl','qa','sizeModal','coGrid','coThankYou','membersMain']; // coGrid/coThankYou: checkout.html's two content roots. membersMain: members.html's single content root. shopCustomize: the homepage's CUSTOMIZE tab section, missing from this list until now (harmless while index.html was never a navigate() target itself, but broke its own mount() call once navigating TO index.html via SPA became possible). All added so BYM_NAV can splice those pages in like a product page.
   const isContent = el => el.nodeType === 1 && (
     (el.id && CONTENT_IDS.indexOf(el.id) !== -1) ||
     (el.tagName === 'MAIN' && el.classList.contains('pdp-page'))
@@ -6206,5 +6233,6 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 (function(){var go=function(e){var t=e.target.closest&&e.target.closest('.shop__applink');if(!t)return;e.preventDefault();e.stopPropagation();window.open('https://apps.apple.com/app/id6840714025','_blank','noopener');};
 document.addEventListener('click',go,true);document.addEventListener('keydown',function(e){if(e.key==='Enter')go(e);},true);})();
 </script>
+<script src="/assets/bottom-nav.js?v=1" defer></script>
 </body>
 </html>
