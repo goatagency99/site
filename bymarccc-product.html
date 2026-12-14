@@ -225,10 +225,10 @@ body.is-custom-bag-page #gallery { display: none; }
 .pdp-acc__btn { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 0; border: 0; background: none; text-align: left; font-weight: 400; font-size: 16px; }
 .pdp-acc__btn::after { content: "+"; font-weight: 400; font-size: 20px; line-height: 1; }
 .pdp-acc__btn[aria-expanded="true"]::after { content: "−"; }
-.pdp-seen { margin: 26px 0 18px; }
+.pdp-seen { margin: 0 auto; padding: 26px 16px 28px; max-width: 1320px; box-sizing: border-box; }
 .pdp-seen[hidden] { display: none; }
 .pdp-seen__h { margin: 0 0 14px; font-size: 14px; font-weight: 600; letter-spacing: .08em; }
-.pdp-seen__row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-right: -16px; padding-right: 16px; }
+.pdp-seen__row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
 .pdp-seen__row::-webkit-scrollbar { display: none; }
 .pdp-seen__row img { flex: 0 0 62%; max-width: 300px; width: 62%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; scroll-snap-align: start; background: #f2f2f0; }
 .pdp-acc__btn { -webkit-tap-highlight-color: transparent; }
@@ -1005,9 +1005,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
 
       
 
-      <section class="pdp-seen" id="pdpSeen" hidden><h3 class="pdp-seen__h">AS SEEN ON YOU</h3><div class="pdp-seen__row" id="pdpSeenRow"></div></section>
-
-      <div class="pdp-acc">
+            <div class="pdp-acc">
         <div class="pdp-acc__row">
           <button class="pdp-acc__btn" type="button" aria-expanded="false" aria-controls="accDetails" data-acc>Details</button>
           <div class="pdp-acc__panel" id="accDetails"><div><div class="pdp-acc__body" id="detailsBody"></div></div></div>
@@ -1038,6 +1036,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
       </div>
     </section>
   </div>
+  <section class="pdp-seen" id="pdpSeen" hidden><h3 class="pdp-seen__h">AS SEEN ON YOU</h3><div class="pdp-seen__row" id="pdpSeenRow"></div></section>
   <!-- The Zebra Patch Collection ad: every MEN product page, right above RECOMMENDATIONS (filled by assets/zebra-ad.js) -->
   <section class="zad" id="zebraAd" hidden></section>
   <!-- RECOMMENDATIONS: similar pieces (same type / category / gender), one continuous grey strip, each card flips through its own photos -->
@@ -1130,7 +1129,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
   <div class="pdp-modal__foot" id="sgFoot"></div>
 </div>
 
-<script src="/assets/catalog.js?v=20261214d"></script>
+<script src="/assets/catalog.js?v=20261214e"></script>
 <script>
 /* =====================================================================
    bymarccc product page — catalogue template (?p=skinny|relaxed)
