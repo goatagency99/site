@@ -1186,6 +1186,8 @@
   .shop__bars i.is-on { background: #111; }
   .shop__meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12.5px; letter-spacing: .04em; }
   .shop__name { text-transform: uppercase; }
+  .shop__dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+  .shop__dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
   /* editorial grid (Jacquemus-style): bigger photos, tiny gaps, only a small name — price lives on the product page (sale grids keep their prices) */
   .shop__grid:not(.shop__grid--sales) { gap: clamp(16px, 2.4vw, 26px) clamp(4px, 1vw, 8px); padding: 0 clamp(6px, 1.6vw, 24px); }
   .shop__grid:not(.shop__grid--sales) > .shop__card .shop__price { display: none; }
@@ -1352,7 +1354,7 @@
     .shop .salerail--mini .sales__progress { margin-top: 14px; }
   }   /* a plain (non-sale) price in this rail card must read like an ordinary price, not a discount */
 </style>
-<script src="/assets/catalog.js?v=20261214bambi"></script>
+<script src="/assets/catalog.js?v=20261214b"></script>
 <script src="/assets/women-sale-rail.js?v=39" defer></script>
 <script src="/assets/lookbook-runway.js?v=14" defer></script>
 <script>
@@ -1380,6 +1382,8 @@
   // trial: on these 3 the size is written horizontally (Ksubi-style), so Mark can compare with the vertical one
   const SIZE_FLAT = new Set();   // trial over: every SALES size is the small vertical tag
   const sizeTag = (size, key) => !size || /one.?size/i.test(size) ? '' : SIZE_FLAT.has(key) ? `<span class="shop__sizeflat">SIZE: ${size}</span>` : `<span class="shop__newtag shop__looktag shop__sizetag">SIZE: ${size}</span>`;
+  const HOME_TITLE = { 'w-mini-bag-jeans-burgundy': 'BLUE MINI BAG JEANS', 'w-walking-art-blue-jeans': 'Walking Art Jeans' };   // homepage only
+  const HOME_DOTS = { 'w-pink-pants': ['#b8b8b8', '#e3241b', '#111111', '#f2c4cf'], 'w-logo-flare-jeans': ['#efe9dc', '#111111'], 'w-lace-jean': ['#111111', '#9a9a9a'], 'w-mini-bag-jeans-blackwash-black': ['#111111', '#6B2535'], 'w-mini-bag-jeans-burgundy': ['#111111', '#6B2535'], 'w-walking-art-blue-jeans': ['#3b6fb6', '#111111'] };   // homepage colour dots next to the title (BOTTOMS)
   function card(key, p, tab) {
     const look = (p.collections || []).includes('looks') && (tab === 'looks' || /^LOOK\s*\d/i.test(p.title || '')) && (p.lookNo ? 'LOOK ' + p.lookNo : ((p.title || '').match(/^LOOK\s*\d+/i) || [''])[0].toUpperCase());   // SHOP THE LOOK: "LOOK n" written vertically top-left, price only
     const topsCover = tab === 'tops' ? ({
@@ -1389,7 +1393,7 @@
     const imgs = look ? [p.lookCover || (p.gallery || [])[0]].filter(Boolean) : topsCover ? [topsCover] : (p.cardGallery || p.gallery || []).slice(0, 9);   // up to 9 dots — the product page's model photos; a product with 2 photos shows 2
     const a = document.createElement('a'); a.className = 'shop__card' + (p.soldOut ? ' is-soldout' : '') + (p.membersOnly ? ' is-members' : ''); a.href = 'bymarccc-product.html?p=' + key;
     a.innerHTML = `<span class="shop__img">${look ? `<span class="shop__newtag shop__looktag">${look}</span>` : newTag(key)}${scanFx(key)}${p.soldOut ? '<span class="shop__soldout">SOLD OUT</span>' : p.membersOnly ? '<span class="shop__soldout shop__applink" role="link" tabindex="0">EXCLUSIVELY ON APP</span>' : ''}${imgs.map((g, i) => `<img src="${g.src}" width="${g.w}" height="${g.h}" alt="${p.title}${i ? ' — view ' + (i + 1) : ''}" loading="lazy" decoding="async" class="${i === 0 ? 'is-on' : ''}">`).join('')}${imgs.length > 1 ? `<span class="shop__bars" aria-hidden="true">${imgs.map((_, i) => `<i class="${i === 0 ? 'is-on' : ''}"></i>`).join('')}</span>` : ''}</span>
-      ${look ? '' : `<span class="shop__meta"><span class="shop__name"${p.title === 'Love & Authenticity Hoodie' ? ' style="white-space:nowrap;font-size:min(2.55vw,13px);letter-spacing:0"' : ''}>${p.title}</span>${typeof p.price === 'number' ? (typeof p.salePrice === 'number' ? `<span class="shop__price"><span class="shop__price--old">${fmt(p.price, p.currency)}</span><span class="shop__price--sale">${fmt(p.salePrice, p.currency)}</span></span>` : `<span class="shop__price">${fmt(p.price, p.currency)}</span>`) : ''}</span>`}`;
+      ${look ? '' : `<span class="shop__meta"><span class="shop__name"${p.title === 'Love & Authenticity Hoodie' ? ' style="white-space:nowrap;font-size:min(2.55vw,13px);letter-spacing:0"' : ''}>${HOME_TITLE[key] || p.title}${tab === 'bottoms' && HOME_DOTS[key] ? `<span class="shop__dots">${HOME_DOTS[key].map(c => `<i style="background:${c}"></i>`).join('')}</span>` : ''}</span>${typeof p.price === 'number' ? (typeof p.salePrice === 'number' ? `<span class="shop__price"><span class="shop__price--old">${fmt(p.price, p.currency)}</span><span class="shop__price--sale">${fmt(p.salePrice, p.currency)}</span></span>` : `<span class="shop__price">${fmt(p.price, p.currency)}</span>`) : ''}</span>`}`;
     if (key === 'w-burgundy-baby-top' && tab === 'tops') {   // women TOPS: this tile is the "BABY TOP" video (all the colours), not the burgundy photos
       const first = a.querySelector('.shop__img img'), box = a.querySelector('.shop__img'), nm = a.querySelector('.shop__name'); if (nm) nm.textContent = 'BABY TOP';
       if (first && box) {
@@ -1678,7 +1682,7 @@
       grid.classList.remove('shop__grid--sales');
       const WOMEN_HOODIES_ORDER = ['w-tiramisu-hoodie-grey', 'w-grey-zip-hoodie', 'w-tiramisu-hoodie-black', 'w-black-zip-hoodie', 'w-hot-pink-zip-hoodie', 'w-blue-zip-hoodie', 'w-tiramisu-hoodie-burgundy', 'w-burgundy-zip-hoodie', 'w-pink-zip-hoodie', 'w-red-zip-hoodie', 'w-tiramisu-hoodie-white', 'w-tiramisu-hoodie-pink', 'w-skyblue-hoodie', 'w-black-hoodie', 'w-white-hoodie'];
       let items = Object.entries(CATALOG).filter(([, p]) => genderOf(p).includes(gender) && ((p.collections || []).includes(active) || (active === 'tops' && (p.collections || []).includes('jackets') && (gender === 'men' || /blazer|windbreaker/i.test(p.title || '')))));   // jackets live under TOPS → JACKETS (women: windbreakers + blazers)
-      { const HIDE_HOME = new Set(['w-tiramisu-hoodie-grey', 'w-tiramisu-hoodie-white', 'w-tiramisu-hoodie-pink', 'w-skyblue-hoodie', 'w-black-hoodie', 'w-white-hoodie', 'w-black-zip-hoodie', 'w-white-baby-top-1', 'w-pink-baby-top', 'w-blue-baby-top', 'w-grey-baby-top', 'w-yellow-baby-top', 'w-hot-pink-zip-hoodie', 'w-pink-zip-hoodie', 'w-grey-zip-hoodie', 'w-red-zip-hoodie', 'w-sporty-top', 'w-white-baby-top', 'w-white-tee', 'w-white-long-sleeve', 'w-black-long-sleeve', 'w-mini-bag-jeans-blackwash-burgundy', 'w-mini-bag-jeans-black', 'w-red-pants', 'w-black-pants']); if (sub === 'all') HIDE_HOME.add('w-muse-blazer'); items = items.filter(([k]) => !HIDE_HOME.has(k) || (gender === 'women' && active === 'tops' && sub === 'hoodies' && WOMEN_HOODIES_ORDER.includes(k))); }   // baby tops: only BLACK on the homepage — every colour is on its product page
+      { const HIDE_HOME = new Set(['w-tiramisu-hoodie-grey', 'w-tiramisu-hoodie-white', 'w-tiramisu-hoodie-pink', 'w-skyblue-hoodie', 'w-black-hoodie', 'w-white-hoodie', 'w-black-zip-hoodie', 'w-white-baby-top-1', 'w-pink-baby-top', 'w-blue-baby-top', 'w-grey-baby-top', 'w-yellow-baby-top', 'w-hot-pink-zip-hoodie', 'w-pink-zip-hoodie', 'w-grey-zip-hoodie', 'w-red-zip-hoodie', 'w-sporty-top', 'w-white-baby-top', 'w-white-tee', 'w-white-long-sleeve', 'w-black-long-sleeve', 'w-mini-bag-jeans-blackwash-burgundy', 'w-mini-bag-jeans-black', 'w-red-pants', 'w-black-pants', 'w-grey-pants', 'w-grey-lace-jean', 'w-logo-flare-leggings', 'w-walking-art-black-jeans']); if (sub === 'all') HIDE_HOME.add('w-muse-blazer'); items = items.filter(([k]) => !HIDE_HOME.has(k) || (gender === 'women' && active === 'tops' && sub === 'hoodies' && WOMEN_HOODIES_ORDER.includes(k))); }   // baby tops: only BLACK on the homepage — every colour is on its product page
       if (active === 'looks') items.sort((a, b) => (a[1].lookNo || 99) - (b[1].lookNo || 99));   // LOOK 1 left, LOOK 2 right, …
       if (active === 'new') items = NEW_LIST.filter(k => CATALOG[k] && genderOf(CATALOG[k]).includes(gender)).map(k => [k, CATALOG[k]]);   // NEW COLLECTION tab: every piece with the NEW COLLECTION label
       if (active === 'jackets' && gender === 'women') items = (WOMEN_FEATURED.jackets || []).map(k => items.find(([x]) => x === k)).filter(Boolean);   // women JACKETS: only the Logo Windbreakers
