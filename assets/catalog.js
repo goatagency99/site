@@ -2265,6 +2265,7 @@ window.BYMARCCC_PRODUCT_DATA = /*BEGIN-JSON*/{
       "unavailable": [],
       "colours": [{"id":"brown","name":"Brown","hex":"#a8683c"}],
       "chart": ["XS-S","M-L"],
+      "seenOnYou": [{"src":"assets/img/gallery/w-bambi-seen-1.webp","w":720,"h":879},{"src":"assets/img/gallery/w-bambi-seen-2.webp","w":720,"h":900}],
       "gallery": [{"src":"assets/img/gallery/w-bambi-shorts-n-front.webp","w":900,"h":1343},{"src":"assets/img/gallery/w-bambi-shorts-n-side.webp","w":900,"h":1350},{"src":"assets/img/gallery/w-bambi-shorts-n-close.webp","w":900,"h":1355},{"src":"assets/img/gallery/w-bambi-shorts-n-back.webp","w":900,"h":1195},{"src":"assets/img/gallery/w-bambi-shorts-n-bag.webp","w":900,"h":1350},{"src":"assets/img/gallery/w-bambi-shorts-n-bagback.webp","w":900,"h":1350},{"src":"assets/img/gallery/w-bambi-shorts-only.webp","w":900,"h":1350},{"src":"assets/img/gallery/w-bambi-shorts-front.webp","w":900,"h":1200},{"src":"assets/img/gallery/w-bambi-shorts-pose.webp","w":900,"h":1350}]
     },
     "w-silver-sequin-shorts": {

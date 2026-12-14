@@ -1186,6 +1186,7 @@
   .shop__bars i.is-on { background: #111; }
   .shop__meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12.5px; letter-spacing: .04em; }
   .shop__name { text-transform: uppercase; }
+  .shop__card[href$="?p=w-love-authenticity-tee"] .shop__img img { transform: scale(.93); transform-origin: 50% 100%; }   /* L&A baby top: model sits lower in the tile */
   .shop__dots { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
   .shop__dots i { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(0,0,0,.18); }
   /* editorial grid (Jacquemus-style): bigger photos, tiny gaps, only a small name — price lives on the product page (sale grids keep their prices) */
@@ -1354,7 +1355,7 @@
     .shop .salerail--mini .sales__progress { margin-top: 14px; }
   }   /* a plain (non-sale) price in this rail card must read like an ordinary price, not a discount */
 </style>
-<script src="/assets/catalog.js?v=20261214b"></script>
+<script src="/assets/catalog.js?v=20261214c"></script>
 <script src="/assets/women-sale-rail.js?v=39" defer></script>
 <script src="/assets/lookbook-runway.js?v=14" defer></script>
 <script>
@@ -6237,6 +6238,6 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 (function(){var go=function(e){var t=e.target.closest&&e.target.closest('.shop__applink');if(!t)return;e.preventDefault();e.stopPropagation();window.open('https://apps.apple.com/app/id6840714025','_blank','noopener');};
 document.addEventListener('click',go,true);document.addEventListener('keydown',function(e){if(e.key==='Enter')go(e);},true);})();
 </script>
-<script src="/assets/bottom-nav.js?v=2" defer></script>
+<script src="/assets/bottom-nav.js?v=3" defer></script>
 </body>
 </html>

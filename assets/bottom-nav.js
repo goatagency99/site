@@ -21,7 +21,7 @@
 
   var css = '' +
     ':root{--bnav-h:0px}' +
-    '.bnav{position:fixed;left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 48px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:130;display:none;align-items:stretch;justify-content:space-around;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.78));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:#111;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.10),0 0 0 1px rgba(255,255,255,.6) inset;padding:3px 4px;font-family:"Jost","Helvetica Neue",Arial,sans-serif}' +
+    '.bnav{position:fixed;left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 48px));bottom:calc(2px + max(0px,env(safe-area-inset-bottom,0px) - 24px));transition:bottom .3s ease;z-index:130;display:none;align-items:stretch;justify-content:space-around;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.78));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:#111;border-radius:999px;box-shadow:0 0 0 1px rgba(0,0,0,.06);padding:3px 4px;font-family:"Jost","Helvetica Neue",Arial,sans-serif}' +
     '.bnav__b{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;border:0;background:none;color:inherit;font:inherit;padding:5px 0 3px;cursor:pointer;min-width:0}' +
     '.bnav__b svg{width:21px;height:21px}' +
     '.bnav__b span{font-size:7.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;line-height:1}' +
@@ -55,6 +55,11 @@
   function isPdp() { return /bymarccc-product\.html/.test(location.pathname) || /[?&]p=[^&]/.test(location.search); }
   function remember() { try { if (isPdp()) sessionStorage.setItem('bym.lastPdp', location.pathname + location.search); } catch (e) {} }
   remember(); setInterval(remember, 700);
+  /* product page: keep the pill ABOVE the ADD TO BAG bar (never on top of it) */
+  if (isPdp()) setInterval(function () {
+    var bar = document.querySelector('.pdp-bar'), on = bar && mq.matches && getComputedStyle(bar).position === 'fixed' && !bar.classList.contains('is-hidden');
+    nav.style.bottom = on ? (bar.offsetHeight + 8) + 'px' : '';
+  }, 250);
 
   function cartCount() { try { var a = JSON.parse(sessionStorage.getItem('bym.bag') || localStorage.getItem('bym.bag') || '[]'); return Array.isArray(a) ? a.reduce(function (n, x) { return n + (x.qty || x.quantity || 1); }, 0) : 0; } catch (e) { return 0; } }
   function badge() { var n = nav.querySelector('[data-k="bag"] .bnav__n'), c = cartCount(); if (n) { n.hidden = !c; n.textContent = c; } }
