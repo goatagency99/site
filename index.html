@@ -2360,7 +2360,7 @@
       src: M + 'sabrina-house-tour.a.mp4',
       video: M + 'sabrina-house-tour.mp4', poster: M + 'sabrina-house-tour.jpg',
       thumb: 'assets/img/thumb-sabrina-house-tour.jpg' },
-    { id: 'geekin', title: "Nemzzz - GEEKIN (feat. Lil Yachty)", channel: '', duration: '2:09',
+    { id: 'geekin', title: "Nemzzz - GEEKIN (feat. Lil Yachty)", channel: '', duration: '1:05',
       src: M + 'geekin.a.mp4',
       video: M + 'geekin.mp4', poster: M + 'geekin.jpg',
       thumb: 'assets/img/thumb-artist-nemzzz.jpg' },
@@ -2456,7 +2456,7 @@
       src: M + 'tyla-water.a.mp4',
       video: M + 'tyla-water.mp4', poster: M + 'tyla-water.jpg',
       thumb: 'assets/img/thumb-tyla-water.jpg' },
-    { id: 'wagwan', title: "Central Cee - WAGWAN", channel: '', duration: '3:03',
+    { id: 'wagwan', title: "Central Cee - WAGWAN", channel: '', duration: '1:55',
       src: M + 'wagwan.a.mp4',
       video: M + 'wagwan.mp4', poster: M + 'wagwan.jpg',
       thumb: 'assets/img/thumb-artist-central-cee.jpg' },
@@ -2702,11 +2702,6 @@
       video: M + 'paint-the-town-red.mp4',
       poster: M + 'paint-the-town-red.jpg',
       thumb: 'assets/img/thumb-artist-doja-cat.jpg' },
-    { id: 'starburster', title: 'Fontaines D.C. - Starburster', channel: '', duration: '2:16',
-      src:   M + 'starburster.a.mp4',
-      video: M + 'starburster.mp4',
-      poster: M + 'starburster.jpg',
-      thumb: 'assets/img/thumb-starburster.jpg' },
     { id: 'now-or-never', title: 'TKANDZ - Now or Never', channel: '', duration: '2:03',
       src:   M + 'now-or-never.a.mp4',
       video: M + 'now-or-never.mp4',
@@ -3080,7 +3075,7 @@
         // MUSIC → this row is the player: first tap plays, next taps pause / resume
         if (t.src && typeof miniItem !== 'undefined' && miniItem && miniItem.id === t.id) { audio.paused ? audio.play().catch(() => {}) : audio.pause(); return; }
         window.BYMARCCC_VP?.stop ? window.BYMARCCC_VP.stop() : window.BYMARCCC_VP?.pause();   // a music track replaces the music video: its floating player closes
-        t.src ? miniPlayList(shown.items, i) : playFrom(shown.items, i);
+        t.src ? miniPlayList(shown.items.concat(playlist.filter(x => x.src && !shown.items.includes(x))), i) : playFrom(shown.items, i);   // a search/filter pick keeps going through the whole playlist, never stops after the few results
       });
       li.appendChild(b); frag.appendChild(li);
     });
@@ -3488,13 +3483,13 @@
     miniQueue = q; mi = q.indexOf(selected);
     if (mi < 0) return;
     // true for the "GOOD VIBES ONLY" deck (or any filtered view of it) — false for single-track objects like the CD
-    stopAtEnd = q.length > 0 && q.every(t => playlist.includes(t));
+    stopAtEnd = false;   // the mix never stops: after the last song it wraps to the first
     miniLoad(true);
   }
   /* select a track without starting it (mode switch): loads only its metadata */
   function miniSelect(items, index) {
     const q = items.filter(t => t.src); miniQueue = q; mi = q.indexOf(items[index]); if (mi < 0) return;
-    stopAtEnd = q.length > 0 && q.every(t => playlist.includes(t));
+    stopAtEnd = false;   // the mix never stops: after the last song it wraps to the first
     miniLoad(false);
   }
   function miniToggle(key) {
