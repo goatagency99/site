@@ -2361,8 +2361,8 @@
       video: M + 'sabrina-house-tour.mp4', poster: M + 'sabrina-house-tour.jpg',
       thumb: 'assets/img/thumb-sabrina-house-tour.jpg' },
     { id: 'geekin', title: "Nemzzz - GEEKIN (feat. Lil Yachty)", channel: '', duration: '1:05',
-      src: M + 'geekin.a.mp4',
-      video: M + 'geekin.mp4', poster: M + 'geekin.jpg',
+      src: M + 'geekin-65.a.mp4',
+      video: M + 'geekin-65.mp4', poster: M + 'geekin.jpg',
       thumb: 'assets/img/thumb-artist-nemzzz.jpg' },
     { id: 'boy-is-a-liar-pt-2', title: "PinkPantheress & Ice Spice - Boy’s a liar Pt. 2", channel: '', duration: '2:09',
       src: M + 'boy-is-a-liar-pt-2.a.mp4',
@@ -2457,8 +2457,8 @@
       video: M + 'tyla-water.mp4', poster: M + 'tyla-water.jpg',
       thumb: 'assets/img/thumb-tyla-water.jpg' },
     { id: 'wagwan', title: "Central Cee - WAGWAN", channel: '', duration: '1:55',
-      src: M + 'wagwan.a.mp4',
-      video: M + 'wagwan.mp4', poster: M + 'wagwan.jpg',
+      src: M + 'wagwan-115.a.mp4',
+      video: M + 'wagwan-115.mp4', poster: M + 'wagwan.jpg',
       thumb: 'assets/img/thumb-artist-central-cee.jpg' },
     { id: 'wake-me-up', title: 'Avicii - Wake Me Up', channel: '', duration: '4:00',
       src:   M + 'wake-me-up.a.mp4',
@@ -3652,7 +3652,7 @@
         const el = performance.now() - w0;
         if (!out.g.seeking && out.g.readyState >= 3 && out.g.currentTime > startT + 0.15) {
           const lag = audio.currentTime - out.g.currentTime;
-          if ((lag > 0 || lag < -0.18) && fixes < 4 && el < 2500 && inBuf(audio.currentTime + 0.08)) {
+          if ((lag > 0 || lag < -0.18) && fixes < 2 && el < 2500 && inBuf(audio.currentTime + 0.08)) {
             fixes++;
             try { startT = audio.currentTime + 0.08; out.g.currentTime = startT; } catch {}
             setTimeout(step, 60);
@@ -3667,12 +3667,13 @@
             if (!mixDead(out)) {
               const lead = out.g.currentTime - audio.currentTime;
               if (lead >= 0 && lead <= 0.18) { L('handoff to deck A, lead=' + lead.toFixed(3) + ' s'); cb(); return; }
-              if (fixes < 4 && performance.now() - w0 < 2500 && inBuf(audio.currentTime + 0.08)) {
+              if (fixes < 2 && performance.now() - w0 < 2500 && inBuf(audio.currentTime + 0.08)) {
                 fixes++;
                 try { startT = audio.currentTime + 0.08; out.g.currentTime = startT; } catch {}
                 setTimeout(step, 60);
                 return;
               }
+              if (Math.abs(lead) <= 0.35) { L('handoff to deck A (close enough), lead=' + lead.toFixed(3) + ' s'); cb(); return; }   // a tiny offset beats cancelling the whole mix
               mixFailSrc = audio.currentSrc || audio.src;
               mixStop();
               return;
@@ -3702,7 +3703,7 @@
       P.switched = true; forcedNext = mixNextIdx; miniStep(1); audio.muted = true;   // real player → next song, muted until the blend ends
       /* the fades run on the audio clock (not requestAnimationFrame), so they also happen with the phone locked */
       const N = 64, fOut = new Float32Array(N), fIn = new Float32Array(N);
-      for (let i = 0; i < N; i++) { const k = i / (N - 1); fOut[i] = Math.cos(k * Math.PI / 2); fIn[i] = k * k; }   // old song: loud → quiet; new song starts from silence and rises slowly (k², no loud start)
+      for (let i = 0; i < N; i++) { const k = i / (N - 1); fOut[i] = Math.cos(k * Math.PI / 2); fIn[i] = Math.sin(k * Math.PI / 2); }   // old song: loud → quiet; new song starts from silence and rises slowly (k², no loud start)
       const c0 = mixCtx.currentTime + 0.02, w0 = performance.now(); let innDead = false, zeroSince = 0, syncN = 0, syncAt = 0;
       try { out.gn.gain.cancelScheduledValues(0); out.gn.gain.value = 1; out.gn.gain.setValueCurveAtTime(fOut, c0, rest);
             inn.gn.gain.cancelScheduledValues(0); inn.gn.gain.value = 0; inn.gn.gain.setValueCurveAtTime(fIn, c0, rest); } catch { mixStop(); return; }

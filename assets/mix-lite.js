@@ -163,7 +163,7 @@
         const el = performance.now() - w0;
         if (!out.g.seeking && out.g.readyState >= 3 && out.g.currentTime > startT + 0.15) {
           const lag = audio.currentTime - out.g.currentTime;
-          if ((lag > 0 || lag < -0.18) && fixes < 4 && el < 2500 && inBuf(audio.currentTime + 0.08)) {
+          if ((lag > 0 || lag < -0.18) && fixes < 2 && el < 2500 && inBuf(audio.currentTime + 0.08)) {
             fixes++;
             try { startT = audio.currentTime + 0.08; out.g.currentTime = startT; } catch {}
             setTimeout(step, 60);
@@ -178,12 +178,13 @@
             if (!mixDead(out)) {
               const lead = out.g.currentTime - audio.currentTime;
               if (lead >= 0 && lead <= 0.18) { L('handoff to deck A, lead=' + lead.toFixed(3) + ' s'); cb(); return; }
-              if (fixes < 4 && performance.now() - w0 < 2500 && inBuf(audio.currentTime + 0.08)) {
+              if (fixes < 2 && performance.now() - w0 < 2500 && inBuf(audio.currentTime + 0.08)) {
                 fixes++;
                 try { startT = audio.currentTime + 0.08; out.g.currentTime = startT; } catch {}
                 setTimeout(step, 60);
                 return;
               }
+              if (Math.abs(lead) <= 0.35) { L('handoff to deck A (close enough), lead=' + lead.toFixed(3) + ' s'); cb(); return; }   // a tiny offset beats cancelling the whole mix
               mixFailSrc = audio.currentSrc || audio.src;
               mixStop();
               return;
@@ -213,7 +214,7 @@
         P.switched = true; play(P.nxt, true); audio.muted = true;
         /* fades on the audio clock, so they also happen with the phone locked */
         const N = 64, fOut = new Float32Array(N), fIn = new Float32Array(N);
-        for (let i = 0; i < N; i++) { const k = i / (N - 1); fOut[i] = Math.cos(k * Math.PI / 2); fIn[i] = k * k; }
+        for (let i = 0; i < N; i++) { const k = i / (N - 1); fOut[i] = Math.cos(k * Math.PI / 2); fIn[i] = Math.sin(k * Math.PI / 2); }
         const c0 = mixCtx.currentTime + 0.02, w0 = performance.now(); let innDead = false, zeroSince = 0, syncN = 0, syncAt = 0;
         try { out.gn.gain.cancelScheduledValues(0); out.gn.gain.value = 1; out.gn.gain.setValueCurveAtTime(fOut, c0, rest);
               inn.gn.gain.cancelScheduledValues(0); inn.gn.gain.value = 0; inn.gn.gain.setValueCurveAtTime(fIn, c0, rest); } catch (e) { mixStop(); return; }
