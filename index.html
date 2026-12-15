@@ -802,6 +802,14 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .play { --card-w: min(34.2vh, 270px); --obj-scale: .55; }
 }
+/* phone sideways: the music card opens as a wide panel so the playlist is readable */
+@media (max-height: 520px) and (orientation: landscape) {
+  .play .card.is-flipped { width: min(520px, 64vw); height: min(74vh, 290px); height: min(74svh, 290px); aspect-ratio: auto; }
+  .play .card.is-flipped .card__back { height: 100%; bottom: auto; padding: 10px 16px 10px; }
+  .play .card.is-flipped .music__list { min-height: 90px; }
+  .play .card.is-flipped .track__thumb { width: 32px; height: 32px; }
+  .play .card.is-flipped .track__title { font-size: 13px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   /* crossfade instead of the 3D flip */
