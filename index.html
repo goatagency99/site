@@ -3738,7 +3738,7 @@
   /* ?mixdebug=1 → READ-ONLY on-screen diagnostics for the mix (changes nothing: only reads state and listens to events) */
   if (/[?&]mixdebug=1(&|$)/.test(location.search)) (() => {
     const box = document.createElement('pre');
-    box.style.cssText = 'position:fixed;left:4px;right:4px;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:2147483647;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.86);color:#7CFC00;font:10px/1.25 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:none;max-height:75vh;overflow:hidden';
+    box.style.cssText = 'position:fixed;left:4px;right:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:2147483647;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.86);color:#7CFC00;font:10px/1.25 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:none;max-height:30vh;overflow:hidden';
     document.body.appendChild(box);
     const log = [], t0 = performance.now(), stamp = () => ((performance.now() - t0) / 1000).toFixed(1);
     const push = s => { log.push(stamp() + 's ' + s); if (log.length > 14) log.shift(); };
