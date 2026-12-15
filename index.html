@@ -3639,7 +3639,7 @@
     out.g.onplaying = null; inn.g.onplaying = null;
     try { out.g.currentTime = audio.currentTime + 0.12; } catch {}
     const L = m => { try { window.__bymMixLog && window.__bymMixLog('go ' + m); } catch {} };   // diagnostics only (?mixdebug=1)
-    L('start real=' + audio.currentTime.toFixed(2) + ' deck=' + out.g.currentTime.toFixed(2) + ' buf=' + (out.g.buffered.length ? out.g.buffered.end(out.g.buffered.length - 1).toFixed(1) : '-'));
+    L('lat ' + (+(mixCtx.baseLatency || 0)).toFixed(3) + '/' + (+(mixCtx.outputLatency || 0)).toFixed(3) + ' s'); L('start real=' + audio.currentTime.toFixed(2) + ' deck=' + out.g.currentTime.toFixed(2) + ' buf=' + (out.g.buffered.length ? out.g.buffered.end(out.g.buffered.length - 1).toFixed(1) : '-'));
     /* switch-over sync: deck A must not be BEHIND the real player when it takes over (that replays a bit = the double sound at the start of the blend);
        it is put ~0.08 s ahead instead (inaudible). iPhone fires 'playing' BEFORE the seek has finished and delivers the first audio later (LTE): wait until deck A is really playing
        (position moving, not seeking), jump it to the real player's position if it fell behind (inside buffered data = instant), only then judge it */
@@ -3738,7 +3738,7 @@
   /* ?mixdebug=1 → READ-ONLY on-screen diagnostics for the mix (changes nothing: only reads state and listens to events) */
   if (/[?&]mixdebug=1(&|$)/.test(location.search)) (() => {
     const box = document.createElement('pre');
-    box.style.cssText = 'position:fixed;left:4px;right:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:2147483647;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.86);color:#7CFC00;font:10px/1.25 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:none;max-height:30vh;overflow:hidden';
+    box.style.cssText = 'position:fixed;left:4px;right:4px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:2147483647;margin:0;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.86);color:#7CFC00;font:10px/1.25 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;pointer-events:none;max-height:34vh;overflow:hidden';
     document.body.appendChild(box);
     const log = [], t0 = performance.now(), stamp = () => ((performance.now() - t0) / 1000).toFixed(1);
     const push = s => { log.push(stamp() + 's ' + s); if (log.length > 14) log.shift(); };
@@ -3786,6 +3786,7 @@
           deckTxt(mixDecks && mixDecks[0], 'A') + '\n' + deckTxt(mixDecks && mixDecks[1], 'B') + '\n' +
           'mixFailSrc=' + (mixFailSrc ? mixFailSrc.slice(-40) : '-') + '\n' +
           'BLOCKERS: ' + why() + '\n--- events ---\n' + log.join('\n');
+        box.scrollTop = box.scrollHeight;   // newest events stay visible
       } catch (e) { box.textContent = 'mixdebug panel error: ' + e.message; }
     }, 250);
   })();
