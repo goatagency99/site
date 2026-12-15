@@ -3550,7 +3550,7 @@
      The real player (#miniAudio: UI, lock screen, playlist) stays the source of truth; during the blend it is muted and
      the decks are what you hear. Anything not ready in time → the normal song change (never silence). */
   let mixCount = 0, mixing = false, mixCtx = null, mixFailSrc = '', mixSwitchAt = 0, mixPrep = null, mixNextIdx = -1, mixDecks = null, mixGhost = null;
-  const MIX_S = 10, PREP_S = 25;
+  const MIX_S = 15, PREP_S = 30;
   const MIX_SILENT = (() => { const n = 400, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
     w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
     let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s); })();

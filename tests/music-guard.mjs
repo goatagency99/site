@@ -6,7 +6,7 @@ const fails = [];
 const need = (file, text, why) => { if (!read(file).includes(text)) fails.push(`${file}: missing  ${text}   (${why})`); };
 
 // 1) homepage = the full engine (10 s DJ mix, Web Audio decks, lock-screen artwork)
-for (const t of ['const MIX_S = 10, PREP_S = 25;', 'function mixEnsure()', 'function mixPrepare()', 'function mixGo()', 'function mixStop()', 'function mixSleep()',
+for (const t of ['const MIX_S = 15, PREP_S = 30;', 'function mixEnsure()', 'function mixPrepare()', 'function mixGo()', 'function mixStop()', 'function mixSleep()',
   'window.__bymMix', 'window.__bymNowPlaying', 'lockscreen-alien-sky-v2-512.jpg', "set('nexttrack'", 'setValueCurveAtTime'])
   need('index.html', t, 'DJ mix / lock screen engine');
 
@@ -28,7 +28,7 @@ for (const f of ['index.html', 'bymarccc-product.html', 'checkout.html', 'member
 
 // 3) pages opened directly use the lite engine (same 10 s mix + auto-next + lock-screen artwork)
 for (const f of ['bymarccc-product.html', 'checkout.html', 'members.html']) need(f, 'src="assets/mix-lite.js"', 'mix on directly opened pages');
-for (const t of ['const MIX_S = 10, PREP_S = 25;', 'window.top !== window', 'function mixGo()', 'function mixPrepare()', 'lockscreen-alien-sky-v2-512.jpg', "addEventListener('ended'"])
+for (const t of ['const MIX_S = 15, PREP_S = 30;', 'window.top !== window', 'function mixGo()', 'function mixPrepare()', 'lockscreen-alien-sky-v2-512.jpg', "addEventListener('ended'"])
   need('assets/mix-lite.js', t, 'lite engine');
 
 // 4) the music engine must exist only ONCE per page (no duplicated copies)
