@@ -73,10 +73,9 @@
     var dt=Math.min((t-(frame.t||t))/1000,.05);frame.t=t;
     if(!drag){
       if(target!==null){pos+=(target-pos)*(1-Math.exp(-dt*9));vel=0;if(Math.abs(target-pos)<.3){pos=target;target=null;openPos=pos}}
-      else{vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}   // the rail keeps moving, like on the site
-      if(held&&target===null&&Math.abs(pos-openPos)>W*.75)release();   // once it has drifted away it turns back to the side
+      else if(!held){vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}   // a garment is open (front/back): the rail stops; tap the black area to go on
     }
-    var tg=Math.max(-5,Math.min(5,-(drag?dv:vel-AUTO)*.006));
+    var tg=Math.max(-5,Math.min(5,-(drag?dv:(held?0:vel-AUTO))*.006));
     swingV+=((tg-swing)*40-swingV*6)*dt;swing+=swingV*dt;
     for(var k=0;k<items.length;k++){
       var it=items[k],cx=((it.base-pos)%total+total)%total-gap*2;
