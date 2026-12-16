@@ -94,11 +94,13 @@
   function closeSearch() { if (!ov) return; ov.classList.remove('is-in'); setTimeout(function () { ov.hidden = true; }, 250); }
 
   /* ---- actions ---- */
+  /* in-site navigation (BYM_NAV) keeps the music playing; a full page load would stop it */
+  function go(u) { if (window.BYM_NAV && window.BYM_NAV.navigate) window.BYM_NAV.navigate(u); else location.href = u; }
   function act(k) {
-    if (k === 'home') { location.href = '/'; return; }
+    if (k === 'home') { go('/'); return; }
     if (k === 'shop') {
       var last = null; try { last = sessionStorage.getItem('bym.lastPdp'); } catch (e) {}
-      if (last && !isPdp()) { location.href = last; return; }
+      if (last && !isPdp()) { go(last); return; }
       if (isPdp()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       var s = document.getElementById('shopWomen') || document.getElementById('shop'); if (s) s.scrollIntoView({ behavior: 'smooth' }); else location.href = '/#shop'; return;
     }
@@ -106,11 +108,11 @@
     if (k === 'account') {
       var a = window.BYMARCCC && window.BYMARCCC.account; if (a && a.open) { a.open(); return; }
       var l = document.getElementById('pdpAcct') || document.querySelector('.acct-launch'); if (l) { l.click(); return; }
-      location.href = 'members.html'; return;
+      go('members.html'); return;
     }
     if (k === 'bag') {
       var b = document.getElementById('pdpBag'); if (b) { b.click(); return; }
-      location.href = 'checkout.html';
+      go('checkout.html');
     }
   }
   nav.addEventListener('click', function (e) { var b = e.target.closest('.bnav__b'); if (b) act(b.dataset.k); });
