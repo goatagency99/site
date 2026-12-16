@@ -1,4 +1,4 @@
-/* bymarccc "Download the app" popup — shows 5 s after arriving OR once the visitor scrolls past the first screen.
+/* bymarccc "Download the app" popup — shows ONCE, 3 minutes after arriving.
    Every (re)load shows it again after those 5 s (nothing is remembered between loads). After "Not now" / × it comes back ONCE more,
    exactly 120 s later. Not shown inside the app itself. Standalone: touches nothing else on the page. */
 (function () {
@@ -41,7 +41,6 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 380);
     var css0 = document.getElementById('bymAppPopCss'); if (css0) css0.parentNode.removeChild(css0);
     shown = false;
-    if (later && !again) { again = true; setTimeout(show, AGAIN_MS); }   // dismissed → exactly 120 s later, once more
   }
 
   function show() {
@@ -80,8 +79,7 @@
   }
 
   function start() {
-    window.addEventListener('scroll', onScroll, { passive: true });
-    setTimeout(show, 5000);                                // or simply 5 s after arriving
+    setTimeout(show, 180000);                              // once, 3 minutes after arriving (no scroll trigger, no second showing)
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
