@@ -43,13 +43,13 @@
   P.forEach(function(p){p.views.forEach(function(v){var i=new Image();i.src=v.src})});
   var stage=document.getElementById('stage'),path=document.getElementById('barPath');
   var W,H,top,sag,IH,gap,SW,setLen,total,items=[],pos=0,vel=0,AUTO=38,drag=false,lastX=0,lastT=0,dv=0,swing=0,swingV=0,downX=0,downY=0,moved=0;
-  var held=null,target=null;
+  var held=null,target=null,openPos=0;
 
-  function size(it){var v=it.p.views[it.view];it.h=IH*it.p.s;it.w=it.h*v.w/v.h;it.hx=v.hx;it.el.style.width=it.w+'px';it.el.style.height=it.h+'px';it.el.style.transformOrigin=(v.hx*100)+'% 0';if(it.img.getAttribute('src')!==v.src)it.img.src=v.src;}
+  function size(it){var v=it.p.views[it.view];it.h=IH*it.p.s*(it.view?.86:1);it.w=it.h*v.w/v.h;it.hx=v.hx;it.el.style.width=it.w+'px';it.el.style.height=it.h+'px';it.el.style.transformOrigin=(v.hx*100)+'% 0';if(it.img.getAttribute('src')!==v.src)it.img.src=v.src;}
   function layout(){
     W=innerWidth;H=innerHeight;
     gap=Math.min(W/3,H*.34);                       // three whole garments on screen
-    IH=Math.min(H*.55,gap*1.3/.62);
+    IH=Math.min(H*.48,gap*1.08/.62);
     top=Math.max(H*.5-IH*.6,40);
     sag=Math.min(H*.04,W*.06);
     SW=Math.max(5,IH*.022);
@@ -72,15 +72,17 @@
   function frame(t){
     var dt=Math.min((t-(frame.t||t))/1000,.05);frame.t=t;
     if(!drag){
-      if(target!==null){pos+=(target-pos)*(1-Math.exp(-dt*9));vel=0;if(Math.abs(target-pos)<.3){pos=target;target=null}}
-      else if(!held){vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}
+      if(target!==null){pos+=(target-pos)*(1-Math.exp(-dt*9));vel=0;if(Math.abs(target-pos)<.3){pos=target;target=null;openPos=pos}}
+      else{vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}   // the rail keeps moving, like on the site
+      if(held&&target===null&&Math.abs(pos-openPos)>W*.75)release();   // once it has drifted away it turns back to the side
     }
-    var tg=Math.max(-5,Math.min(5,-(drag?dv:(held?0:vel-AUTO))*.006));
+    var tg=Math.max(-5,Math.min(5,-(drag?dv:vel-AUTO)*.006));
     swingV+=((tg-swing)*40-swingV*6)*dt;swing+=swingV*dt;
     for(var k=0;k<items.length;k++){
       var it=items[k],cx=((it.base-pos)%total+total)%total-gap*2;
+      if(held&&it!==held){var hx=((held.base-pos)%total+total)%total-gap*2,d=cx-hx;if(Math.abs(d)<gap*1.6)cx+=Math.sign(d)*gap*.2*held.f*(1-Math.max(0,Math.abs(d)-gap)/(gap*.6))}   // neighbours make room
       it.f+=((it===held?1:0)-it.f)*Math.min(1,dt*8);
-      var sc=1+.1*it.f;
+      var sc=1;
       var y=curve(cx)-SW*.5-it.h*sc*.012;            // hook tip just above the bar → the hook sits ON the bar
       it.x=cx;it.y=y;
       var rot=swing+Math.sin(t/900+it.ph)*.35*(1-it.f);
