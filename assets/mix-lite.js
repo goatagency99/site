@@ -89,6 +89,7 @@
       mixCtx.suspend().then(assert).catch(() => {});
   }
   setInterval(mixSleep, 4000);   // safety net: never leave the context running outside a blend (it hides the lock-screen title + artwork)
+  document.addEventListener('visibilitychange', () => { if (document.hidden && (mixing || mixPrep)) mixStop(); });   // locked / left Safari: Web Audio is frozen there, so never keep a blend running — the real player carries on (no silence)
   function mixQuiet(d) { if (!d) return; d.gn.gain.cancelScheduledValues?.(0); d.gn.gain.value = 0; try { d.g.pause(); } catch (e) {} }
   function mixAbortPrep() { if (mixPrep) { mixQuiet(mixPrep.out); mixQuiet(mixPrep.inn); } mixPrep = null; if (!mixing) setTimeout(mixSleep, 0); }
   function mixStop() {
@@ -252,7 +253,7 @@
   audio.addEventListener('timeupdate', () => {
     if (idle() || mixing || audio.loop || audio.paused || list().length < 2) return;
     const d = audio.duration, left = d - audio.currentTime;
-    if (d > 45 && left <= PREP_S && left > 2 && (audio.currentSrc || audio.src) !== mixFailSrc) { mixPrepare(); if (left <= MIX_S) mixGo(); }
+    if (d > 45 && left <= PREP_S && left > 2 && !document.hidden && (audio.currentSrc || audio.src) !== mixFailSrc) { mixPrepare(); if (left <= MIX_S) mixGo(); }
   });
   audio.addEventListener('play', () => { if (!idle()) setTimeout(mixEnsure, 0); });
   audio.addEventListener('pause', () => { if (mixGhost && performance.now() - mixSwitchAt > 1500) mixStop(); });
