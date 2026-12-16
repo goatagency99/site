@@ -90,6 +90,11 @@
   }
   setInterval(mixSleep, 4000);   // safety net: never leave the context running outside a blend (it hides the lock-screen title + artwork)
   document.addEventListener('visibilitychange', () => { if (document.hidden && (mixing || mixPrep)) mixStop(); });   // locked / left Safari: Web Audio is frozen there, so never keep a blend running — the real player carries on (no silence)
+  /* safety net (phone locked / Safari in background): the real player must never stay muted outside a running blend,
+     and a blend can't run in the background (Web Audio is frozen there) → if either happens, hand back to the real player at once */
+  const mixUnstick = () => { if (audio.muted && (!mixing || document.hidden)) mixStop(); else if (document.hidden && mixPrep) mixAbortPrep(); };
+  ['timeupdate', 'playing', 'play'].forEach(ev => audio.addEventListener(ev, mixUnstick));
+  addEventListener('pagehide', () => { if (mixing || mixPrep) mixStop(); });
   function mixQuiet(d) { if (!d) return; d.gn.gain.cancelScheduledValues?.(0); d.gn.gain.value = 0; try { d.g.pause(); } catch (e) {} }
   function mixAbortPrep() { if (mixPrep) { mixQuiet(mixPrep.out); mixQuiet(mixPrep.inn); } mixPrep = null; if (!mixing) setTimeout(mixSleep, 0); }
   function mixStop() {
