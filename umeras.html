@@ -14,14 +14,6 @@
   svg#bar{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
   .item{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
   .item img{display:block;width:100%;height:100%;-webkit-user-drag:none}
-  /* tap a garment: front / back */
-  #view{position:fixed;inset:0;background:#000000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:5}
-  #view.on{display:flex}
-  #view img{max-width:92vw;max-height:74vh;object-fit:contain;-webkit-user-drag:none}
-  #tabs{display:flex;gap:10px;margin-top:18px}
-  #tabs button{border:1px solid #555;background:#000;color:#fff;border-radius:999px;padding:9px 20px;font-size:11px;letter-spacing:2px;cursor:pointer}
-  #tabs button[aria-pressed=true]{border-color:#fff;background:#fff;color:#000}
-  #close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;border:1px solid #555;background:#000;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 </style>
 </head>
 <body>
@@ -37,33 +29,29 @@
     <path id="barPath" fill="none" stroke="url(#g)" stroke-linecap="round"/>
   </svg>
 </div>
-<div id="view" role="dialog" aria-label="Product">
-  <button id="close" aria-label="Close">&times;</button>
-  <img id="pic" alt="">
-  <div id="tabs"></div>
-</div>
 <script>
 (function(){
   var R='/assets/img/umeras/',S='/assets/img/women-sale-rail/';
-  // hx = hook tip position across image width; views = photos shown when the garment is tapped
+  // hx = hook tip across image width · views = photos shown on the hanger when tapped (1st tap front, 2nd tap back …)
   var P=[
-    {src:R+'jacket.webp', w:993, h:1521, hx:.475, s:.88, views:[['FRONT',R+'jacket.webp']]},
-    {src:R+'pants.webp',  w:893, h:1536, hx:.519, s:1,   views:[['FRONT',R+'pants.webp']]},
-    {src:R+'painted.webp',w:994, h:1521, hx:.515, s:1,   views:[['FRONT',R+'painted.webp']]},
-    {src:R+'cross.webp',  w:1004,h:1536, hx:.510, s:1,   views:[['FRONT',S+'men-cross-belt-jeans-front.webp'],['BACK',S+'men-cross-belt-jeans-back.webp']]}
+    {src:R+'jacket.webp', w:993, h:1521, hx:.475, s:.88, views:[R+'jacket.webp']},
+    {src:R+'pants.webp',  w:893, h:1536, hx:.519, s:1,   views:[R+'pants.webp']},
+    {src:R+'painted.webp',w:994, h:1521, hx:.515, s:1,   views:[R+'painted.webp']},
+    {src:R+'cross.webp',  w:1004,h:1536, hx:.510, s:1,   views:[S+'men-cross-belt-jeans-front.webp',S+'men-cross-belt-jeans-back.webp']}
   ];
+  P.forEach(function(p){p.views.forEach(function(u){var i=new Image();i.src=u})});   // preload front/back
   var stage=document.getElementById('stage'),path=document.getElementById('barPath');
-  var view=document.getElementById('view'),pic=document.getElementById('pic'),tabs=document.getElementById('tabs');
-  var W,H,top,sag,IH,gap,setLen,total,items=[],pos=0,vel=0,AUTO=38,drag=false,lastX=0,lastT=0,dv=0,swing=0,swingV=0,downX=0,downY=0,moved=0,open=false;
+  var W,H,top,sag,IH,gap,setLen,total,items=[],pos=0,vel=0,AUTO=38,drag=false,lastX=0,lastT=0,dv=0,swing=0,swingV=0,downX=0,downY=0,moved=0;
+  var held=null,heldView=-1,target=null;
 
   function layout(){
     W=innerWidth;H=innerHeight;
-    IH=Math.min(H*.66, W*1.0);
-    top=W<H?H*.2:Math.max(H*.12,40);
-    sag=Math.min(H*.06,W*.08);
-    gap=IH*.52;
+    gap=Math.min(W/3,H*.34);                       // three whole garments on screen
+    IH=Math.min(H*.55,gap*1.22/.66);
+    top=Math.max(H*.5-IH*.62,40);
+    sag=Math.min(H*.04,W*.06);
     path.setAttribute('d','M -20 '+top+' Q '+(W/2)+' '+(top+2*sag)+' '+(W+20)+' '+top);
-    path.setAttribute('stroke-width',Math.max(6,IH*.022));
+    path.setAttribute('stroke-width',Math.max(5,IH*.024));
     setLen=gap*P.length;
     var sets=Math.ceil((W+gap*4)/setLen)+1;
     total=setLen*sets;
@@ -74,62 +62,59 @@
       var im=new Image();im.src=p.src;im.alt='';im.draggable=false;el.appendChild(im);
       el.style.transformOrigin=(p.hx*100)+'% 0';
       stage.appendChild(el);
-      items.push({el:el,p:p,base:(s*P.length+i)*gap,w:w,h:h,hx:p.hx,ph:Math.random()*6,x:0,y:0});
+      items.push({el:el,img:im,p:p,base:(s*P.length+i)*gap,w:w,h:h,hx:p.hx,ph:Math.random()*6,x:0,y:0,f:0});
     }
+    held=null;heldView=-1;
   }
   function curve(x){var t=x/W*2-1;return top+sag*(1-t*t);}
+  function setView(it,src){it.img.src=src;}
+  function release(){if(!held)return;items.forEach(function(it){if(it.p===held.p)setView(it,it.p.src)});held=null;heldView=-1;target=null;}
 
   function frame(t){
     var dt=Math.min((t-(frame.t||t))/1000,.05);frame.t=t;
-    if(!drag&&!open){vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}
-    var target=Math.max(-5,Math.min(5,-(drag?dv:vel-AUTO)*.006));
-    swingV+=((target-swing)*40-swingV*6)*dt;swing+=swingV*dt;
+    if(!drag){
+      if(target!==null){pos+=(target-pos)*(1-Math.exp(-dt*9));vel=0;if(Math.abs(target-pos)<.3){pos=target;target=null}}
+      else if(!held){vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}
+    }
+    var tg=Math.max(-5,Math.min(5,-(drag?dv:(held?0:vel-AUTO))*.006));
+    swingV+=((tg-swing)*40-swingV*6)*dt;swing+=swingV*dt;
     for(var k=0;k<items.length;k++){
       var it=items[k],cx=((it.base-pos)%total+total)%total-gap*2;
-      var y=curve(cx)-Math.max(6,IH*.022)*.9;
+      it.f+=((it===held?1:0)-it.f)*Math.min(1,dt*8);            // picked garment comes slightly forward
+      var sc=1+.12*it.f,y=curve(cx)-Math.max(5,IH*.024)*.9;
       it.x=cx;it.y=y;
-      var rot=swing+Math.sin(t/900+it.ph)*.35;
-      it.el.style.transform='translate3d('+(cx-it.w*it.hx)+'px,'+y+'px,0) rotate('+rot+'deg)';
+      var rot=swing+Math.sin(t/900+it.ph)*.35*(1-it.f);
+      it.el.style.zIndex=it===held?5:1;
+      it.el.style.transform='translate3d('+(cx-it.w*it.hx)+'px,'+y+'px,0) rotate('+rot+'deg) scale('+sc+')';
     }
     requestAnimationFrame(frame);
   }
-
-  function show(p){
-    tabs.innerHTML='';
-    p.views.forEach(function(v,j){
-      var b=document.createElement('button');b.textContent=v[0];b.setAttribute('aria-pressed',String(!j));
-      b.onclick=function(e){e.stopPropagation();pic.src=v[1];[].forEach.call(tabs.children,function(n,k){n.setAttribute('aria-pressed',String(k===j))})};
-      tabs.appendChild(b);
-    });
-    tabs.style.display=p.views.length>1?'flex':'none';
-    pic.src=p.views[0][1];open=true;view.classList.add('on');
-  }
-  function hide(){open=false;view.classList.remove('on');}
-  document.getElementById('close').onclick=function(e){e.stopPropagation();hide()};
-  // tap the photo: next view (front ↔ back)
-  pic.onclick=function(e){e.stopPropagation();var b=tabs.children,a=[].findIndex.call(b,function(n){return n.getAttribute('aria-pressed')==='true'});if(b.length>1)b[(a+1)%b.length].click()};
-  view.addEventListener('pointerdown',function(e){e.stopPropagation()});
-
   function pick(x,y){
     var best=null,bd=1e9;
-    items.forEach(function(it){
-      var l=it.x-it.w*it.hx;
-      if(x>=l&&x<=l+it.w&&y>=it.y&&y<=it.y+it.h){var d=Math.abs(x-it.x);if(d<bd){bd=d;best=it}}
-    });
+    items.forEach(function(it){var l=it.x-it.w*it.hx;if(x>=l&&x<=l+it.w&&y>=it.y&&y<=it.y+it.h*1.12){var d=Math.abs(x-it.x);if(d<bd){bd=d;best=it}}});
     return best;
   }
-  addEventListener('pointerdown',function(e){if(open)return;drag=true;dv=0;moved=0;downX=e.clientX;downY=e.clientY;lastX=e.clientX;lastT=performance.now();document.body.classList.add('drag');});
+  // tap: the garment moves to the middle and turns to its FRONT; tap it again: BACK; again: FRONT …
+  function tap(it){
+    var n=it.p.views.length;
+    if(held&&held.p===it.p&&held===it){heldView=(heldView+1)%n}else{release();held=it;heldView=0}
+    setView(it,it.p.views[heldView]);
+    // flip effect
+    it.img.animate&&it.img.animate([{transform:'scaleX(.2)'},{transform:'scaleX(1)'}],{duration:260,easing:'ease-out'});
+    var cx=((it.base-pos)%total+total)%total-gap*2;target=pos+(cx-W/2);
+  }
+  addEventListener('pointerdown',function(e){drag=true;dv=0;moved=0;downX=e.clientX;downY=e.clientY;lastX=e.clientX;lastT=performance.now();document.body.classList.add('drag');});
   addEventListener('pointermove',function(e){
     if(!drag)return;var now=performance.now(),dx=e.clientX-lastX,dtm=Math.max(1,now-lastT);
-    moved+=Math.abs(dx);pos-=dx;dv=dv*.6+(-dx/dtm*1000)*.4;lastX=e.clientX;lastT=now;
+    moved+=Math.abs(dx);if(moved>8){release()}
+    pos-=dx;dv=dv*.6+(-dx/dtm*1000)*.4;lastX=e.clientX;lastT=now;
   });
   function up(e){
     if(!drag)return;drag=false;document.body.classList.remove('drag');
-    if(e&&e.type==='pointerup'&&moved<8&&Math.abs(e.clientY-downY)<8){vel=AUTO;var it=pick(e.clientX,e.clientY);if(it)show(it.p);return}
+    if(e&&e.type==='pointerup'&&moved<8&&Math.abs(e.clientY-downY)<8){var it=pick(e.clientX,e.clientY);if(it){tap(it);return}release();return}
     vel=Math.max(-3000,Math.min(3000,dv));
   }
   addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('pointerleave',up);
-  addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
   addEventListener('resize',layout);
   layout();requestAnimationFrame(frame);
 })();
