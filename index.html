@@ -1101,6 +1101,7 @@
   <div class="shop__grid shop__grid--sales"><bym-women-sale-rail data-gender="men"></bym-women-sale-rail></div>
 </section>
 <style>@media (min-width: 900px) { #shopSales2 { display: none !important; } }</style>
+<style>body.sales-tab-women .shop--sales[data-gender="women"], body.sales-tab-men .shop--sales[data-gender="men"] { display: none !important; } @media (max-width: 899px) { .shop--sales .shop__title { margin-bottom: 4px; } }</style>
 
 <style>
   .shop { background: #fff; color: #111; padding: clamp(28px, 5vw, 56px) 0 clamp(56px, 8vw, 110px); font-family: "Jost", "Helvetica Neue", Helvetica, Arial, sans-serif; }
@@ -1706,6 +1707,7 @@
       if (active === 'looks') items.sort((a, b) => (a[1].lookNo || 99) - (b[1].lookNo || 99));   // LOOK 1 left, LOOK 2 right, …
       if (active === 'new') items = NEW_LIST.filter(k => CATALOG[k] && genderOf(CATALOG[k]).includes(gender)).map(k => [k, CATALOG[k]]);   // NEW COLLECTION tab: every piece with the NEW COLLECTION label
       if (active === 'jackets' && gender === 'women') items = (WOMEN_FEATURED.jackets || []).map(k => items.find(([x]) => x === k)).filter(Boolean);   // women JACKETS: only the Logo Windbreakers
+      document.body.classList.toggle('sales-tab-' + gender, active === 'sales');   // SALES picked in the top bar → the separate SALES section below is hidden (no double rail)
       if (active === 'sales') {
         grid.classList.add('shop__grid--sales');
         const rail = document.createElement('bym-women-sale-rail');
