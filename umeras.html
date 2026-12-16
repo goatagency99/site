@@ -45,7 +45,7 @@
   var W,H,top,sag,IH,gap,SW,setLen,total,items=[],pos=0,vel=0,AUTO=38,drag=false,lastX=0,lastT=0,dv=0,swing=0,swingV=0,downX=0,downY=0,moved=0;
   var held=null,target=null,openPos=0;
 
-  function size(it){var v=it.p.views[it.view];it.h=IH*it.p.s*(it.view?.86:1);it.w=it.h*v.w/v.h;it.hx=v.hx;it.el.style.width=it.w+'px';it.el.style.height=it.h+'px';it.el.style.transformOrigin=(v.hx*100)+'% 0';if(it.img.getAttribute('src')!==v.src)it.img.src=v.src;}
+  function size(it){var v=it.p.views[it.view];it.h=IH*it.p.s;it.w=it.h*v.w/v.h;it.hx=v.hx;it.el.style.width=it.w+'px';it.el.style.height=it.h+'px';it.el.style.transformOrigin=(v.hx*100)+'% 0';if(it.img.getAttribute('src')!==v.src)it.img.src=v.src;}
   function layout(){
     W=innerWidth;H=innerHeight;
     gap=Math.min(W/3,H*.34);                       // three whole garments on screen
