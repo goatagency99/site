@@ -7,28 +7,27 @@
 <meta name="theme-color" content="#000000">
 <title>bymarccc rail</title>
 <style>
-  html,body{margin:0;height:100%;background:#000000;overflow:hidden;overscroll-behavior:none}
-  body{touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;font-family:Arial,Helvetica,sans-serif;color:#fff}
-  body.drag{cursor:grabbing}
-  #stage{position:fixed;inset:0}
-  svg#bar{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+  html,body{margin:0;background:#000000;overscroll-behavior-x:none}
+  body{-webkit-user-select:none;user-select:none;font-family:Arial,Helvetica,sans-serif}
+  .rail{position:relative;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y;cursor:grab}
+  .rail.drag{cursor:grabbing}
+  .rail--black{background:#000000}
+  .rail--pastel{background:   /* same pastel wash as the bymarccc.com home */
+    radial-gradient(75% 95% at 0% 35%, #B9ECFB 0%, rgba(185,236,251,0) 72%),
+    radial-gradient(75% 95% at 100% 65%, #F9C6EC 0%, rgba(249,198,236,0) 72%),
+    radial-gradient(45% 55% at 55% 0%, #F3F6C6 0%, rgba(243,246,198,0) 75%),
+    radial-gradient(40% 50% at 100% 100%, #E3CDFB 0%, rgba(227,205,251,0) 75%),
+    #F6F4EC}
+  .rail--grey{background:#F0F0F0}
+  .rail svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
   .item{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
   .item img{display:block;width:100%;height:100%;-webkit-user-drag:none}
 </style>
 </head>
 <body>
-<div id="stage">
-  <svg id="bar" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f2f2f2"/>
-        <stop offset=".45" stop-color="#9a9a9a"/>
-        <stop offset="1" stop-color="#3c3c3c"/>
-      </linearGradient>
-    </defs>
-    <path id="barPath" fill="none" stroke="url(#g)" stroke-linecap="round"/>
-  </svg>
-</div>
+<section class="rail rail--black"></section>
+<section class="rail rail--pastel"></section>
+<section class="rail rail--grey"></section>
 <script>
 (function(){
   var R='/assets/img/umeras/';
@@ -41,81 +40,83 @@
     {s:1,  views:[V('cross-side',407,1100,.53),V('cross-front',559,1100,.496),V('cross-back',512,1100,.489)]}
   ];
   P.forEach(function(p){p.views.forEach(function(v){var i=new Image();i.src=v.src})});
-  var stage=document.getElementById('stage'),path=document.getElementById('barPath');
-  var W,H,top,sag,IH,gap,SW,setLen,total,items=[],pos=0,vel=0,AUTO=38,drag=false,lastX=0,lastT=0,dv=0,swing=0,swingV=0,downX=0,downY=0,moved=0;
-  var held=null,target=null,openPos=0;
 
-  function size(it){var v=it.p.views[it.view];it.h=IH*it.p.s;it.w=it.h*v.w/v.h;it.hx=v.hx;it.el.style.width=it.w+'px';it.el.style.height=it.h+'px';it.el.style.transformOrigin=(v.hx*100)+'% 0';if(it.img.getAttribute('src')!==v.src)it.img.src=v.src;}
-  function layout(){
-    W=innerWidth;H=innerHeight;
-    gap=Math.min(W/3,H*.34);                       // three whole garments on screen
-    IH=Math.min(H*.48,gap*1.08/.62);
-    top=Math.max(H*.5-IH*.6,40);
-    sag=Math.min(H*.04,W*.06);
-    SW=Math.max(5,IH*.022);
-    path.setAttribute('d','M -20 '+top+' Q '+(W/2)+' '+(top+2*sag)+' '+(W+20)+' '+top);
-    path.setAttribute('stroke-width',SW);
-    setLen=gap*P.length;
-    var sets=Math.ceil((W+gap*4)/setLen)+1;
-    total=setLen*sets;
-    items.forEach(function(it){stage.removeChild(it.el)});items=[];
-    for(var s=0;s<sets;s++)for(var i=0;i<P.length;i++){
-      var el=document.createElement('div');el.className='item';
-      var im=new Image();im.alt='';im.draggable=false;el.appendChild(im);stage.appendChild(el);
-      var it={el:el,img:im,p:P[i],view:0,base:(s*P.length+i)*gap,ph:Math.random()*6,x:0,y:0,f:0};size(it);items.push(it);
+  function Rail(stage,n){
+    stage.innerHTML='<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g'+n+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2"/><stop offset=".45" stop-color="#9a9a9a"/><stop offset="1" stop-color="#3c3c3c"/></linearGradient></defs><path fill="none" stroke="url(#g'+n+')" stroke-linecap="round"/></svg>';
+    var path=stage.querySelector('path');
+    var W,H,top,sag,IH,gap,SW,setLen,total,items=[],pos=0,vel=0,AUTO=38,drag=false,lastX=0,lastT=0,dv=0,swing=0,swingV=0,downX=0,downY=0,moved=0,held=null,target=null,downId=null;
+    function size(it){var v=it.p.views[it.view];it.h=IH*it.p.s;it.w=it.h*v.w/v.h;it.hx=v.hx;it.el.style.width=it.w+'px';it.el.style.height=it.h+'px';it.el.style.transformOrigin=(v.hx*100)+'% 0';if(it.img.getAttribute('src')!==v.src)it.img.src=v.src;}
+    function layout(){
+      W=stage.clientWidth;H=stage.clientHeight;
+      gap=Math.min(W/3,H*.34);                       // three whole garments on screen
+      IH=Math.min(H*.48,gap*1.08/.62);
+      top=Math.max(H*.5-IH*.6,40);
+      sag=Math.min(H*.04,W*.06);
+      SW=Math.max(5,IH*.022);
+      path.setAttribute('d','M -20 '+top+' Q '+(W/2)+' '+(top+2*sag)+' '+(W+20)+' '+top);
+      path.setAttribute('stroke-width',SW);
+      setLen=gap*P.length;
+      var sets=Math.ceil((W+gap*4)/setLen)+1;
+      total=setLen*sets;
+      items.forEach(function(it){stage.removeChild(it.el)});items=[];
+      for(var s=0;s<sets;s++)for(var i=0;i<P.length;i++){
+        var el=document.createElement('div');el.className='item';
+        var im=new Image();im.alt='';im.draggable=false;el.appendChild(im);stage.appendChild(el);
+        var it={el:el,img:im,p:P[i],view:0,base:(s*P.length+i)*gap,ph:Math.random()*6,x:0,y:0,f:0};size(it);items.push(it);
+      }
+      held=null;
     }
-    held=null;
-  }
-  function curve(x){var t=x/W*2-1;return top+sag*(1-t*t);}
-  function release(){if(!held)return;held.view=0;size(held);held=null;target=null;}
-
-  function frame(t){
-    var dt=Math.min((t-(frame.t||t))/1000,.05);frame.t=t;
-    if(!drag){
-      if(target!==null){pos+=(target-pos)*(1-Math.exp(-dt*9));vel=0;if(Math.abs(target-pos)<.3){pos=target;target=null;openPos=pos}}
-      else if(!held){vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}   // a garment is open (front/back): the rail stops; tap the black area to go on
+    function curve(x){var t=x/W*2-1;return top+sag*(1-t*t);}
+    function release(){if(!held)return;held.view=0;size(held);held=null;target=null;}
+    function frame(t){
+      var dt=Math.min((t-(frame.t||t))/1000,.05);frame.t=t;
+      if(!drag){
+        if(target!==null){pos+=(target-pos)*(1-Math.exp(-dt*9));vel=0;if(Math.abs(target-pos)<.3){pos=target;target=null}}
+        else if(!held){vel+=(AUTO-vel)*Math.min(1,dt*1.6);pos+=vel*dt;}   // a garment is open (front/back): the rail stops; tap the empty area to go on
+      }
+      var tg=Math.max(-5,Math.min(5,-(drag?dv:(held?0:vel-AUTO))*.006));
+      swingV+=((tg-swing)*40-swingV*6)*dt;swing+=swingV*dt;
+      for(var k=0;k<items.length;k++){
+        var it=items[k],cx=((it.base-pos)%total+total)%total-gap*2;
+        if(held&&it!==held){var hx=((held.base-pos)%total+total)%total-gap*2,d=cx-hx;if(Math.abs(d)<gap*1.6)cx+=Math.sign(d)*gap*.2*held.f*(1-Math.max(0,Math.abs(d)-gap)/(gap*.6))}   // neighbours make room
+        it.f+=((it===held?1:0)-it.f)*Math.min(1,dt*8);
+        var y=curve(cx)-SW*.5-it.h*.012;              // hook tip just above the bar → the hook sits ON the bar
+        it.x=cx;it.y=y;
+        var rot=swing+Math.sin(t/900+it.ph)*.35*(1-it.f);
+        it.el.style.zIndex=it===held?5:1;
+        it.el.style.transform='translate3d('+(cx-it.w*it.hx)+'px,'+y+'px,0) rotate('+rot+'deg)';
+      }
+      requestAnimationFrame(frame);
     }
-    var tg=Math.max(-5,Math.min(5,-(drag?dv:(held?0:vel-AUTO))*.006));
-    swingV+=((tg-swing)*40-swingV*6)*dt;swing+=swingV*dt;
-    for(var k=0;k<items.length;k++){
-      var it=items[k],cx=((it.base-pos)%total+total)%total-gap*2;
-      if(held&&it!==held){var hx=((held.base-pos)%total+total)%total-gap*2,d=cx-hx;if(Math.abs(d)<gap*1.6)cx+=Math.sign(d)*gap*.2*held.f*(1-Math.max(0,Math.abs(d)-gap)/(gap*.6))}   // neighbours make room
-      it.f+=((it===held?1:0)-it.f)*Math.min(1,dt*8);
-      var sc=1;
-      var y=curve(cx)-SW*.5-it.h*sc*.012;            // hook tip just above the bar → the hook sits ON the bar
-      it.x=cx;it.y=y;
-      var rot=swing+Math.sin(t/900+it.ph)*.35*(1-it.f);
-      it.el.style.zIndex=it===held?5:1;
-      it.el.style.transform='translate3d('+(cx-it.w*it.hx)+'px,'+y+'px,0) rotate('+rot+'deg) scale('+sc+')';
+    function pick(x,y){
+      var best=null,bd=1e9;
+      items.forEach(function(it){var l=it.x-it.w*it.hx;if(x>=l&&x<=l+it.w&&y>=it.y&&y<=it.y+it.h*1.1){var d=Math.abs(x-it.x);if(d<bd){bd=d;best=it}}});
+      return best;
     }
-    requestAnimationFrame(frame);
+    // 1st tap: the garment comes to the middle showing its FRONT · tap again: BACK · again: FRONT …
+    function tap(it){
+      if(held===it){it.view=it.view===1?2:1}else{release();held=it;it.view=1}
+      size(it);
+      it.img.animate&&it.img.animate([{transform:'scaleX(.15)'},{transform:'scaleX(1)'}],{duration:280,easing:'ease-out'});
+      var cx=((it.base-pos)%total+total)%total-gap*2;target=pos+(cx-W/2);
+    }
+    function local(e){var r=stage.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+    stage.addEventListener('pointerdown',function(e){drag=true;downId=e.pointerId;dv=0;moved=0;downX=e.clientX;downY=e.clientY;lastX=e.clientX;lastT=performance.now();stage.classList.add('drag');});
+    addEventListener('pointermove',function(e){
+      if(!drag||e.pointerId!==downId)return;var now=performance.now(),dx=e.clientX-lastX,dtm=Math.max(1,now-lastT);
+      moved+=Math.abs(dx);if(moved>8)release();
+      pos-=dx;dv=dv*.6+(-dx/dtm*1000)*.4;lastX=e.clientX;lastT=now;
+    });
+    function up(e){
+      if(!drag||(e&&e.pointerId!==downId))return;drag=false;downId=null;stage.classList.remove('drag');
+      if(e&&e.type==='pointerup'&&moved<8&&Math.abs(e.clientY-downY)<8){var p=local(e),it=pick(p[0],p[1]);if(it)tap(it);else release();return}
+      vel=Math.max(-3000,Math.min(3000,dv));
+    }
+    addEventListener('pointerup',up);addEventListener('pointercancel',up);
+    addEventListener('resize',layout);
+    layout();requestAnimationFrame(frame);
   }
-  function pick(x,y){
-    var best=null,bd=1e9;
-    items.forEach(function(it){var l=it.x-it.w*it.hx;if(x>=l&&x<=l+it.w&&y>=it.y&&y<=it.y+it.h*1.1){var d=Math.abs(x-it.x);if(d<bd){bd=d;best=it}}});
-    return best;
-  }
-  // 1st tap: the garment comes to the middle showing its FRONT · tap again: BACK · again: FRONT …
-  function tap(it){
-    if(held===it){it.view=it.view===1?2:1}else{release();held=it;it.view=1}
-    size(it);
-    it.img.animate&&it.img.animate([{transform:'scaleX(.15)'},{transform:'scaleX(1)'}],{duration:280,easing:'ease-out'});
-    var cx=((it.base-pos)%total+total)%total-gap*2;target=pos+(cx-W/2);
-  }
-  addEventListener('pointerdown',function(e){drag=true;dv=0;moved=0;downX=e.clientX;downY=e.clientY;lastX=e.clientX;lastT=performance.now();document.body.classList.add('drag');});
-  addEventListener('pointermove',function(e){
-    if(!drag)return;var now=performance.now(),dx=e.clientX-lastX,dtm=Math.max(1,now-lastT);
-    moved+=Math.abs(dx);if(moved>8)release();
-    pos-=dx;dv=dv*.6+(-dx/dtm*1000)*.4;lastX=e.clientX;lastT=now;
-  });
-  function up(e){
-    if(!drag)return;drag=false;document.body.classList.remove('drag');
-    if(e&&e.type==='pointerup'&&moved<8&&Math.abs(e.clientY-downY)<8){var it=pick(e.clientX,e.clientY);if(it)tap(it);else release();return}
-    vel=Math.max(-3000,Math.min(3000,dv));
-  }
-  addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('pointerleave',up);
-  addEventListener('resize',layout);
-  layout();requestAnimationFrame(frame);
+  [].forEach.call(document.querySelectorAll('.rail'),function(s,i){Rail(s,i)});
 })();
 </script>
 </body>
