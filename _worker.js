@@ -1688,10 +1688,10 @@ function orderEmails(o, pay, totals, images = [], base = "https://bymarccc.com")
   const payLabel = pay === "card" ? t.card : t.cod;
   const pic = (i) => { const u = typeof images[i] === "string" && /^https:\/\/[^\s"'<>]+$/i.test(images[i]) ? images[i] : ""; return u ? `<img src="${oesc(u)}" width="64" height="80" alt="" style="display:block;width:64px;height:80px;object-fit:contain;border-radius:8px;background:#f0f0f0;border:0">` : `<div style="width:64px;height:80px;border-radius:8px;background:#f0f0f0"></div>`; };
   const rows = o.items.map((it, i) => `<tr><td width="76" valign="middle" style="padding:6px 12px 6px 0">${pic(i)}</td><td valign="middle" style="padding:6px 0">${it.qty} × ${oesc(it.name)}${it.variant ? ` <span style="color:#888">(${oesc(it.variant)})</span>` : ""}</td><td align="right" valign="middle" style="padding:6px 0;white-space:nowrap">${ofmt(it.price * it.qty)}</td></tr>`).join("");
-  const sums = `<tr><td colspan="2" style="padding:10px 0 2px;border-top:1px solid #e5e5e5">${t.subtotal}</td><td align="right" style="padding:10px 0 2px;border-top:1px solid #e5e5e5">${ofmt(totals.sub)}</td></tr><tr><td colspan="2" style="padding:2px 0">${t.shipping}</td><td align="right">${ofmt(totals.ship)}</td></tr><tr><td colspan="2" style="padding:8px 0;font-weight:700;font-size:17px">${t.total}</td><td align="right" style="font-weight:700;font-size:17px">${ofmt(totals.total)}</td></tr>`;
+  const sums = `<tr><td colspan="2" style="padding:10px 0 2px;border-top:1px solid #e5e5e5">${t.subtotal}</td><td align="right" style="padding:10px 0 2px;border-top:1px solid #e5e5e5">${ofmt(totals.sub)}</td></tr><tr><td colspan="2" style="padding:2px 0">${t.shipping}</td><td align="right">${ofmt(totals.ship)}</td></tr>${totals.promo > 0 ? `<tr><td colspan="2" style="padding:2px 0">${o.lang === "ro" ? "Al 3-lea produs −50%" : "3rd item −50%"}</td><td align="right">−${ofmt(totals.promo)}</td></tr>` : ""}<tr><td colspan="2" style="padding:8px 0;font-weight:700;font-size:17px">${t.total}</td><td align="right" style="font-weight:700;font-size:17px">${ofmt(totals.total)}</td></tr>`;
   const wrap = (inner) => `<!doctype html><html><body style="margin:0;background:#fff"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#333;font-size:15px;line-height:1.5"><tr><td style="font-size:26px;padding-bottom:22px"><table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="#ffffff" style="background:#ffffff;border-radius:12px;padding:6px 8px;line-height:0"><img src="https://bymarccc.com/assets/img/alien-logo.png" alt="bymarccc" height="44" style="display:block;height:44px;width:auto;border:0"></td></tr></table></td></tr><tr><td>${inner}</td></tr></table></td></tr></table></body></html>`;
   const customerHtml = orderCustomerHtml(o, t, payLabel, totals, addr, images, base);
-  const customerText = [t.hi((c.full_name || "").split(/\s+/)[0]), "", `${t.order} ${o.order_id}`, t.intro, "", t.kindTitle, t.kindText, "", ...lines, "", `${t.subtotal}: ${ofmt(totals.sub)}`, `${t.shipping}: ${ofmt(totals.ship)}`, `${t.total}: ${ofmt(totals.total)}`, "", `${t.pay}: ${payLabel}`, `${t.ship}: ${addr.join(", ")}`, "", t.help].join("\n");
+  const customerText = [t.hi((c.full_name || "").split(/\s+/)[0]), "", `${t.order} ${o.order_id}`, t.intro, "", t.kindTitle, t.kindText, "", ...lines, "", `${t.subtotal}: ${ofmt(totals.sub)}`, `${t.shipping}: ${ofmt(totals.ship)}`, ...(totals.promo > 0 ? [`${o.lang === "ro" ? "Al 3-lea produs −50%" : "3rd item −50%"}: −${ofmt(totals.promo)}`] : []), `${t.total}: ${ofmt(totals.total)}`, "", `${t.pay}: ${payLabel}`, `${t.ship}: ${addr.join(", ")}`, "", t.help].join("\n");
   const ownerText = [`NEW ORDER ${o.order_id}`, ...(o.addToParent ? [`ADD-ON to ${o.addToParent} — SHIP TOGETHER (no shipping charged)`] : []), `Payment: ${pay === "card" ? "Card (Stripe, paid)" : "Cash on delivery"}`, "", ...lines, "", `Subtotal: ${ofmt(totals.sub)}`, `Shipping: ${ofmt(totals.ship)}`, `TOTAL: ${ofmt(totals.total)}`, "",
     `Name: ${c.full_name}`, `Phone: ${c.phone}`, `E-mail: ${c.email}`, `Address: ${addr.slice(1).join(", ")}`, `Billing: ${c.billing}`, `Language: ${o.lang}`].join("\n");
   const ownerHtml = wrap(`<h1 style="margin:0 0 4px;font-size:22px">New order ${oesc(o.order_id)}</h1>${o.addToParent ? `<p style="margin:0 0 6px;color:#1268F3;font-weight:700">ADD-ON to ${oesc(o.addToParent)} — ship together (no shipping charged)</p>` : ""}<p style="margin:0 0 18px;color:#777">${pay === "card" ? "Card (Stripe) — paid" : "Cash on delivery — collect on delivery"}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}${sums}</table><p style="margin:18px 0 0"><b>${oesc(c.full_name)}</b><br>${oesc(c.phone)}<br><a href="mailto:${oesc(c.email)}">${oesc(c.email)}</a><br>${addr.slice(1).map(oesc).join("<br>")}<br>Billing: ${oesc(c.billing)} · Language: ${o.lang}</p>`);
@@ -1729,7 +1729,7 @@ function orderCustomerHtml(o, t, payLabel, totals, addr, images, base) {
 </td></tr></table></td></tr>
 <tr><td style="padding:26px 28px 0"><div style="font-family:${F};font-size:12px;letter-spacing:1.5px;color:${SUB};text-transform:uppercase;padding-bottom:14px;border-bottom:1px solid ${LINE};margin-bottom:16px">${oesc(t.items)}</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${items}</table>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${LINE};margin-top:2px;padding-top:10px">${sum(t.subtotal, ofmt(totals.sub))}${sum(t.shipping, ofmt(totals.ship))}${sum(t.total, ofmt(totals.total), true)}</table>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid ${LINE};margin-top:2px;padding-top:10px">${sum(t.subtotal, ofmt(totals.sub))}${sum(t.shipping, ofmt(totals.ship))}${totals.promo > 0 ? sum(o.lang === "ro" ? "Al 3-lea produs −50%" : "3rd item −50%", "−" + ofmt(totals.promo)) : ""}${sum(t.total, ofmt(totals.total), true)}</table>
 </td></tr>
 ${recs ? `<tr><td style="padding:30px 28px 0"><div style="font-family:${F};font-size:20px;font-weight:800;color:${INK}">${oesc(t.recTitle)}</div><div style="font-family:${F};font-size:14px;line-height:1.5;color:${SUB};margin:4px 0 16px">${oesc(t.recText(o.addToParent || o.order_id))}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${recs}</table></td></tr>` : ""}
 <tr><td style="padding:22px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f7f7f5;border-radius:16px"><tr><td style="padding:16px 20px;font-family:${F};font-size:14px;line-height:1.55;color:${INK}">
@@ -1804,7 +1804,7 @@ async function orderSubmit(request) {
     const units = []; o.items.forEach((it) => { for (let i = 0; i < (it.qty || 1); i++) units.push(Number(it.price) || 0); });
     return units.length ? Math.min(...units) / 2 : 0;
   })();
-  const totals = { sub, ship, total: totalOverride != null && pay === "card" && !b.installments ? totalOverride : Math.max(0, sub + ship - creditShown - promoShown) };
+  const totals = { sub, ship, promo: promoShown, total: totalOverride != null && pay === "card" && !b.installments ? totalOverride : Math.max(0, sub + ship - creditShown - promoShown) };
   const chk = await goatifyItemCheck(b.items).catch(() => ({ extras: [], notes: "" }));
   const m = orderEmails(o, pay, totals, chk.extras.map((e) => e && e.image), CURRENT_ORIGIN || "https://bymarccc.com");
   const from = env("ORDER_EMAIL_FROM");
@@ -1813,7 +1813,7 @@ async function orderSubmit(request) {
   try {
     const fo = { ...o, items: o.items.map((it, i) => ({ ...it, ...(chk.extras[i] || {}) })) };
     const notes = [o.addToParent ? `ADD-ON to ${o.addToParent} — ship together in the same parcel.` : "", chk.notes, b.installments && pay === "card" ? "Pay in 2: first instalment paid by card, second charged automatically later." : ""].filter(Boolean).join("\n");
-    const g = await forwardToGoatify(fo, { pay, totals: { sub: totals.sub, ship: totals.ship }, placedAt: new Date().toISOString(), notes, sourceUrl: CURRENT_ORIGIN ? CURRENT_ORIGIN + "/checkout.html" + (/bymarccc-app/i.test(request.headers.get("user-agent") || "") ? "?src=app" : "") : void 0 }, (k) => env(k));
+    const g = await forwardToGoatify(fo, { pay, totals: { sub: totals.sub, ship: totals.ship, promo: totals.promo }, placedAt: new Date().toISOString(), notes, sourceUrl: CURRENT_ORIGIN ? CURRENT_ORIGIN + "/checkout.html" + (/bymarccc-app/i.test(request.headers.get("user-agent") || "") ? "?src=app" : "") : void 0 }, (k) => env(k));
     gForwarded = !!g.forwarded;
     if (!g.forwarded && g.reason !== "off") console.error("GOATIFY forward failed", JSON.stringify(g));
   } catch (e) { console.error("GOATIFY forward error", String(e && e.message || e)); }
@@ -1866,11 +1866,12 @@ function toGoatifyOrder(o, { pay, totals = null, siteKey = 'bymarccc', placedAt 
   const sub = items.reduce((a, it) => a + gCents(it.price) * it.qty, 0);
   if (totals && gCents(totals.sub) !== sub) throw Object.assign(new Error('Subtotal does not match the items'), { code: 'TOTALS_MISMATCH' });
   const ship = gCents(totals ? totals.ship : 0);
+  const disc = Math.min(gCents(totals ? totals.promo : 0), sub);   // 3 pieces -> 50% off the cheapest unit
   return {
     site: siteKey, idempotencyKey: 'bym_' + String(o.order_id).replace(/[^A-Za-z0-9._:-]/g, ''),
     customer: { name: c.full_name, email: String(c.email || '').toLowerCase(), phone: c.phone, lang: o.lang === 'ro' ? 'ro' : 'en' },
     shippingAddress: { line1: c.address, ...(c.apartment ? { line2: c.apartment } : {}), city: c.city, postcode: c.postal_code, country },
-    items, subtotal: sub / 100, shipping: ship / 100, discount: 0, total: (sub + ship) / 100, currency: o.currency || 'RON',
+    items, subtotal: sub / 100, shipping: ship / 100, discount: disc / 100, total: (sub + ship - disc) / 100, currency: o.currency || 'RON',
     payment: pay === 'card' ? { method: 'card', status: 'paid', ...(o.session_id ? { reference: String(o.session_id).slice(0, 120) } : {}) } : { method: 'cod' },
     ...(gHttps(sourceUrl) ? { sourceUrl: gHttps(sourceUrl) } : {}), ...(notes ? { notes: String(notes).slice(0, 1000) } : {}), placedAt,
     ...(/^bymarccc-\d{1,9}$/.test(String(o.order_id)) ? { orderNumber: Number(String(o.order_id).slice(9)) } : {}),
