@@ -175,7 +175,7 @@
         var d = wrapD(i - pos), ad = Math.abs(d);
         if (ad > 2.6) { b.style.visibility = 'hidden'; return; }
         b.style.visibility = '';
-        var k = Math.min(1, ad), sc = 1 - 0.14 * k - 0.07 * Math.max(0, ad - 1);   // neighbours only a little smaller, and lifted (scaled around the hips, not the feet)
+        var k = Math.min(1, ad), sc = (1 - 0.14 * k - 0.07 * Math.max(0, ad - 1)) * (1 + 0.1 * (1 - k));   // neighbours only a little smaller, and lifted (scaled around the hips, not the feet)
         var w = h * CUT[L[i].key];
         var x = Math.sign(d) * (k * step + Math.max(0, ad - 1) * step * 0.58);
         b.style.transform = 'translate3d(' + (x - w / 2) + 'px,0,0) scale(' + sc + ')';
