@@ -6237,7 +6237,7 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
   function place() {
     markPage(); bind(); cats();
     let off = 14;   /* kept off the very bottom: iOS Safari docks a fixed bar sitting on the edge and paints a solid strip behind its toolbar */
-    ['bar', 'bagPill'].map(id => document.getElementById(id)).concat([document.querySelector('.ai-launch')]).forEach(el => {
+    ['bar', 'bagPill'].map(id => document.getElementById(id)).concat([document.querySelector('.ai-launch'), document.querySelector('.bnav')]).forEach(el => {   // .bnav: the category dock always sits ABOVE the main bottom navigation
       if (!el || el.hidden) return; const cs = getComputedStyle(el); if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') return;
       const r = el.getBoundingClientRect(); if (!r.height || r.top >= innerHeight) return;
       const safe = parseFloat(getComputedStyle(root).getPropertyValue('--bmp-safe')) || 0;
@@ -6245,7 +6245,7 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
     });
     const pip = document.querySelector('.vp[data-mode="audio"]:not([hidden])');
     if (pip && !pip.classList.contains('is-docked') && getComputedStyle(pip).display !== 'none') { const pr = pip.getBoundingClientRect(); if (pr.height && pr.bottom > innerHeight - off - 60 && pr.top < innerHeight) off = Math.max(off, innerHeight - pr.top + 8 - (parseFloat(getComputedStyle(root).getPropertyValue('--bmp-safe')) || 0)); }   // sits above the small music PiP
-    root.style.setProperty('--bmp-b', Math.round(off) + 'px');
+    root.style.setProperty('--bmp-b', Math.round(off) + 'px', 'important');   // beats the bottom-nav.js estimate; follows the Safari toolbar height live
     // searching on a phone: sit right on top of the keyboard (the keyboard only shrinks the visual viewport)
     const vv = window.visualViewport;
     if (vv && root.classList.contains('is-search')) {

@@ -24,7 +24,7 @@
     '.lbr--home .lbr__stage{overflow:hidden}',
     '.lbr--home::before{content:"";position:absolute;left:0;right:0;top:-86px;height:86px;background:linear-gradient(180deg,rgba(243,243,242,0) 0%,rgba(243,243,242,.55) 62%,#f3f3f2 100%);pointer-events:none;z-index:1}',   /* soft fade from the colourful section 1 into the grey of section 2 */
     '.lbr--home .lbr__head{padding-top:0}',
-    '.lbr--home .lbr__g{position:relative;z-index:5;justify-content:center;gap:34px;margin:-27px 0 0}',
+    '.lbr--home .lbr__g{position:relative;z-index:5;justify-content:center;gap:34px;margin:calc(env(safe-area-inset-top,0px) + 10px) 0 0}',
     '.lbr--home .lbr__g button{font-size:15px;letter-spacing:.24em;padding:0 2px 13px;border-bottom-width:1.5px;color:rgba(17,17,17,.42)}',
     '.lbr--home .lbr__g button[aria-pressed="true"]{color:#111}',
     '.lbr__g{display:flex;gap:22px;margin-top:12px}',
@@ -35,12 +35,24 @@
     '.lbr__title{margin:0;font-size:27px;font-weight:400;letter-spacing:-.01em;line-height:1.1}',
     '.lbr__sub{margin:6px 0 0;font-size:12px;color:#6f6f6f;letter-spacing:.01em}',
     '.lbr__stage{position:relative;height:min(60svh,540px);margin-top:8px;touch-action:pan-y}',
+    '.lbr--home .lbr__stage{height:min(70svh,660px);margin-top:2px}',
+    '.lbr--home .lbr__m{height:calc((100% - 66px) / 1.093)}',
     '.lbr__m{position:absolute;left:50%;bottom:58px;height:calc(100% - 70px);transform-origin:50% 62%;will-change:transform,filter;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     '.lbr__m img{display:block;height:100%;width:auto;-webkit-user-drag:none;pointer-events:none;-webkit-box-reflect:below 1px linear-gradient(transparent 88%,rgba(255,255,255,.16))}',
     '.lbr__floor{position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.025) 30%,rgba(255,255,255,.35) 100%);pointer-events:none}',
     '.lbr__bar{position:relative;width:110px;height:2px;margin:6px auto 0;background:rgba(0,0,0,.12);border-radius:2px;overflow:hidden}',
     '.lbr__fill{position:absolute;top:0;bottom:0;left:0;background:#111;border-radius:2px;transition:transform .35s cubic-bezier(.22,1,.36,1)}',
     '.lbr__info{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:22px 18px 10px}',
+    '.lbr--home .lbr__info{display:block;padding:6px 18px 6px}',
+    '.lbr__meta{display:flex;align-items:center;gap:12px}',
+    '.lbr__lk{flex:1 1 0;min-width:0;font-size:10px;letter-spacing:.2em;color:#6f6f6f;white-space:nowrap}',
+    '.lbr__meta .lbr__bar{flex:0 0 96px;margin:0}',
+    '.lbr__meta .lbr__count{flex:1 1 0;text-align:right}',
+    '.lbr--home .lbr__name{margin:4px 0 0;font-size:18px}',
+    '.lbr--home .lbr__items{gap:8px;padding-bottom:2px}',
+    '.lbr--home .lbr__it{gap:10px;padding:7px 14px 7px 7px;border-radius:12px}',
+    '.lbr--home .lbr__it img{width:46px;height:58px;border-radius:7px}',
+    '.lbr--home .lbr__it em{min-width:30px;min-height:30px;display:grid;place-items:center;margin-left:6px}',
     '.lbr__name{margin:0;font-size:18px;font-weight:400;letter-spacing:.005em}',
     '.lbr__name small{display:block;font-size:10px;letter-spacing:.2em;color:#6f6f6f;margin-bottom:3px}',
     '.lbr__count{font-size:10px;letter-spacing:.18em;color:#555;white-space:nowrap}',
@@ -148,10 +160,10 @@
     host.innerHTML = '<div class="lbr__head">' + (host.dataset.switch ? '' : '<h3 class="lbr__title">' + (gender === 'men' ? 'Men' : 'Women') + ' Lookbook</h3><p class="lbr__sub">' + N + ' looks, styled head to toe. Tap the look to shop it.</p>') +
       (host.dataset.switch ? '<nav class="lbr__g" aria-label="Lookbook"><button type="button" data-g="women" aria-pressed="' + (gender === 'women') + '">WOMEN</button><button type="button" data-g="men" aria-pressed="' + (gender === 'men') + '">MEN</button></nav>' : '') + '</div>' +
       '<div class="lbr__stage" aria-roledescription="carousel" aria-label="Lookbook"><div class="lbr__floor"></div></div>' +
-      '<div class="lbr__bar"><div class="lbr__fill"></div></div>' +
-      '<div class="lbr__info"><h4 class="lbr__name"></h4><span class="lbr__count"></span></div><div class="lbr__items"></div>';
+      (host.dataset.switch ? '<div class="lbr__info"><div class="lbr__meta"><small class="lbr__lk"></small><div class="lbr__bar"><div class="lbr__fill"></div></div><span class="lbr__count"></span></div><h4 class="lbr__name"></h4></div>'   // home: LOOK n · progress · PIECES in one row
+        : '<div class="lbr__bar"><div class="lbr__fill"></div></div><div class="lbr__info"><h4 class="lbr__name"></h4><span class="lbr__count"></span></div>') + '<div class="lbr__items"></div>';
     var stage = host.querySelector('.lbr__stage'), fillEl = host.querySelector('.lbr__fill'), nameEl = host.querySelector('.lbr__name'),
-      countEl = host.querySelector('.lbr__count'), itemsEl = host.querySelector('.lbr__items');
+      countEl = host.querySelector('.lbr__count'), itemsEl = host.querySelector('.lbr__items'), lkEl = host.querySelector('.lbr__lk');
     fillEl.style.width = (100 / N) + '%';
     host.querySelectorAll('.lbr__g button').forEach(function (bt) { bt.addEventListener('click', function () { if (bt.dataset.g === gender) return; if (raf) cancelAnimationFrame(raf); host.dataset.gender = bt.dataset.g; host.dataset.lbrReady = ''; fill(host); if (host.dataset.switch) placeShops(host, bt.dataset.g); }); });
 
@@ -175,7 +187,7 @@
         var d = wrapD(i - pos), ad = Math.abs(d);
         if (ad > 2.6) { b.style.visibility = 'hidden'; return; }
         b.style.visibility = '';
-        var k = Math.min(1, ad), sc = (1 - 0.14 * k - 0.07 * Math.max(0, ad - 1)) * (1 + 0.1 * (1 - k));   // neighbours only a little smaller, and lifted (scaled around the hips, not the feet)
+        var k = Math.min(1, ad), sc = (1 - 0.14 * k - 0.07 * Math.max(0, ad - 1)) * (1 + 0.15 * (1 - k));   // neighbours only a little smaller, and lifted (scaled around the hips, not the feet)
         var w = h * CUT[L[i].key];
         var x = Math.sign(d) * (k * step + Math.max(0, ad - 1) * step * 0.58);
         b.style.transform = 'translate3d(' + (x - w / 2) + 'px,0,0) scale(' + sc + ')';
@@ -189,7 +201,9 @@
     }
     function info(i) {
       var x = L[i], p = x.p, m = /^LOOK\s*(\d+)\s*[—-]\s*(.+)$/i.exec(String(p.title || ''));
-      nameEl.innerHTML = '<small>' + (m ? 'LOOK ' + m[1] : 'LOOK') + (p.membersOnly ? '<span class="lbr__mo">MEMBERS ONLY</span>' : '') + '</small>' + esc(titleCase(m ? m[2] : p.title));
+      var lk = (m ? 'LOOK ' + m[1] : 'LOOK') + (p.membersOnly ? '<span class="lbr__mo">MEMBERS ONLY</span>' : '');
+      if (lkEl) { lkEl.innerHTML = lk; nameEl.textContent = titleCase(m ? m[2] : p.title); }
+      else nameEl.innerHTML = '<small>' + lk + '</small>' + esc(titleCase(m ? m[2] : p.title));
       var items = (p.lookItems || []).map(function (k) { return [k, C[k]]; }).filter(function (e) { return e[1] && e[1].gallery && e[1].gallery.length; });
       countEl.textContent = items.length ? items.length + (items.length === 1 ? ' PIECE' : ' PIECES') : '';
       itemsEl.innerHTML = items.map(function (e) {
