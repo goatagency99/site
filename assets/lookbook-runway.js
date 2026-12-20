@@ -17,8 +17,8 @@
   var CUTV = { 'look-2-tech-set': 2, 'look-8-mantis-art-set': 1, 'look-9-platinum-cross-set': 1, 'look-w16-satin-set': 2, 'look-w14-art-set': 2, 'look-w15-crochet-set': 2 };   // cut-outs that were replaced by a new photo: a version number so phones drop the old cached file
   /* the Mantis is ~8% taller than the 185 cm models (head to floor); its cut-out has extra room for the antennae above and the insect's legs below the floor line:
      f = cut-out height / standard model height, d = how far the insect legs go under the floor line (both as fractions of the standard model height) */
-  var TALL = { 'look-8-mantis-art-set': { f: 1.1917, d: 0.0185 } };
-  var tallFix = function (b, im, key) { var T = TALL[key]; if (!T) return; b.style.aspectRatio = String(CUT[key]); im.style.cssText = 'position:absolute;left:0;bottom:' + (-T.d * 100).toFixed(2) + '%;height:' + (T.f * 100).toFixed(2) + '%;width:auto'; };
+  var TALL = { 'look-8-mantis-art-set': { f: 1.1034, d: 0.0171 } };
+  var tallFix = function (b, im, key) { var T = TALL[key]; if (!T) return; b.style.aspectRatio = String(CUT[key]); im.style.cssText = 'position:absolute;left:0;transform:translateX(12%);bottom:' + (-T.d * 100).toFixed(2) + '%;height:' + (T.f * 100).toFixed(2) + '%;width:auto'; };
   var LEAD = ['look-2-tech-set', 'look-8-mantis-art-set', 'look-9-platinum-cross-set'];   // always the first looks of the MEN carousel, in this order
   var PHONE = '(max-width: 899px)';
 
@@ -29,7 +29,7 @@
     '.lbr--home .lbr__stage{overflow:hidden}',
     '.lbr--home::before{content:"";position:absolute;left:0;right:0;top:-86px;height:86px;background:linear-gradient(180deg,rgba(243,243,242,0) 0%,rgba(243,243,242,.55) 62%,#f3f3f2 100%);pointer-events:none;z-index:1}',   /* soft fade from the colourful section 1 into the grey of section 2 */
     '.lbr--home .lbr__head{padding-top:0}',
-    '.lbr--home .lbr__g{position:relative;z-index:5;justify-content:center;gap:34px;margin:calc(env(safe-area-inset-top,0px) + 10px) 0 0}',
+    '.lbr--home .lbr__g{position:relative;z-index:5;justify-content:center;gap:34px;margin:calc(env(safe-area-inset-top,0px) + 26px) 0 0}',
     '.lbr--home .lbr__g button{font-size:15px;letter-spacing:.24em;padding:0 2px 13px;border-bottom-width:1.5px;color:rgba(17,17,17,.42)}',
     '.lbr--home .lbr__g button[aria-pressed="true"]{color:#111}',
     '.lbr__g{display:flex;gap:22px;margin-top:12px}',
@@ -40,8 +40,8 @@
     '.lbr__title{margin:0;font-size:27px;font-weight:400;letter-spacing:-.01em;line-height:1.1}',
     '.lbr__sub{margin:6px 0 0;font-size:12px;color:#6f6f6f;letter-spacing:.01em}',
     '.lbr__stage{position:relative;height:min(60svh,540px);margin-top:8px;touch-action:pan-y}',
-    '.lbr--home .lbr__stage{height:min(calc(70svh + 8.5svh),720px);margin-top:2px}',
-    '.lbr--home .lbr__m{height:calc((100% - 66px - 8.5svh) / 1.093)}',
+    '.lbr--home .lbr__stage{height:min(calc(70svh + 5svh),720px);margin-top:-12px}',
+    '.lbr--home .lbr__m{height:calc((100% - 66px - 5svh) / 1.093)}',
     '.lbr__m{position:absolute;left:50%;bottom:58px;height:calc(100% - 70px);transform-origin:50% 62%;will-change:transform,filter;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     '.lbr__m img{display:block;height:100%;width:auto;-webkit-user-drag:none;pointer-events:none;-webkit-box-reflect:below 1px linear-gradient(transparent 88%,rgba(255,255,255,.16))}',
     '.lbr__floor{position:absolute;left:0;right:0;bottom:0;height:104px;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.025) 30%,rgba(255,255,255,.35) 100%);pointer-events:none}',
@@ -193,7 +193,7 @@
         var d = wrapD(i - pos), ad = Math.abs(d);
         if (ad > 2.6) { b.style.visibility = 'hidden'; return; }
         b.style.visibility = '';
-        var k = Math.min(1, ad), sc = (1 - 0.14 * k - 0.07 * Math.max(0, ad - 1)) * (1 + 0.06 * (1 - k));   // neighbours only a little smaller, and lifted (scaled around the hips, not the feet)
+        var k = Math.min(1, ad), sc = (1 - 0.14 * k - 0.07 * Math.max(0, ad - 1)) * (1 + 0.10 * (1 - k));   // neighbours only a little smaller, and lifted (scaled around the hips, not the feet)
         var w = h * CUT[L[i].key];
         var x = Math.sign(d) * (k * step + Math.max(0, ad - 1) * step * 0.58);
         b.style.transform = 'translate3d(' + (x - w / 2) + 'px,0,0) scale(' + sc + ')';
