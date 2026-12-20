@@ -12,9 +12,14 @@
   if (window.BYM_RUNWAY) return;
 
   // look key -> width / height of its cut-out (a look shows up here only once its cut-out exists)
-  var CUT = {"look-w25-bambi-set":0.455,"look-w24-love-authenticity-pink-set":0.2618,"look-2-tech-set":0.3308,"look-w14-art-set":0.2692,"look-w15-crochet-set":0.16,"look-w16-satin-set":0.3,"look-w13-black-wind-set":0.3375,"look-w12-hot-pink-zip-set":0.3292,"look-7-hot-pink-zip-set":0.3317,"look-w11-red-zip-set":0.3267,"look-6-red-zip-set":0.3467,"look-w3-delulu-blazer-set":0.2817,"look-w7-muse-blazer-set":0.285,"look-w8-lace-set":0.2633,"look-w5-black-charm-set":0.2733,"look-w6-black-zip-set":0.3217,"look-w7-grey-zip-set":0.3325,"look-w4-burgundy-charm-set":0.2658,"look-w3-sporty-set":0.4325,"look-3-pink-zip-set":0.3525,"look-4-black-zip-set":0.3533,"look-5-grey-zip-set":0.3525,"look-2-blue-zip-set":0.3342,"look-w2-blue-zip-set":0.3392,"look-1-tech-set":0.3492,"look-w1-logo-set":0.3433,"look-w1-burgundy-baby-wind-set":0.2758,"look-w19-black-leggings-set":0.27,"look-w20-walking-art-blue-set":0.2733,"look-w21-ivory-sporty-set":0.2667,"look-w22-walking-art-black-set":0.2708,"look-w18-love-authenticity-set":0.2842,"look-w23-love-authenticity-black-set":0.2817};
+  var CUT = {"look-w25-bambi-set":0.455,"look-w24-love-authenticity-pink-set":0.2618,"look-2-tech-set":0.3142,"look-8-mantis-art-set":0.4133,"look-9-platinum-cross-set":0.335,"look-w14-art-set":0.2692,"look-w15-crochet-set":0.16,"look-w16-satin-set":0.3,"look-w13-black-wind-set":0.3375,"look-w12-hot-pink-zip-set":0.3292,"look-7-hot-pink-zip-set":0.3317,"look-w11-red-zip-set":0.3267,"look-6-red-zip-set":0.3467,"look-w3-delulu-blazer-set":0.2817,"look-w7-muse-blazer-set":0.285,"look-w8-lace-set":0.2633,"look-w5-black-charm-set":0.2733,"look-w6-black-zip-set":0.3217,"look-w7-grey-zip-set":0.3325,"look-w4-burgundy-charm-set":0.2658,"look-w3-sporty-set":0.4325,"look-3-pink-zip-set":0.3525,"look-4-black-zip-set":0.3533,"look-5-grey-zip-set":0.3525,"look-2-blue-zip-set":0.3342,"look-w2-blue-zip-set":0.3392,"look-1-tech-set":0.3492,"look-w1-logo-set":0.3433,"look-w1-burgundy-baby-wind-set":0.2758,"look-w19-black-leggings-set":0.27,"look-w20-walking-art-blue-set":0.2733,"look-w21-ivory-sporty-set":0.2667,"look-w22-walking-art-black-set":0.2708,"look-w18-love-authenticity-set":0.2842,"look-w23-love-authenticity-black-set":0.2817};
   var DIR = 'assets/img/lookbook-cut/';
-  var CUTV = { 'look-w16-satin-set': 2, 'look-w14-art-set': 2, 'look-w15-crochet-set': 2 };   // cut-outs that were replaced by a new photo: a version number so phones drop the old cached file
+  var CUTV = { 'look-2-tech-set': 2, 'look-8-mantis-art-set': 1, 'look-9-platinum-cross-set': 1, 'look-w16-satin-set': 2, 'look-w14-art-set': 2, 'look-w15-crochet-set': 2 };   // cut-outs that were replaced by a new photo: a version number so phones drop the old cached file
+  /* the Mantis is ~8% taller than the 185 cm models (head to floor); its cut-out has extra room for the antennae above and the insect's legs below the floor line:
+     f = cut-out height / standard model height, d = how far the insect legs go under the floor line (both as fractions of the standard model height) */
+  var TALL = { 'look-8-mantis-art-set': { f: 1.1917, d: 0.0185 } };
+  var tallFix = function (b, im, key) { var T = TALL[key]; if (!T) return; b.style.aspectRatio = String(CUT[key]); im.style.cssText = 'position:absolute;left:0;bottom:' + (-T.d * 100).toFixed(2) + '%;height:' + (T.f * 100).toFixed(2) + '%;width:auto'; };
+  var LEAD = ['look-2-tech-set', 'look-8-mantis-art-set', 'look-9-platinum-cross-set'];   // always the first looks of the MEN carousel, in this order
   var PHONE = '(max-width: 899px)';
 
   var CSS = [
@@ -154,6 +159,7 @@
     var L = looksFor(gender); if (L.length < 2) { host.hidden = true; return; }
     var first = L.findIndex(function (look) { return look.key === host.dataset.firstLook; });
     if (first > 0) L.unshift(L.splice(first, 1)[0]);
+    if (gender === 'men') { for (var li = LEAD.length - 1; li >= 0; li--) { var lk = L.findIndex(function (look) { return look.key === LEAD[li]; }); if (lk > 0) L.unshift(L.splice(lk, 1)[0]); } }
     host.dataset.lbrReady = '1';
     if (!document.getElementById('lbr-css')) { var st = document.createElement('style'); st.id = 'lbr-css'; st.textContent = CSS; document.head.appendChild(st); }
     var C = window.BYMARCCC_CATALOG.CATALOG, N = L.length;
@@ -171,7 +177,7 @@
       var b = document.createElement('div'); b.className = 'lbr__m'; b.setAttribute('role', 'button'); b.tabIndex = 0;
       b.setAttribute('aria-label', x.p.title);
       var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; if (i > 3) im.loading = 'lazy'; im.src = DIR + x.key + '.webp' + (CUTV[x.key] ? '?v=' + CUTV[x.key] : '');
-      b.appendChild(im); stage.appendChild(b);
+      tallFix(b, im, x.key); b.appendChild(im); stage.appendChild(b);
       b.addEventListener('click', function () { if (moved) return; if (i === idxOf(pos)) go('bymarccc-product.html?p=' + x.key); else snapTo(Math.round(pos) + wrapD(i - pos)); });
       b.addEventListener('keydown', function (e) { if (e.key === 'Enter') go('bymarccc-product.html?p=' + x.key); });
       return b;
@@ -258,6 +264,7 @@
     var L = looksFor(gender); if (L.length < 2) { host.hidden = true; return; }
     var first = L.findIndex(function (look) { return look.key === host.dataset.firstLook; });
     if (first > 0) L.unshift(L.splice(first, 1)[0]);
+    if (gender === 'men') { for (var li = LEAD.length - 1; li >= 0; li--) { var lk = L.findIndex(function (look) { return look.key === LEAD[li]; }); if (lk > 0) L.unshift(L.splice(lk, 1)[0]); } }
     host.dataset.lbrReady = '1';
     if (!document.getElementById('lbr-css')) { var st = document.createElement('style'); st.id = 'lbr-css'; st.textContent = CSS; document.head.appendChild(st); }
     var C = window.BYMARCCC_CATALOG.CATALOG, N = L.length;
@@ -279,7 +286,7 @@
     var els = Array.from({ length: M }, function (_, i) { return L[i % N]; }).map(function (x, i) {
       var b = document.createElement('div'); b.className = 'lbd__m'; b.setAttribute('role', 'button'); b.tabIndex = -1; b.setAttribute('aria-label', x.p.title);
       var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; if (i > 4) im.loading = 'lazy'; im.src = DIR + x.key + '.webp' + (CUTV[x.key] ? '?v=' + CUTV[x.key] : '');
-      b.appendChild(im); stage.appendChild(b);
+      tallFix(b, im, x.key); b.appendChild(im); stage.appendChild(b);
       b.addEventListener('click', function () { if (moved) return; if (i === idxOf(pos)) go('bymarccc-product.html?p=' + x.key); else snapTo(Math.round(pos) + wrapD(i - pos)); });
       return b;
     });
