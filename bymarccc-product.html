@@ -621,12 +621,12 @@ html.is-safari .pdp-bar__back { display: none; }   /* Safari already has its own
 .pdp-sizemsg { width: 100%; margin: 2px 0 0; text-align: center; font-size: 12px; color: #c8102e; min-height: 0; }
 .pdp-modelnote { display: none; }
 @media (max-width: 899px) {
-  .pdp-hwbelow { position: relative; z-index: 2; margin: -18px 32px 6px; text-align: center; pointer-events: none; }
+  .pdp-hwbelow { position: relative; z-index: 2; margin: -15px 32px 6px; text-align: center; pointer-events: none; }
   .pdp-hwbelow + .pdp-info { padding-top: 0; }
   .pdp-gallery:has(+ .pdp-hwbelow) :is(.pdp-hanger, .pdp-wish) { bottom: 20px; }
   .pdp-bar:has(#barMsg.is-hw-error:not(:empty)) { row-gap: 4px; }
   #barMsg.is-hw-error { margin: 0; }
-  .pdp-hwbelow #hwToggle { display: block; width: 100%; max-width: 360px; margin: 0 auto; min-height: 36px; padding: 0 12px; border: 1px solid #111; border-radius: 9px; background: #fff; color: #111; font-size: 13px; letter-spacing: .02em; text-align: center; cursor: pointer; pointer-events: auto; }
+  .pdp-hwbelow #hwToggle { display: block; width: 100%; max-width: 250px; margin: 0 auto; min-height: 30px; padding: 0 12px; border: 1px solid #111; border-radius: 9px; background: #fff; color: #111; font-size: 13px; letter-spacing: .02em; text-align: center; cursor: pointer; pointer-events: auto; }
   .pdp-hwbelow #hwToggle[hidden] { display: none; }
   .pdp-hwbelow .pdp-hw { max-width: 360px; margin: 0 auto; padding-block: 3px; border: 1px solid #111; border-radius: 9px; background: #fff; }
 }
@@ -729,8 +729,8 @@ html.is-safari .pdp-bar__back { display: none; }   /* Safari already has its own
 @media (max-width: 899px) {
   /* photo a bit shorter than the screen so the colours / options under it are always in view (room to swipe them);
      the photo keeps its own ratio (contain) and the side space takes the photo's own background colour — no white frame */
-  .pdp-gallery { aspect-ratio: auto; height: var(--pdp-gallery-height, min(170vw, calc(100svh - 160px))); min-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 160px))); max-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 160px))); background: var(--gbg, #f0f0f0); }   /* keep the mobile gallery fixed while the browser UI and page scroll */
-  .pdp-gallery.has-family { height: var(--pdp-gallery-height, min(170vw, calc(100svh - 211px))); min-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 211px))); max-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 211px))); }
+  .pdp-gallery { aspect-ratio: auto; height: var(--pdp-gallery-height, min(170vw, calc(100svh - 207px))); min-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 207px))); max-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 207px))); background: var(--gbg, #f0f0f0); }   /* keep the mobile gallery fixed while the browser UI and page scroll */
+  .pdp-gallery.has-family { height: var(--pdp-gallery-height, min(170vw, calc(100svh - 258px))); min-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 258px))); max-height: var(--pdp-gallery-height, min(170vw, calc(100svh - 258px))); }
   .pdp-gallery__slide { background: var(--sbg, var(--gbg, #f0f0f0)); display: block; height: 100%; }
   .pdp-gallery .pdp-gallery__slide img { width: 100%; height: 100%; max-height: 100%; object-fit: contain; }   /* whole photo visible (head to heels); the side space takes the photo's own grey background */
   .pdp-gallery .pdp-gallery__slide.is-cover img { object-fit: cover; }
@@ -1129,7 +1129,7 @@ html.is-qv:not(.qv-ready) body { visibility: hidden; }
   <div class="pdp-modal__foot" id="sgFoot"></div>
 </div>
 
-<script src="/assets/catalog.js?v=20261220a"></script>
+<script src="/assets/catalog.js?v=20261222a"></script>
 <script>
 /* =====================================================================
    bymarccc product page — catalogue template (?p=skinny|relaxed)
@@ -5104,6 +5104,6 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 <!-- music on this page when it was opened directly: auto-next, 10 s DJ mix, lock-screen artwork (idle when the homepage engine runs) -->
 <script src="assets/mix-lite.js" defer></script>
 <script src="/assets/app-popup.js?v=5" defer></script>
-<script src="/assets/bottom-nav.js?v=3" defer></script>
+<script src="/assets/bottom-nav.js?v=4" defer></script>
 </body>
 </html>

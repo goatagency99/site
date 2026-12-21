@@ -32,6 +32,8 @@
     '.bnav.is-small .bnav__b{padding:6px 0}' +
 '@media(max-width:899px){.bnav{display:flex}body{padding-bottom:calc(var(--bnav-h) + 6px)}' +
     '.pdp-bar,.pdp-sticky,.pdp-buy,[class*="pdp-cta"]{margin-bottom:0}' +
+    /* product page: the purchase bar is taller and the menu has its own row under ADD TO BAG (never on top of it) */
+    '.pdp-bar.pdp-bar{padding-bottom:calc(49px + max(0px,env(safe-area-inset-bottom,0px) - 24px))}' +
     '.bmp{--bmp-b:calc(var(--bnav-h) + 14px)!important}.ai-launch{--ai-offset:calc(var(--bnav-h) + 12px)!important}}' +
     '.bnav-s{position:fixed;inset:0;z-index:200;background:#fff;color:#111;display:flex;flex-direction:column;font-family:"Jost","Helvetica Neue",Arial,sans-serif;transform:translateY(12px);opacity:0;transition:opacity .25s,transform .25s}' +
     '.bnav-s.is-in{opacity:1;transform:none}.bnav-s[hidden]{display:none}' +
@@ -55,11 +57,6 @@
   function isPdp() { return /bymarccc-product\.html/.test(location.pathname) || /[?&]p=[^&]/.test(location.search); }
   function remember() { try { if (isPdp()) sessionStorage.setItem('bym.lastPdp', location.pathname + location.search); } catch (e) {} }
   remember(); setInterval(remember, 700);
-  /* product page: keep the pill ABOVE the ADD TO BAG bar (never on top of it) */
-  if (isPdp()) setInterval(function () {
-    var bar = document.querySelector('.pdp-bar'), on = bar && mq.matches && getComputedStyle(bar).position === 'fixed' && !bar.classList.contains('is-hidden');
-    nav.style.bottom = on ? (bar.offsetHeight + 8) + 'px' : '';
-  }, 250);
 
   function cartCount() { try { var a = JSON.parse(sessionStorage.getItem('bym.bag') || localStorage.getItem('bym.bag') || '[]'); return Array.isArray(a) ? a.reduce(function (n, x) { return n + (x.qty || x.quantity || 1); }, 0) : 0; } catch (e) { return 0; } }
   function badge() { var n = nav.querySelector('[data-k="bag"] .bnav__n'), c = cartCount(); if (n) { n.hidden = !c; n.textContent = c; } }
