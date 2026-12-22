@@ -1365,9 +1365,9 @@
     .shop .salerail--mini .sales__progress { margin-top: 14px; }
   }   /* a plain (non-sale) price in this rail card must read like an ordinary price, not a discount */
 </style>
-<script src="/assets/catalog.js?v=20261222a"></script>
-<script src="/assets/women-sale-rail.js?v=46" defer></script>
-<script src="/assets/lookbook-runway.js?v=20" defer></script>
+<script src="/assets/catalog.js?v=20261222b"></script>
+<script src="/assets/women-sale-rail.js?v=47" defer></script>
+<script src="/assets/lookbook-runway.js?v=21" defer></script>
 <script>
 (() => {
   'use strict';
@@ -1821,7 +1821,7 @@
   } catch {}
   const runwayBtn = gd => document.querySelector(`#runway .lbr__g button[data-g="${gd}"]`);
   /* land on a gender's SALES rail (section 2 is switched to that gender too), optionally with one piece in front — used by /salesmen, /saleswomen and the SALES looks of the runway */
-  function openSale(gd, item) {
+  function openSale(gd, item, colour) {
     const salesSec = () => [document.getElementById('shopSales'), document.getElementById('shopSales2')].find(x => x && x.dataset.gender === gd && getComputedStyle(x).display !== 'none');
     const slug = t => String(t || '').toLowerCase().replace(/\s+—\s+view product$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     let n = 0, off = false, picked = !item;
@@ -1838,7 +1838,8 @@
         const gs = [...rr.querySelectorAll('.garment')], names = gs.map(g => slug(g.getAttribute('aria-label')));
         const i = names.indexOf(item) >= 0 ? names.indexOf(item) : names.findIndex(x => x.startsWith(item));
         const th = rr.querySelectorAll('.thumbs button');
-        if (i >= 0 && th[i]) { rl._holdUntil = Infinity; th[i].click(); picked = true; }   // linked piece stays in front until the visitor touches the rail
+        if (i >= 0 && th[i]) { rl._holdUntil = Infinity; th[i].click(); picked = true;
+          if (colour) setTimeout(() => [...rr.querySelectorAll('.status .swatch, .swatches .swatch')].find(b => encodeURIComponent(b.getAttribute('aria-label')) === colour)?.click(), 700); }   // linked piece stays in front until the visitor touches the rail
       }
       const top = ss.getBoundingClientRect().top;
       if (Math.abs(top - 8) > 2) window.scrollTo({ top: scrollY + top - 8 });
