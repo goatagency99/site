@@ -159,7 +159,7 @@ async function checkoutCreate(request, origin) {
     city: String(c.city || "").slice(0, 100),
     postal_code: String(c.postal_code || "").slice(0, 30),
     country: String(c.country || "").slice(0, 60),
-    billing: String(c.billing || "").slice(0, 60),
+    billing: String(c.billing || "").slice(0, 400),
     items_summary: String(body.items_summary || "").slice(0, 480)
   };
   const addTo = await verifyAddTo(body.addto).catch(() => null);
@@ -1672,7 +1672,7 @@ function cleanOrder(b) {
   const str = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
   const c = b.customer || {};
   const customer = { full_name: str(c.full_name, 120), email: str(c.email, 200), phone: str(c.phone, 40), address: str(c.address, 200), apartment: str(c.apartment, 100),
-    city: str(c.city, 80), postal_code: str(c.postal_code, 20), country: str(c.country, 60), billing: str(c.billing, 80) };
+    city: str(c.city, 80), postal_code: str(c.postal_code, 20), country: str(c.country, 60), billing: str(c.billing, 400), billing_address: str(c.billing_address, 400) };
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 50).map((it) => ({
     name: str(it.name, 160), variant: str(it.variant, 120),
     qty: Math.max(1, Math.min(99, Math.round(Number(it.quantity || it.qty || 1)))),
@@ -1812,7 +1812,7 @@ async function orderSubmit(request) {
   let gForwarded = false;
   try {
     const fo = { ...o, items: o.items.map((it, i) => ({ ...it, ...(chk.extras[i] || {}) })) };
-    const notes = [o.addToParent ? `ADD-ON to ${o.addToParent} — ship together in the same parcel.` : "", chk.notes, b.installments && pay === "card" ? "Pay in 2: first instalment paid by card, second charged automatically later." : ""].filter(Boolean).join("\n");
+    const notes = [o.customer.billing_address ? "Billing address: " + o.customer.billing_address : "", o.addToParent ? `ADD-ON to ${o.addToParent} — ship together in the same parcel.` : "", chk.notes, b.installments && pay === "card" ? "Pay in 2: first instalment paid by card, second charged automatically later." : ""].filter(Boolean).join("\n");
     const g = await forwardToGoatify(fo, { pay, totals: { sub: totals.sub, ship: totals.ship, promo: totals.promo }, placedAt: new Date().toISOString(), notes, sourceUrl: CURRENT_ORIGIN ? CURRENT_ORIGIN + "/checkout.html" + (/bymarccc-app/i.test(request.headers.get("user-agent") || "") ? "?src=app" : "") : void 0 }, (k) => env(k));
     gForwarded = !!g.forwarded;
     if (!g.forwarded && g.reason !== "off") console.error("GOATIFY forward failed", JSON.stringify(g));

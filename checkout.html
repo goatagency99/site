@@ -56,6 +56,7 @@
   }
   .co-field::placeholder{ color:#9a9a97; }
   .co-field:focus{ border-color:var(--ink); }
+  .co-field[hidden]{ display:none; }
   select.co-field{ appearance:none; -webkit-appearance:none;
     background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='1.8'><path d='M6 9l6 6 6-6'/></svg>");
     background-repeat:no-repeat; background-position:right 14px center; background-size:14px; }
@@ -282,9 +283,10 @@
         <input class="co-field co-cod" type="text" id="coName" placeholder="First & last name" data-i18n-ph="phFullName" autocomplete="name" required>
         <input class="co-field co-cod" type="text" id="coAddress" placeholder="Address" data-i18n-ph="phAddress" autocomplete="street-address" required>
         <input class="co-field" type="text" id="coApt" placeholder="Number, apartment (optional)" data-i18n-ph="phApt">
+        <select class="co-field" id="coCounty" hidden></select>
         <div class="co-row2">
           <input class="co-field co-cod" type="text" id="coPostal" placeholder="Postal code" data-i18n-ph="phPostal" autocomplete="postal-code" required>
-          <input class="co-field co-cod" type="text" id="coCity" placeholder="City" data-i18n-ph="phCity" autocomplete="address-level2" required>
+          <div><select class="co-field" id="coPlace" hidden></select><input class="co-field" type="text" id="coCity" placeholder="City" data-i18n-ph="phCity" autocomplete="address-level2" required></div>
         </div>
         <input class="co-field co-cod" type="tel" id="coPhone" placeholder="Phone" data-i18n-ph="phPhone" inputmode="numeric" autocomplete="tel" required>
         <input class="co-field co-cod" type="email" id="coEmail" placeholder="Email address" data-i18n-ph="phEmail" autocomplete="email" required>
@@ -307,6 +309,17 @@
         <h2 class="co-h" data-i18n="hBilling">Billing address</h2>
         <label class="co-opt is-selected"><input type="radio" name="coBilling" checked><div class="co-opt__body"><div class="co-opt__text"><b data-i18n="billingSame">Same as shipping address</b></div></div></label>
         <label class="co-opt"><input type="radio" name="coBilling"><div class="co-opt__body"><div class="co-opt__text"><b data-i18n="billingDiff">Use a different billing address</b></div></div></label>
+        <div id="cbFields" hidden>
+          <input class="co-field" type="text" id="cbName" placeholder="Name or company" autocomplete="billing name">
+          <input class="co-field" type="text" id="cbVat" placeholder="Company tax ID (optional)">
+          <select class="co-field" id="cbCountry"></select>
+          <input class="co-field" type="text" id="cbAddress" placeholder="Address" data-i18n-ph="phAddress" autocomplete="billing street-address">
+          <select class="co-field" id="cbCounty" hidden></select>
+          <div class="co-row2">
+            <input class="co-field" type="text" id="cbPostal" placeholder="Postal code" data-i18n-ph="phPostal" autocomplete="billing postal-code">
+            <div><select class="co-field" id="cbPlace" hidden></select><input class="co-field" type="text" id="cbCity" placeholder="City" data-i18n-ph="phCity" autocomplete="billing address-level2"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -554,6 +567,60 @@
       .forEach(function(k){ var o = document.createElement('option'); o.value = GEO.rules[k][0]; o.textContent = label(k); o.setAttribute('data-cc', k); sel.appendChild(o); });
     if (GEO.rules[GEO.cc] && GEO.cc !== 'RO') sel.value = GEO.rules[GEO.cc][0];
   })();
+  /* ---------- Romania: county list; București → Sector 1–6; Ilfov → its towns and communes. Other countries keep the plain city field.
+     pre = 'co' (delivery) or 'cb' (billing). The chosen county travels inside the city text: "Livada, Satu Mare", "București, Sector 3". */
+  var RO_COUNTIES = 'Alba|Arad|Argeș|Bacău|Bihor|Bistrița-Năsăud|Botoșani|Brașov|Brăila|București|Buzău|Caraș-Severin|Călărași|Cluj|Constanța|Covasna|Dâmbovița|Dolj|Galați|Giurgiu|Gorj|Harghita|Hunedoara|Ialomița|Iași|Ilfov|Maramureș|Mehedinți|Mureș|Neamț|Olt|Prahova|Satu Mare|Sălaj|Sibiu|Suceava|Teleorman|Timiș|Tulcea|Vaslui|Vâlcea|Vrancea'.split('|');
+  var RO_PLACES = {
+    'București': [1, 2, 3, 4, 5, 6].map(function(n){ return 'Sector ' + n; }),
+    'Ilfov': '1 Decembrie|Afumați|Balotești|Berceni|Bragadiru|Brănești|Buftea|Cernica|Chiajna|Chitila|Ciolpani|Ciorogârla|Clinceni|Copăceni|Corbeanca|Cornetu|Dascălu|Dărăști-Ilfov|Dobroești|Domnești|Dragomirești-Vale|Găneasa|Glina|Grădiștea|Gruiu|Jilava|Măgurele|Moara Vlăsiei|Mogoșoaia|Nuci|Otopeni|Pantelimon|Periș|Petrăchioaia|Popești-Leordeni|Snagov|Ștefăneștii de Jos|Tunari|Vidra|Voluntari'.split('|')
+  };
+  function roPlace(pre, active){
+    var country = $(pre + 'Country'), county = $(pre + 'County'), pick = $(pre + 'Place'), city = $(pre + 'City'), ro = LANG === 'ro', shown = '';
+    var opt = function(v, label){ var o = document.createElement('option'); o.value = v; o.textContent = label || v; return o; };
+    var head = function(label){ var o = opt('', label); o.disabled = true; o.selected = true; return o; };
+    var plain = function(x){ return String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+    county.appendChild(head(ro ? 'Județ' : 'County (județ)')); RO_COUNTIES.forEach(function(c){ county.appendChild(opt(c)); });
+    var isRomania = function(){ var o = country.options[country.selectedIndex]; return !o || o.getAttribute('data-cc') === 'RO'; };
+    function sync(){
+      var on = active(), rom = isRomania(), list = rom ? RO_PLACES[county.value] : null, key = list ? county.value : '';
+      if (key !== shown) {
+        shown = key; pick.innerHTML = '';
+        if (list) { pick.appendChild(head(key === 'București' ? 'Sector' : (ro ? 'Localitate' : 'Town'))); list.forEach(function(x){ pick.appendChild(opt(x)); });
+          if (key === 'Ilfov') pick.appendChild(opt('*', ro ? 'Altă localitate' : 'Other')); }
+      }
+      county.hidden = !rom; pick.hidden = !list;
+      city.hidden = !!list && pick.value !== '*';
+      county.required = on && rom; pick.required = on && !!list; city.required = on && !city.hidden;
+    }
+    /* text saved earlier as "Livada, Satu Mare" / "București, Sector 3" → back into the lists */
+    function load(text){
+      if (!isRomania() || county.value || !text) { sync(); return; }
+      var parts = String(text).split(','), a = parts[0].trim(), b = plain(parts.slice(1).join(',').replace(/^\s*jud(e[tțţ]ul|\.)?\s+/i, ''));
+      var find = function(l, x){ return l.filter(function(y){ return plain(y) === x; })[0]; };
+      if (/^(bucuresti|bucharest)$/.test(plain(a))) { county.value = 'București'; sync(); var s = find(RO_PLACES['București'], b); if (s) pick.value = s; }
+      else { var c = find(RO_COUNTIES, b); if (c) { county.value = c; city.value = a; sync(); if (c === 'Ilfov') { var p = find(RO_PLACES.Ilfov, plain(a)); pick.value = p || '*'; } } }
+      sync();
+    }
+    country.addEventListener('change', sync); county.addEventListener('change', sync); pick.addEventListener('change', sync);
+    sync();
+    return { sync: sync, load: load, value: function(){
+      if (!isRomania() || !county.value) return city.value.trim();
+      if (county.value === 'București') return 'București, ' + pick.value;
+      return (pick.value && pick.value !== '*' ? pick.value : city.value.trim()) + ', ' + county.value; } };
+  }
+  var shipPlace = roPlace('co', function(){ return true; });
+  var billOther = function(){ return !document.querySelector('input[name="coBilling"]').checked; };
+  (function(){ var from = $('coCountry'), to = $('cbCountry'); to.innerHTML = from.innerHTML; to.value = from.value;
+    if (LANG === 'ro') { $('cbName').placeholder = 'Nume sau firmă'; $('cbVat').placeholder = 'CUI (opțional)'; } })();
+  var billPlace = roPlace('cb', billOther);
+  function syncBilling(){ var on = billOther(); $('cbFields').hidden = !on; ['cbName', 'cbAddress', 'cbPostal'].forEach(function(id){ $(id).required = on; }); billPlace.sync(); }
+  document.querySelectorAll('input[name="coBilling"]').forEach(function(r){ r.addEventListener('change', syncBilling); });
+  syncBilling();
+  function billingAddress(){
+    if (!billOther()) return '';
+    var v = function(id){ return $(id).value.trim(); };
+    return [v('cbName'), v('cbVat') ? 'CUI/VAT ' + v('cbVat') : '', v('cbAddress'), v('cbPostal') + ' ' + billPlace.value(), v('cbCountry')].filter(Boolean).join(', ');
+  }
   var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
   /* ---------- customer account (bymarccc CIRCLE): member discount, free shipping and credit — the server applies the same rules ---------- */
   var ACCT = null;
@@ -579,6 +646,7 @@
       var fill = function(id, v){ var el = $(id); if (el && !el.value && v) el.value = v; };
       fill('coEmail', p.email); fill('coName', a.full_name || p.name); fill('coPhone', a.phone || p.phone); fill('coAddress', a.address); fill('coApt', a.apartment); fill('coPostal', a.postal_code); fill('coCity', a.city);
       if (a.country && $('coCountry')) { var sel = $('coCountry'); for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === a.country) { sel.value = a.country; sel.dispatchEvent(new Event('change')); break; } }
+      shipPlace.load($('coCity').value);
       var h = document.querySelector('.co-summary .co-h');
       if (h && !document.getElementById('coAcct')) { var b = document.createElement('div'); b.id = 'coAcct'; b.setAttribute('style', 'margin:4px 0 16px;padding:12px 14px;border-radius:12px;background:#111;color:#fff;font-size:13px;line-height:1.45');
         b.textContent = (ACCT.tierName || '') + ' Client' + (ACCT.pct ? ' · −' + ACCT.pct + '% applied' : '') + (ACCT.freeShip ? ' · free shipping' : '') + (ACCT.creditRon > 0 ? ' · credit applied' : ''); h.parentNode.insertBefore(b, h.nextSibling); }
@@ -685,7 +753,7 @@
 
   /* ---------- remembered delivery details (only if the visitor ticks "save") ---------- */
   var FIELDS = ['coName','coAddress','coApt','coPostal','coCity','coPhone','coEmail'];
-  try { var saved = JSON.parse(localStorage.getItem('bym.checkout') || 'null'); if (saved) { FIELDS.forEach(function(id){ if (saved[id]) $(id).value = saved[id]; }); $('coSave').checked = true; } } catch(e){}
+  try { var saved = JSON.parse(localStorage.getItem('bym.checkout') || 'null'); if (saved) { FIELDS.forEach(function(id){ if (saved[id]) $(id).value = saved[id]; }); $('coSave').checked = true; shipPlace.load(saved.coCity); } } catch(e){}
   /* in the bymarccc app the delivery details are always remembered (customers never retype them) */
   try { if (localStorage.getItem('bym.app') === '1' && $('coSave')) $('coSave').checked = true; } catch(e){}
 
@@ -772,7 +840,7 @@
     var fail = function(){ if (req !== tyMapReq) return; card.classList.remove('is-loading'); card.classList.add('is-nomap'); };
     if (!city && !String(d.postal_code || '').trim() && !country) { fail(); return; }
     var geo = fetch('/api/geocode', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ address: d.address || '', city: city, postal_code: d.postal_code || '', country: country }) })
+      body: JSON.stringify({ address: d.address || '', city: city.split(',')[0].trim(), postal_code: d.postal_code || '', country: country }) })
       .then(function(r){ return r.ok ? r.json() : null; });
     Promise.all([geo, loadLeaflet()]).then(function(res){
       var g = res[0], L = res[1];
@@ -807,13 +875,13 @@
   function collectCustomer(){
     return {
       email: $('coEmail').value.trim(), full_name: $('coName').value.trim(), phone: $('coPhone').value.trim(),
-      address: $('coAddress').value.trim(), apartment: $('coApt').value.trim(), city: $('coCity').value.trim(),
+      address: $('coAddress').value.trim(), apartment: $('coApt').value.trim(), city: shipPlace.value(),
       postal_code: $('coPostal').value.trim(), country: $('coCountry').value,
-      billing: document.querySelector('input[name="coBilling"]').checked ? t('billingSame') : t('billingDiffShort')
+      billing: billingAddress() || t('billingSame'), billing_address: billingAddress()
     };
   }
   function persistSavedInfo(){
-    try { if ($('coSave').checked) { var o = {}; FIELDS.forEach(function(id){ o[id] = $(id).value; }); localStorage.setItem('bym.checkout', JSON.stringify(o)); } else localStorage.removeItem('bym.checkout'); } catch(e){}
+    try { if ($('coSave').checked) { var o = {}; FIELDS.forEach(function(id){ o[id] = id === 'coCity' ? shipPlace.value() : $(id).value; }); localStorage.setItem('bym.checkout', JSON.stringify(o)); } else localStorage.removeItem('bym.checkout'); } catch(e){}
   }
 
   /* ---------- card payment: a real Stripe Checkout Session, created per-order with the actual bag total ---------- */
@@ -904,13 +972,13 @@
       shipping_cost: fmt(shippingFor()), shipping_method: isRO() ? 'Fan Courier' : 'International courier',
       total: fmt(total()), payment_method: 'Cash on delivery',
       full_name: $('coName').value.trim(), phone: $('coPhone').value.trim(), email: $('coEmail').value.trim(),
-      address: $('coAddress').value.trim(), apartment: $('coApt').value.trim(), city: $('coCity').value.trim(),
+      address: $('coAddress').value.trim(), apartment: $('coApt').value.trim(), city: shipPlace.value(),
       postal_code: $('coPostal').value.trim(), country: $('coCountry').value,
-      billing: document.querySelector('input[name="coBilling"]').checked ? t('billingSame') : t('billingDiffShort'),
+      billing: billingAddress() || t('billingSame'),
       language: LANG,
       shipping_amount: shippingFor()
     };
-    try { if ($('coSave').checked) { var o = {}; FIELDS.forEach(function(id){ o[id] = $(id).value; }); localStorage.setItem('bym.checkout', JSON.stringify(o)); } else localStorage.removeItem('bym.checkout'); } catch(e){}
+    try { if ($('coSave').checked) { var o = {}; FIELDS.forEach(function(id){ o[id] = id === 'coCity' ? shipPlace.value() : $(id).value; }); localStorage.setItem('bym.checkout', JSON.stringify(o)); } else localStorage.removeItem('bym.checkout'); } catch(e){}
 
     submitBtn.disabled = true; setStatus(t('statusSending'), 'is-sending');
     sendOrderMail({ order_id: params.order_id, customer: collectCustomer(), items: items, language: LANG, addto: ADD_TO || undefined }).then(function(res){
