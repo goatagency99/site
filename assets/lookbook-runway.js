@@ -12,7 +12,7 @@
   if (window.BYM_RUNWAY) return;
 
   // look key -> width / height of its cut-out (a look shows up here only once its cut-out exists)
-  var CUT = {"look-w25-bambi-set":0.455,"look-w24-love-authenticity-pink-set":0.2618,"look-2-tech-set":0.3142,"look-8-mantis-art-set":0.4133,"look-9-platinum-cross-set":0.335,"look-w14-art-set":0.2692,"look-w15-crochet-set":0.16,"look-w16-satin-set":0.3,"look-w13-black-wind-set":0.3375,"look-w12-hot-pink-zip-set":0.3292,"look-7-hot-pink-zip-set":0.3317,"look-w11-red-zip-set":0.3267,"look-6-red-zip-set":0.3467,"look-w3-delulu-blazer-set":0.2817,"look-w7-muse-blazer-set":0.285,"look-w8-lace-set":0.2633,"look-w5-black-charm-set":0.2733,"look-w6-black-zip-set":0.3217,"look-w7-grey-zip-set":0.3325,"look-w4-burgundy-charm-set":0.2658,"look-w3-sporty-set":0.4325,"look-3-pink-zip-set":0.3525,"look-4-black-zip-set":0.3533,"look-5-grey-zip-set":0.3525,"look-2-blue-zip-set":0.3342,"look-w2-blue-zip-set":0.3392,"look-1-tech-set":0.3492,"look-w1-logo-set":0.3433,"look-w1-burgundy-baby-wind-set":0.2758,"look-w19-black-leggings-set":0.27,"look-w20-walking-art-blue-set":0.2733,"look-w21-ivory-sporty-set":0.2667,"look-w22-walking-art-black-set":0.2708,"look-w18-love-authenticity-set":0.2842,"look-w23-love-authenticity-black-set":0.2817};
+  var CUT = {"look-w25-bambi-set":0.455,"look-w24-love-authenticity-pink-set":0.2618,"look-2-tech-set":0.3142,"look-8-mantis-art-set":0.4133,"look-9-platinum-cross-set":0.335,"look-w14-art-set":0.2692,"look-w15-crochet-set":0.16,"look-w16-satin-set":0.3,"look-w13-black-wind-set":0.3375,"look-w12-hot-pink-zip-set":0.3292,"look-7-hot-pink-zip-set":0.3317,"look-w11-red-zip-set":0.3267,"look-6-red-zip-set":0.3467,"look-w3-delulu-blazer-set":0.2817,"look-w7-muse-blazer-set":0.285,"look-w8-lace-set":0.2633,"look-w5-black-charm-set":0.2733,"look-w6-black-zip-set":0.3217,"look-w7-grey-zip-set":0.3325,"look-w4-burgundy-charm-set":0.2658,"look-w3-sporty-set":0.4325,"look-3-pink-zip-set":0.3525,"look-4-black-zip-set":0.3533,"look-5-grey-zip-set":0.3525,"look-2-blue-zip-set":0.3342,"look-w2-blue-zip-set":0.3392,"look-1-tech-set":0.3492,"look-w1-logo-set":0.3433,"look-w1-burgundy-baby-wind-set":0.2758,"look-w19-black-leggings-set":0.27,"look-w20-walking-art-blue-set":0.2733,"look-w21-ivory-sporty-set":0.2667,"look-w22-walking-art-black-set":0.2708,"look-w18-love-authenticity-set":0.2842,"look-w23-love-authenticity-black-set":0.2817,"sale-look-velvet-black":0.3125,"sale-look-velvet-beige":0.3233,"sale-look-velvet-khaki":0.24};
   var DIR = 'assets/img/lookbook-cut/';
   var CUTV = { 'look-2-tech-set': 2, 'look-8-mantis-art-set': 1, 'look-9-platinum-cross-set': 1, 'look-w16-satin-set': 2, 'look-w14-art-set': 2, 'look-w15-crochet-set': 2 };   // cut-outs that were replaced by a new photo: a version number so phones drop the old cached file
   /* the Mantis is ~8% taller than the 185 cm models (head to floor); its cut-out has extra room for the antennae above and the insect's legs below the floor line:
@@ -20,6 +20,12 @@
   var TALL = { 'look-8-mantis-art-set': { f: 1.1034, d: 0.0171 } };
   var tallFix = function (b, im, key) { var T = TALL[key]; if (!T) return; b.style.aspectRatio = String(CUT[key]); im.style.cssText = 'position:absolute;left:0;transform:translateX(12%);bottom:' + (-T.d * 100).toFixed(2) + '%;height:' + (T.f * 100).toFixed(2) + '%;width:auto'; };
   var LEAD = ['look-2-tech-set', 'look-8-mantis-art-set', 'look-9-platinum-cross-set'];   // always the first looks of the MEN carousel, in this order
+  /* looks made only of SALES pieces (not catalog looks): tapping the model or a piece opens that piece on the SALES rail below (window.BYM_OPEN_SALE in index.html) */
+  var SALE_LOOKS = [
+    { key: 'sale-look-velvet-black', gender: 'men', title: 'LOOK 10 — BLACK VELVET SET', items: ['archive-men-velvet-jacket-m', 'archive-men-velvet-sweatpants-black-s'] },
+    { key: 'sale-look-velvet-beige', gender: 'men', title: 'LOOK 11 — BEIGE VELVET SET', items: ['archive-men-velvet-jacket-m', 'archive-men-velvet-sweatpants-beige-m'] },
+    { key: 'sale-look-velvet-khaki', gender: 'men', title: 'LOOK 12 — KHAKI VELVET SET', items: ['archive-men-velvet-jacket-m', 'archive-men-velvet-sweatpants-khaki-m'] }
+  ];
   var PHONE = '(max-width: 899px)';
 
   var CSS = [
@@ -112,15 +118,23 @@
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (n) { return typeof window.BYM_FMT === 'function' ? window.BYM_FMT(n) : n + ' RON'; };
-  var go = function (url) { if (window.BYM_NAV && window.BYM_NAV.navigate) window.BYM_NAV.navigate(url); else location.href = url; };
+  var go = function (url) { var s = /^#sale=(\w+)\/(.+)$/.exec(url); if (s) { if (window.BYM_OPEN_SALE) window.BYM_OPEN_SALE(s[1], s[2]); return; } if (window.BYM_NAV && window.BYM_NAV.navigate) window.BYM_NAV.navigate(url); else location.href = url; };
+  var pieceUrl = function (k, q, col) { return q.railArchive || /^archive-/.test(k) ? '#sale=' + (q.gender || 'men') + '/' + String(q.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : 'bymarccc-product.html?p=' + encodeURIComponent(k) + (col ? '&c=' + encodeURIComponent(col) : ''); };
+  var lookUrl = function (x) { var C = window.BYMARCCC_CATALOG.CATALOG, k = x.p.lookItems && x.p.lookItems[0]; return x.p.sale ? pieceUrl(k, C[k]) : 'bymarccc-product.html?p=' + encodeURIComponent(x.key); };
+  var priceHtml = function (q) { var p = typeof q.salePrice === 'number' ? q.salePrice : q.price; return typeof p !== 'number' ? '' : (q.railArchive && q.price > p ? '<s style="color:#999;margin-right:5px">' + esc(money(q.price)) + '</s>' : '') + esc(money(p)); };
   var titleCase = function (s) { return String(s || '').toLowerCase().replace(/(^|[\s&-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }); };
 
   function looksFor(gender) {
     var C = (window.BYMARCCC_CATALOG || {}).CATALOG || {};
-    return Object.keys(C).filter(function (k) {
+    var list = Object.keys(C).filter(function (k) {
       var p = C[k]; if (!p || !CUT[k] || p.hidden || !(p.collections || []).includes('looks')) return false;
       return (p.genders || [p.gender || 'men']).indexOf(gender) !== -1;
     }).sort(function (a, b) { return (C[a].lookNo || 99) - (C[b].lookNo || 99); }).map(function (k) { return { key: k, p: C[k] }; });
+    var sale = SALE_LOOKS.filter(function (s) { return s.gender === gender && s.items.every(function (k) { return C[k]; }); }).map(function (s) {
+      var sum = function (f) { return s.items.reduce(function (n, k) { return n + f(C[k]); }, 0); };
+      return { key: s.key, p: { title: s.title, lookItems: s.items, sale: s.gender, currency: 'RON', price: sum(function (q) { return q.price; }), salePrice: sum(function (q) { return q.salePrice || q.price; }) } };
+    });
+    return sale.concat(list);   // right after the LEAD looks
   }
 
   /* section 3 follows the switch: WOMEN → the women's shop right under section 2; MEN → the men's shop is moved up there (the other one goes below it / back to its place) */
@@ -178,8 +192,8 @@
       b.setAttribute('aria-label', x.p.title);
       var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; if (i > 3) im.loading = 'lazy'; im.src = DIR + x.key + '.webp' + (CUTV[x.key] ? '?v=' + CUTV[x.key] : '');
       tallFix(b, im, x.key); b.appendChild(im); stage.appendChild(b);
-      b.addEventListener('click', function () { if (moved) return; if (i === idxOf(pos)) go('bymarccc-product.html?p=' + x.key); else snapTo(Math.round(pos) + wrapD(i - pos)); });
-      b.addEventListener('keydown', function (e) { if (e.key === 'Enter') go('bymarccc-product.html?p=' + x.key); });
+      b.addEventListener('click', function () { if (moved) return; if (i === idxOf(pos)) go(lookUrl(x)); else snapTo(Math.round(pos) + wrapD(i - pos)); });
+      b.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(lookUrl(x)); });
       return b;
     });
 
@@ -214,9 +228,9 @@
       countEl.textContent = items.length ? items.length + (items.length === 1 ? ' PIECE' : ' PIECES') : '';
       itemsEl.innerHTML = items.map(function (e) {
         var q = e[1], col = (p.lookColour || {})[e[0]], ci = col && q.slideColours ? q.slideColours.indexOf(col) : -1;   // a look can use one colour of a piece (e.g. the black tee)
-        var g = q.gallery[ci > 0 ? ci : 0], src = g.src || g, price = typeof q.salePrice === 'number' ? q.salePrice : q.price;
-        return '<a class="lbr__it" href="bymarccc-product.html?p=' + encodeURIComponent(e[0]) + (col ? '&c=' + encodeURIComponent(col) : '') + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
-          '<span><b>' + esc(q.title) + '</b><i>' + (typeof price === 'number' ? esc(money(price)) : '') + '</i></span><em aria-hidden="true">+</em></a>';
+        var g = q.gallery[ci > 0 ? ci : 0], src = g.src || g;
+        return '<a class="lbr__it" href="' + pieceUrl(e[0], q, col) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
+          '<span><b>' + esc(q.title) + '</b><i>' + priceHtml(q) + '</i></span><em aria-hidden="true">+</em></a>';
       }).join('');
       itemsEl.scrollLeft = 0;
     }
@@ -287,7 +301,7 @@
       var b = document.createElement('div'); b.className = 'lbd__m'; b.setAttribute('role', 'button'); b.tabIndex = -1; b.setAttribute('aria-label', x.p.title);
       var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; if (i > 4) im.loading = 'lazy'; im.src = DIR + x.key + '.webp' + (CUTV[x.key] ? '?v=' + CUTV[x.key] : '');
       tallFix(b, im, x.key); b.appendChild(im); stage.appendChild(b);
-      b.addEventListener('click', function () { if (moved) return; if (i === idxOf(pos)) go('bymarccc-product.html?p=' + x.key); else snapTo(Math.round(pos) + wrapD(i - pos)); });
+      b.addEventListener('click', function () { if (moved) return; if (i === idxOf(pos)) go(lookUrl(x)); else snapTo(Math.round(pos) + wrapD(i - pos)); });
       return b;
     });
     function paint() {
@@ -323,22 +337,22 @@
       var items = (p.lookItems || []).map(function (k) { return [k, C[k]]; }).filter(function (e) { return e[1] && e[1].gallery && e[1].gallery.length; });
       var rows = items.map(function (e) {
         var q = e[1], col = (p.lookColour || {})[e[0]], ci = col && q.slideColours ? q.slideColours.indexOf(col) : -1;
-        var g = q.gallery[ci > 0 ? ci : 0], src = g.src || g, price = typeof q.salePrice === 'number' ? q.salePrice : q.price;
-        return '<a class="lbd__it" href="bymarccc-product.html?p=' + encodeURIComponent(e[0]) + (col ? '&c=' + encodeURIComponent(col) : '') + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
-          '<span><b>' + esc(q.title) + '</b><i>' + (typeof price === 'number' ? esc(money(price)) : '') + '</i></span><em aria-hidden="true">+</em></a>';
+        var g = q.gallery[ci > 0 ? ci : 0], src = g.src || g;
+        return '<a class="lbd__it" href="' + pieceUrl(e[0], q, col) + '"><img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">' +
+          '<span><b>' + esc(q.title) + '</b><i>' + priceHtml(q) + '</i></span><em aria-hidden="true">+</em></a>';
       }).join('');
       var price = p.membersOnly ? '' : (typeof p.salePrice === 'number' ? '<s>' + esc(money(p.price)) + '</s>' + esc(money(p.salePrice)) : (typeof p.price === 'number' ? esc(money(p.price)) : ''));
       panel.innerHTML = '<div class="lbd__pk">' + (m ? 'LOOK ' + m[1] : 'LOOK') + (p.membersOnly ? '<span class="lbr__mo">MEMBERS ONLY</span>' : '') + '</div>' +
         '<h3 class="lbd__pn">' + esc(titleCase(m ? m[2] : p.title)) + '</h3><div class="lbd__list">' + rows + '</div>' +
         '<div class="lbd__tot"><span>' + items.length + (items.length === 1 ? ' PIECE' : ' PIECES') + '</span><span class="lbd__pr">' + price + '</span></div>' +
-        '<a class="lbd__cta" href="bymarccc-product.html?p=' + encodeURIComponent(x.key) + '">SHOP THIS LOOK</a>';
+        '<a class="lbd__cta" href="' + lookUrl(x) + '">SHOP THIS LOOK</a>';
       cntEl.textContent = (i + 1) + ' / ' + N;
     }
     panel.addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); go(a.getAttribute('href')); });
     function animate() { raf = 0; var d = target - pos; if (Math.abs(d) < 0.001) { pos = target; paint(); return; } pos += d * 0.16; paint(); raf = requestAnimationFrame(animate); }
     function snapTo(i) { target = Math.round(i); if (!raf) raf = requestAnimationFrame(animate); }
     host.querySelectorAll('.lbd__arrow').forEach(function (a) { a.addEventListener('click', function () { snapTo(Math.round(pos) + Number(a.dataset.d)); }); });
-    stage.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); snapTo(Math.round(pos) + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); snapTo(Math.round(pos) - 1); } else if (e.key === 'Enter') go('bymarccc-product.html?p=' + L[idxOf(pos)].key); });
+    stage.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { e.preventDefault(); snapTo(Math.round(pos) + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); snapTo(Math.round(pos) - 1); } else if (e.key === 'Enter') go(lookUrl(L[idxOf(pos)])); });
     stage.addEventListener('wheel', function (e) {   // trackpad two-finger sideways scroll
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault(); if (raf) { cancelAnimationFrame(raf); raf = 0; }

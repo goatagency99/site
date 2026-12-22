@@ -99,7 +99,7 @@
       var last = null; try { last = sessionStorage.getItem('bym.lastPdp'); } catch (e) {}
       if (last && !isPdp()) { go(last); return; }
       if (isPdp()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      var s = document.getElementById('shopWomen') || document.getElementById('shop'); if (s) s.scrollIntoView({ behavior: 'smooth' }); else location.href = '/#shop'; return;
+      var rw = document.getElementById('runway'), s = document.getElementById(rw && rw.dataset.gender === 'men' ? 'shop' : 'shopWomen') || document.getElementById('shop'); if (s) s.scrollIntoView({ behavior: 'smooth' }); else location.href = '/#shop'; return;
     }
     if (k === 'search') { openSearch(); return; }
     if (k === 'account') {

@@ -1071,16 +1071,16 @@
 <!-- =====================================================================
      SECTION 3 — Collections (Acne-style tabs + product grid), data from catalog.js
      ===================================================================== -->
-<section class="shop shop--women" id="shopWomen" aria-label="bymarccc womenswear collections" data-gender="women">
-  <h2 class="shop__title shop__title--bold shop__title--hidden">WOMEN</h2>
-  <nav class="shop__tabs" role="tablist" aria-label="Womenswear collections"></nav>
+<section class="shop" id="shop" aria-label="bymarccc menswear collections" data-gender="men">
+  <h2 class="shop__title shop__title--bold shop__title--hidden">MEN</h2>
+  <nav class="shop__tabs" role="tablist" aria-label="Menswear collections"></nav>
   <div class="shop__grid" role="tabpanel"></div>
 </section>
 
-<!-- SECTION 4 — SALES of the gender picked in section 2 (WOMEN/MEN switch moves it, see placeShops in assets/lookbook-runway.js) -->
-<section class="shop shop--sales" id="shopSales" aria-label="bymarccc sales" data-gender="women">
+<!-- SECTION 4 — SALES of the gender picked in section 2 (MEN by default; the WOMEN/MEN switch swaps them, see placeShops in assets/lookbook-runway.js) -->
+<section class="shop shop--sales" id="shopSales" aria-label="bymarccc sales" data-gender="men">
   <h2 class="shop__title shop__title--hidden">SALES</h2>
-  <div class="shop__grid shop__grid--sales"><bym-women-sale-rail data-gender="women"></bym-women-sale-rail></div>
+  <div class="shop__grid shop__grid--sales"><bym-women-sale-rail data-gender="men"></bym-women-sale-rail></div>
 </section>
 
 <section class="shop shop--customize" id="shopCustomize" aria-label="bymarccc customize collections" data-gender="men">
@@ -1089,16 +1089,16 @@
   <div class="shop__grid" role="tabpanel"></div>
 </section>
 
-<section class="shop" id="shop" aria-label="bymarccc menswear collections" data-gender="men">
-  <h2 class="shop__title shop__title--bold shop__title--hidden">MEN</h2>
-  <nav class="shop__tabs" role="tablist" aria-label="Menswear collections"></nav>
+<section class="shop shop--women" id="shopWomen" aria-label="bymarccc womenswear collections" data-gender="women">
+  <h2 class="shop__title shop__title--bold shop__title--hidden">WOMEN</h2>
+  <nav class="shop__tabs" role="tablist" aria-label="Womenswear collections"></nav>
   <div class="shop__grid" role="tabpanel"></div>
 </section>
 
 <!-- SECTION 4b (phone only) — SALES of the OTHER gender, right under that gender's shop (placeShops keeps it there) -->
-<section class="shop shop--sales shop--sales2" id="shopSales2" aria-label="bymarccc sales" data-gender="men">
+<section class="shop shop--sales shop--sales2" id="shopSales2" aria-label="bymarccc sales" data-gender="women">
   <h2 class="shop__title shop__title--hidden">SALES</h2>
-  <div class="shop__grid shop__grid--sales"><bym-women-sale-rail data-gender="men"></bym-women-sale-rail></div>
+  <div class="shop__grid shop__grid--sales"><bym-women-sale-rail data-gender="women"></bym-women-sale-rail></div>
 </section>
 <style>@media (min-width: 900px) { #shopSales2 { display: none !important; } }</style>
 <style>body.sales-tab-women .shop--sales[data-gender="women"], body.sales-tab-men .shop--sales[data-gender="men"] { display: none !important; } @media (max-width: 899px) { .shop--sales .shop__title { margin-bottom: 4px; } }</style>
@@ -1367,7 +1367,7 @@
 </style>
 <script src="/assets/catalog.js?v=20261222a"></script>
 <script src="/assets/women-sale-rail.js?v=46" defer></script>
-<script src="/assets/lookbook-runway.js?v=19" defer></script>
+<script src="/assets/lookbook-runway.js?v=20" defer></script>
 <script>
 (() => {
   'use strict';
@@ -1819,36 +1819,47 @@
     const h = JSON.parse(sessionStorage.getItem('bym.shopTab') || 'null'); sessionStorage.removeItem('bym.shopTab');
     if (h) { const sec = document.getElementById(h.gender === 'women' ? 'shopWomen' : 'shop'); sec.querySelector(`.shop__tab[data-key="${h.col}"]`)?.click(); sec.scrollIntoView(); }
   } catch {}
+  const runwayBtn = gd => document.querySelector(`#runway .lbr__g button[data-g="${gd}"]`);
+  /* land on a gender's SALES rail (section 2 is switched to that gender too), optionally with one piece in front — used by /salesmen, /saleswomen and the SALES looks of the runway */
+  function openSale(gd, item) {
+    const salesSec = () => [document.getElementById('shopSales'), document.getElementById('shopSales2')].find(x => x && x.dataset.gender === gd && getComputedStyle(x).display !== 'none');
+    const slug = t => String(t || '').toLowerCase().replace(/\s+—\s+view product$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    let n = 0, off = false, picked = !item;
+    const stop = () => { off = true; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, stop, true)); };
+    ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stop, { capture: true, passive: true }));
+    const iv = setInterval(() => {
+      if (off || ++n > 83) { clearInterval(iv); return; }
+      const sw = runwayBtn(gd);
+      if (!sw && n < 25) return;   // the runway (deferred script) is not built yet
+      if (sw && sw.getAttribute('aria-pressed') !== 'true') sw.click();
+      const ss = salesSec(); if (!ss) return;
+      const rl = ss.querySelector('bym-women-sale-rail'), rr = rl?.shadowRoot;
+      if (!picked && rr) {
+        const gs = [...rr.querySelectorAll('.garment')], names = gs.map(g => slug(g.getAttribute('aria-label')));
+        const i = names.indexOf(item) >= 0 ? names.indexOf(item) : names.findIndex(x => x.startsWith(item));
+        const th = rr.querySelectorAll('.thumbs button');
+        if (i >= 0 && th[i]) { rl._holdUntil = Infinity; th[i].click(); picked = true; }   // linked piece stays in front until the visitor touches the rail
+      }
+      const top = ss.getBoundingClientRect().top;
+      if (Math.abs(top - 8) > 2) window.scrollTo({ top: scrollY + top - 8 });
+    }, 120);
+  }
+  window.BYM_OPEN_SALE = openSale;
   try {   // short links (/lookbook, /bottomwomenswear ...) arrive as /?go=women-bottoms[-denim]
-    const go = new URLSearchParams(location.search).get('go');
+    const qs = new URLSearchParams(location.search), saved = /^\/sales(men|women)\/?$/.exec(location.pathname);
+    const go = qs.get('go') || (saved ? saved[1] + '-sales' : '');
     if (go) {
       const [gd, col, sb] = go.split('-'), sec = document.getElementById(gd === 'men' ? 'shop' : 'shopWomen');
-      const salesSec = () => [document.getElementById('shopSales'), document.getElementById('shopSales2')].find(x => x && x.dataset.gender === gd && getComputedStyle(x).display !== 'none');
-      if (col === 'sales' && document.getElementById('shopSales') && !(gd === 'men' && matchMedia('(min-width:900px)').matches)) {
-        // /saleswomen, /salesmen (+ /<piece>): pick that gender in section 2, land on its SALES rail, optionally open one piece
-        const item = (new URLSearchParams(location.search).get('item') || '').toLowerCase();
-        const slug = t => String(t || '').toLowerCase().replace(/\s+—\s+view product$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        document.querySelector(`#runway .lbr__g button[data-g="${gd}"]`)?.click();
-        let n = 0, off = false, picked = !item;
-        const stop = () => { off = true; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => removeEventListener(ev, stop, true)); };
-        ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(ev => addEventListener(ev, stop, { capture: true, passive: true }));
-        const iv = setInterval(() => {
-          if (off || ++n > 83) { clearInterval(iv); return; }
-          let ss = salesSec();
-          if (!ss) { document.querySelector(`#runway .lbr__g button[data-g="${gd}"]`)?.click(); ss = salesSec(); }
-          if (!ss) return;
-          const rr = ss.querySelector('bym-women-sale-rail')?.shadowRoot;
-          if (!picked && rr) {
-            const gs = [...rr.querySelectorAll('.garment')], i = gs.findIndex(g => slug(g.getAttribute('aria-label')) === item || slug(g.getAttribute('aria-label')).startsWith(item));
-            const th = rr.querySelectorAll('.thumbs button');
-            if (i >= 0 && th[i]) { const rl = ss.querySelector('bym-women-sale-rail'); if (rl) rl._holdUntil = Infinity; th[i].click(); picked = true; }   // linked piece stays in front until the visitor touches the rail
-          }
-          const top = ss.getBoundingClientRect().top;
-          if (Math.abs(top - 8) > 2) window.scrollTo({ top: scrollY + top - 8 });
-        }, 120);
-        history.replaceState(null, '', location.pathname);
+      if (col === 'sales' && document.getElementById('shopSales')) {
+        const item = (qs.get('item') || '').toLowerCase();
+        openSale(gd, item);
+        // the address bar keeps the link (/salesmen, /saleswomen, + ?item=<piece>) so it can be copied, saved or refreshed; canonical follows because Safari's Share uses it
+        const keep = '/sales' + gd + (item ? '?item=' + encodeURIComponent(item) : '');
+        history.replaceState(history.state, '', keep);
+        document.querySelector('link[rel="canonical"]')?.setAttribute('href', location.origin + keep);
         throw 0;
       }
+      { let t = 0; const iv = setInterval(() => { const b = runwayBtn(gd); if (b || ++t > 40) { clearInterval(iv); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); } }, 60); }   // section 2 shows the gender of the link too
       if (sec) {
         sec.querySelector(`.shop__tab[data-key="${col}"]`)?.click();
         if (sb) [...sec.querySelectorAll('button')].find(x => x.textContent.trim().toLowerCase() === sb)?.click();
@@ -1883,7 +1894,7 @@
   function saveHomeReturn() {
     try {
       const tabOf = id => document.querySelector(`#${id} .shop__tab[aria-selected="true"]`)?.dataset.key || null;
-      sessionStorage.setItem('bym.homeReturn', JSON.stringify({ y: window.scrollY, men: tabOf('shop'), women: tabOf('shopWomen') }));
+      sessionStorage.setItem('bym.homeReturn', JSON.stringify({ y: window.scrollY, g: document.getElementById('runway')?.dataset.gender, men: tabOf('shop'), women: tabOf('shopWomen') }));
     } catch {}
   }
   addEventListener('pagehide', saveHomeReturn);
@@ -1894,7 +1905,7 @@
       if (!back) return;
       const openTab = (id, key) => { if (!key) return; const sec = document.getElementById(id); const btn = sec?.querySelector(`.shop__tab[data-key="${key}"]`); if (btn && btn.getAttribute('aria-selected') !== 'true') btn.click(); };
       openTab('shop', back.men); openTab('shopWomen', back.women);
-      const settle = () => window.scrollTo(0, back.y);
+      const settle = () => { if (back.g === 'women') { const b = runwayBtn('women'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); } window.scrollTo(0, back.y); };
       requestAnimationFrame(() => requestAnimationFrame(settle));
       setTimeout(settle, 60); setTimeout(settle, 250);   // iOS bfcache restores sometimes re-run layout (fonts/images) after pageshow and snap scroll back to 0 a beat later — reassert once things have settled
     } catch {}
@@ -6273,7 +6284,7 @@ body.pdp .bmp__now[hidden] ~ .bmp__sbtn { display: none; }   /* product pages: s
 (function(){var go=function(e){var t=e.target.closest&&e.target.closest('.shop__applink');if(!t)return;e.preventDefault();e.stopPropagation();window.open('https://apps.apple.com/app/id6840714025','_blank','noopener');};
 document.addEventListener('click',go,true);document.addEventListener('keydown',function(e){if(e.key==='Enter')go(e);},true);})();
 </script>
-<script src="/assets/bottom-nav.js?v=4" defer></script>
+<script src="/assets/bottom-nav.js?v=5" defer></script>
 <script>
 /* phone: a category pill (TOPS / BOTTOMS …) that would end up under the main bottom nav is lifted right above it (8 px gap);
    follows scrolling and the Safari toolbar; as you scroll on, the pill goes back to its place and sticks to the top as before */
