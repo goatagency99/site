@@ -1365,8 +1365,8 @@
     .shop .salerail--mini .sales__progress { margin-top: 14px; }
   }   /* a plain (non-sale) price in this rail card must read like an ordinary price, not a discount */
 </style>
-<script src="/assets/catalog.js?v=20261222b"></script>
-<script src="/assets/women-sale-rail.js?v=47" defer></script>
+<script src="/assets/catalog.js?v=20261223a"></script>
+<script src="/assets/women-sale-rail.js?v=48" defer></script>
 <script src="/assets/lookbook-runway.js?v=21" defer></script>
 <script>
 (() => {
@@ -1836,7 +1836,8 @@
       const rl = ss.querySelector('bym-women-sale-rail'), rr = rl?.shadowRoot;
       if (!picked && rr) {
         const gs = [...rr.querySelectorAll('.garment')], names = gs.map(g => slug(g.getAttribute('aria-label')));
-        const i = names.indexOf(item) >= 0 ? names.indexOf(item) : names.findIndex(x => x.startsWith(item));
+        const sized = gs.map((g, k) => names[k] + '-' + slug(String(g.querySelector('.tag')?.textContent || '').replace(/^size:/i, ''))).indexOf(item);   // /salesmen/<piece>-xxl = that exact size
+        const i = names.indexOf(item) >= 0 ? names.indexOf(item) : sized >= 0 ? sized : names.findIndex(x => x.startsWith(item));
         const th = rr.querySelectorAll('.thumbs button');
         if (i >= 0 && th[i]) { rl._holdUntil = Infinity; th[i].click(); picked = true;
           if (colour) setTimeout(() => [...rr.querySelectorAll('.status .swatch, .swatches .swatch')].find(b => encodeURIComponent(b.getAttribute('aria-label')) === colour)?.click(), 700); }   // linked piece stays in front until the visitor touches the rail
